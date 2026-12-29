@@ -26,7 +26,7 @@ import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox
 import com.emberr.presentation.shared.editor.blockViews.movie.chipContainerColor
 
-private val DialogShape = RoundedCornerShape(24.dp)
+internal val DialogShape = RoundedCornerShape(24.dp)
 
 /** The colors used throughout the details. */
 internal data class DetailsColors(
@@ -103,5 +103,5 @@ internal fun TitleDetailsWindow(
 
 /** Returns the color behind the details. */
 @Composable
-private fun detailsBackgroundColor(): Color =
+internal fun detailsBackgroundColor(): Color =
     if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background

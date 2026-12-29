@@ -246,7 +246,7 @@ private fun ItemEditFields(
 
 /** The date of a timed item and the all-day switch; an all-day item's dates are in the tiles above. */
 @Composable
-private fun DateAndAllDayRows(
+internal fun DateAndAllDayRows(
     state: ItemEditorState,
     canEditDate: Boolean,
     onDateChange: (LocalDate) -> Unit,
@@ -263,7 +263,7 @@ private fun DateAndAllDayRows(
 
 /** The text fields for the item's link, location and notes. */
 @Composable
-private fun DetailFields(
+internal fun DetailFields(
     state: ItemEditorState,
     onUrlChange: (String) -> Unit,
     onLocationChange: (String) -> Unit,

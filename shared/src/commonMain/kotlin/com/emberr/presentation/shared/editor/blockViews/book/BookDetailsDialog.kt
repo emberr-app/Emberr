@@ -69,7 +69,7 @@ internal fun BookDetailsDialog(
 
 /** Lists the reading statuses for the bar at the bottom. */
 @Composable
-private fun readingStatusChoices(block: BookBlock, editor: BookBlockEditor?): List<StatusChoice> =
+internal fun readingStatusChoices(block: BookBlock, editor: BookBlockEditor?): List<StatusChoice> =
     ReadingStatus.entries.map { status ->
         StatusChoice(
             name = status.displayName(),

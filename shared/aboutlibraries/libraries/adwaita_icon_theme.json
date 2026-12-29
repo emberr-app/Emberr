@@ -1,0 +1,14 @@
+{
+  "uniqueId": "gnome:adwaita-icon-theme",
+  "name": "Adwaita Icon Theme",
+  "description": "File and folder icons by the GNOME Project, shown in the file manager preview on What's New. Changed for Emberr: converted to PNG, with a soft shadow.",
+  "website": "https://www.gnome.org",
+  "developers": [
+    {
+      "name": "GNOME Project"
+    }
+  ],
+  "licenses": [
+    "adwaita-cc-by-sa-3-0-us"
+  ]
+}

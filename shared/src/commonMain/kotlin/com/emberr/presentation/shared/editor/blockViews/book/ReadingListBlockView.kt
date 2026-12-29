@@ -52,8 +52,9 @@ import kotlin.uuid.Uuid
 
 private val GalleryCellMinWidthDesktop = 180.dp
 private val GalleryCellMinWidthPhone = 140.dp
+internal val ReadingListGalleryCellMinWidth = if (isDesktopPlatform) GalleryCellMinWidthDesktop else GalleryCellMinWidthPhone
 
-private val readingListWords = TitleListWords(
+internal val readingListWords = TitleListWords(
     listName = Res.string.editor_block_reading_list,
     searchPlaceholder = Res.string.book_list_search_placeholder,
     addTitle = Res.string.book_add_book,
@@ -215,7 +216,7 @@ private class ReadingListActions(
 /** Shows books as tickets, and changes their reading status. */
 private class ReadingListKind(private val bookEditor: BookBlockEditor) : TitleListKind<BookBlock, ReadingStatus> {
     override val words = readingListWords
-    override val galleryCellMinWidth = if (isDesktopPlatform) GalleryCellMinWidthDesktop else GalleryCellMinWidthPhone
+    override val galleryCellMinWidth = ReadingListGalleryCellMinWidth
 
     /** Returns the reading status. */
     override fun statusOf(title: BookBlock) = title.readingStatus

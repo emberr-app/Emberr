@@ -32,8 +32,8 @@ internal class UpdatePreviewTargets {
     fun targetModifier(name: String): Modifier =
         Modifier.onGloballyPositioned { coordinates -> targetCoordinates[name] = coordinates }
 
-    /** The point inside the named part, xShare of the way across and halfway down, or the scene's corner before it is laid out. */
-    fun pointIn(name: String, xShare: Float = CENTER_SHARE): DpOffset = pointAt(name, xShare, CENTER_SHARE)
+    /** The point inside the named part, xShare of the way across and yShare down, or the scene's corner before it is laid out. */
+    fun pointIn(name: String, xShare: Float = CENTER_SHARE, yShare: Float = CENTER_SHARE): DpOffset = pointAt(name, xShare, yShare)
 
     /** The named part's top-left corner, or the scene's corner before it is laid out. */
     fun topLeftOf(name: String): DpOffset = pointAt(name, xShare = 0f, yShare = 0f)

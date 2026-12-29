@@ -441,7 +441,7 @@ private fun TaskPriorityButton(block: CheckboxBlock, actions: EditorActions, pic
 
 /** The to-do's reminder, repeat and optional priority marks as plain text, shown while it isn't being edited. */
 @Composable
-private fun TaskDateText(block: CheckboxBlock, dailyPageDate: LocalDate?, showsPriorityMarks: Boolean) {
+internal fun TaskDateText(block: CheckboxBlock, dailyPageDate: LocalDate?, showsPriorityMarks: Boolean) {
     Row(
         modifier = Modifier.padding(top = TaskDateTextTopPadding, bottom = ReminderRowBottomPadding),
         horizontalArrangement = Arrangement.spacedBy(TaskDateTextGap),

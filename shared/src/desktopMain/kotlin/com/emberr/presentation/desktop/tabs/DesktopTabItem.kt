@@ -73,18 +73,18 @@ internal val TAB_CORNER_RADIUS = 10.dp
 private val HOVER_INSET = 2.dp
 private val HOVER_BOTTOM_INSET = 4.dp
 private val HOVER_CORNER_RADIUS = 8.dp
-private val TAB_CONTENT_START_PADDING = 12.dp
-private val TAB_CONTENT_END_PADDING = 6.dp
-private val TAB_CONTENT_GAP = 8.dp
+internal val TAB_CONTENT_START_PADDING = 12.dp
+internal val TAB_CONTENT_END_PADDING = 6.dp
+internal val TAB_CONTENT_GAP = 8.dp
 private val SPLIT_ICON_SIZE = 14.dp
 private val CLOSE_BUTTON_SIZE = 24.dp
 private val CLOSE_ICON_SIZE = 12.dp
 private val CloseButtonShape = RoundedCornerShape(6.dp)
 
-private const val INACTIVE_TEXT_ALPHA = 0.66f
+internal const val INACTIVE_TEXT_ALPHA = 0.66f
 private const val HOVER_ALPHA = 0.06f
 private const val CLOSE_HOVER_ALPHA = 0.12f
-private const val ACTIVE_TAB_Z_INDEX = 1f
+internal const val ACTIVE_TAB_Z_INDEX = 1f
 private const val DRAGGED_TAB_Z_INDEX = 2f
 
 /** One tab with the icon and title of its focused screen, a close button and a right-click menu; dragging it moves it. */
@@ -188,7 +188,7 @@ private fun zIndexOf(isActive: Boolean, isDragged: Boolean): Float = when {
 
 /** The title of a tab; when it is cut off, hovering it shows the whole title. */
 @Composable
-private fun TabTitle(
+internal fun TabTitle(
     title: String,
     isActive: Boolean,
     showsFullTitleOnHover: Boolean,
@@ -248,7 +248,7 @@ private fun Modifier.reportsDrag(
 
 /** The small x that closes a tab. */
 @Composable
-private fun TabCloseButton(tint: Color, onClick: () -> Unit) {
+internal fun TabCloseButton(tint: Color, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val hoverColor = MaterialTheme.colorScheme.onSurface.copy(alpha = CLOSE_HOVER_ALPHA)
@@ -271,7 +271,7 @@ private fun TabCloseButton(tint: Color, onClick: () -> Unit) {
 
 /** Joins the active tab to the page below it, and gives a hovered tab a soft rounded fill; a dragged one hides the tabs under it. */
 @Composable
-private fun Modifier.tabBackground(isActive: Boolean, isHovered: Boolean, isDragged: Boolean): Modifier {
+internal fun Modifier.tabBackground(isActive: Boolean, isHovered: Boolean, isDragged: Boolean): Modifier {
     val pageColor = MaterialTheme.colorScheme.background
     val barColor = MaterialTheme.colorScheme.surface
     val hoverColor = MaterialTheme.colorScheme.onSurface.copy(alpha = HOVER_ALPHA)

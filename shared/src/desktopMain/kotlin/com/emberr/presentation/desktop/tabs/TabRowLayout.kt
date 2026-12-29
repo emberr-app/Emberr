@@ -4,7 +4,7 @@ package com.emberr.presentation.desktop.tabs
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private val WIDEST_TAB = 190.dp
+internal val WIDEST_TAB = 190.dp
 private val NARROWEST_TAB = 92.dp
 private val NARROWEST_ACTIVE_TAB = 150.dp
 
