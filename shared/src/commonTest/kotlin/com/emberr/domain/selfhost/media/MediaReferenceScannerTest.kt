@@ -1,5 +1,9 @@
+// Checks that every media file a note still uses is found, so sync and cleanup never drop it.
 package com.emberr.domain.selfhost.media
 
+import com.emberr.domain.model.BookAuthor
+import com.emberr.domain.model.BookBlock
+import com.emberr.domain.model.BookDetails
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.model.MovieBlock
@@ -14,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+/** Collects the file names from small lists of blocks. */
 class MediaReferenceScannerTest {
 
     @Test
@@ -97,6 +102,24 @@ class MediaReferenceScannerTest {
             ),
             MediaReferenceScanner.extractMediaFileNames(blocks)
         )
+    }
+
+    /** A saved book cover and author photo count as used. */
+    @Test
+    fun aBookBlocksCoverAndAuthorPhotoAreCollected() {
+        val blocks = listOf(
+            BookBlock(
+                id = "book-1",
+                details = BookDetails(
+                    openLibraryId = "OL20893680W",
+                    title = "Piranesi",
+                    coverFilePath = "/media/cover.jpg",
+                    mainAuthor = BookAuthor(name = "Susanna Clarke", photoFilePath = "/media/author.jpg")
+                )
+            )
+        )
+
+        assertEquals(setOf("cover.jpg", "author.jpg"), MediaReferenceScanner.extractMediaFileNames(blocks))
     }
 
     @Test

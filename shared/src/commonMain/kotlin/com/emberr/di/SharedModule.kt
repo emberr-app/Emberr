@@ -417,7 +417,7 @@ val sharedModule = module {
         )
     }
     single {
-        com.emberr.domain.movie.WatchlistCleaner(
+        com.emberr.domain.movie.HiddenListCleaner(
             noteDao = get(),
             blockDao = get(),
             noteRepository = get()
@@ -512,7 +512,7 @@ val sharedModule = module {
             localMediaGarbageCollector = get(),
             embeddedCanvasCleaner = get(),
             ownNoteWidthCleaner = get(),
-            watchlistCleaner = get(),
+            hiddenListCleaner = get(),
             databaseRowCleaner = get(),
             repeatingTemplateRowCreator = get(),
             favoriteNoteOrderStore = get(),
@@ -584,6 +584,7 @@ val sharedModule = module {
             appScope = get(named("AppScope")),
             deviceTableLayoutStore = get(),
             movieTitleSource = get(),
+            bookTitleSource = get(),
             peopleRepository = get(),
             newItemDefaultsRepository = get(),
             canvasRepository = get(),
@@ -604,6 +605,7 @@ val sharedModule = module {
             appScope = get(named("AppScope")),
             deviceTableLayoutStore = get(),
             movieTitleSource = get(),
+            bookTitleSource = get(),
             peopleRepository = get(),
             newItemDefaultsRepository = get()
         )
@@ -662,6 +664,9 @@ val sharedModule = module {
     }
     single<com.emberr.domain.movie.MovieTitleSource> {
         com.emberr.domain.movie.TmdbMovieTitleSource()
+    }
+    single<com.emberr.domain.book.BookTitleSource> {
+        com.emberr.domain.book.OpenLibraryBookTitleSource()
     }
     single {
         com.emberr.domain.backup.manual.EmberrBackupImporter(

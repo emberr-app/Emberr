@@ -1,4 +1,4 @@
-// Checks moving notes into other notes as pages: the link added at the end, taking a page back out, and refusing a move into a page inside itself or into another space.
+// Checks moving notes into other notes as pages: the link added at the end, taking a page back out, refusing a move into a page inside itself or into another space, and copying a reading list with its books.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -12,9 +12,12 @@ import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
+import com.emberr.domain.model.BookBlock
+import com.emberr.domain.model.BookDetails
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.move.moveNotesTo
@@ -26,10 +29,11 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Checks moveNoteIntoNote, moving a page back to a folder, and moveNotesTo refusing another space. */
+/** Checks moveNoteIntoNote, moving a page back to a folder, moveNotesTo refusing another space, and copyListsIn. */
 class NoteRepositoryPagesInsideNotesTest {
 
     private val appDatabase = Room.inMemoryDatabaseBuilder<AppDatabase>()
@@ -158,5 +162,19 @@ class NoteRepositoryPagesInsideNotesTest {
 
         assertFalse(isMoved)
         assertEquals("home", repository.getNoteById("packing")?.folderId)
+    }
+
+    /** A copied reading list gets its own hidden note with the same books, so editing the copy leaves the original alone. */
+    @Test
+    fun aCopiedReadingListKeepsItsBooksInANoteOfItsOwn() = runTest {
+        val piranesi = BookDetails(openLibraryId = "OL20893680W", title = "Piranesi")
+        save(note("books", folderId = null).copy(isSubNote = true), BookBlock(id = "book-1", details = piranesi, updatedAt = 1L))
+        val original = NoteContent(blocks = listOf(ReadingListBlock(id = "list-1", readingListNoteId = "books")))
+
+        val copiedList = repository.copyListsIn(original).blocks.single() as ReadingListBlock
+        val copiedBooks = repository.getNoteContent(copiedList.readingListNoteId)?.blocks.orEmpty()
+
+        assertNotEquals("books", copiedList.readingListNoteId)
+        assertEquals(listOf(piranesi), copiedBooks.map { (it as? BookBlock)?.details })
     }
 }

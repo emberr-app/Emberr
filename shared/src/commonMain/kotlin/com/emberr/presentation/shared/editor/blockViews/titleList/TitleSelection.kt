@@ -1,6 +1,13 @@
-package com.emberr.presentation.shared.editor.blockViews.movie
+// Selecting several titles in a watchlist or reading list.
+package com.emberr.presentation.shared.editor.blockViews.titleList
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.composed
@@ -31,6 +39,7 @@ import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import com.emberr.presentation.shared.editor.GlobalEditorState
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.CardHighlightBorderWidth
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -50,31 +59,39 @@ import emberr.shared.generated.resources.movie_watchlist_selected_count
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 
+private const val NEWLY_ADDED_HIGHLIGHT_ALPHA = 0.5f
+
+/** Remembers which titles are selected. */
 @Stable
-internal class WatchlistSelection {
+internal class TitleSelection {
     var selectedTitleIds by mutableStateOf(emptySet<String>())
         private set
     var isSelecting by mutableStateOf(false)
         private set
     private var rangeAnchorId: String? = null
 
+    /** Returns true when the title is selected. */
     fun isSelected(titleId: String): Boolean = titleId in selectedTitleIds
 
+    /** Starts selecting with one title. */
     fun startWith(titleId: String) {
         selectedTitleIds = setOf(titleId)
         isSelecting = true
         rangeAnchorId = titleId
     }
 
+    /** Selects or unselects a title. */
     fun toggle(titleId: String) {
         selectedTitleIds = if (titleId in selectedTitleIds) selectedTitleIds - titleId else selectedTitleIds + titleId
         rangeAnchorId = titleId
     }
 
+    /** Toggles a title, starting a selection when there is none. */
     fun ctrlClick(titleId: String) {
         if (isSelecting) toggle(titleId) else startWith(titleId)
     }
 
+    /** Selects everything between the last clicked title and this one. */
     fun shiftClick(titleId: String, titleIdsInShownOrder: List<String>) {
         val anchorIndex = rangeAnchorId?.let(titleIdsInShownOrder::indexOf)?.takeIf { it >= 0 }
         val clickedIndex = titleIdsInShownOrder.indexOf(titleId)
@@ -87,11 +104,13 @@ internal class WatchlistSelection {
         isSelecting = true
     }
 
+    /** Unselects titles that are no longer shown. */
     fun keepOnly(titleIds: Collection<String>) {
         val stillShown = selectedTitleIds.intersect(titleIds.toSet())
         if (stillShown.size != selectedTitleIds.size) selectedTitleIds = stillShown
     }
 
+    /** Ends the selection. */
     fun stop() {
         selectedTitleIds = emptySet()
         isSelecting = false
@@ -99,6 +118,7 @@ internal class WatchlistSelection {
     }
 }
 
+/** What one card needs to know about the selection. */
 internal data class TitleCardSelection(
     val isSelecting: Boolean,
     val isSelected: Boolean,
@@ -108,7 +128,8 @@ internal data class TitleCardSelection(
     val onShiftClick: () -> Unit
 )
 
-internal fun WatchlistSelection.forTitle(titleId: String, titleIdsInShownOrder: List<String>): TitleCardSelection =
+/** Describes the selection for one card. */
+internal fun TitleSelection.forTitle(titleId: String, titleIdsInShownOrder: List<String>): TitleCardSelection =
     TitleCardSelection(
         isSelecting = isSelecting,
         isSelected = isSelected(titleId),
@@ -118,10 +139,20 @@ internal fun WatchlistSelection.forTitle(titleId: String, titleIdsInShownOrder: 
         onShiftClick = { shiftClick(titleId, titleIdsInShownOrder) }
     )
 
+/** Outlines a selected card, or a card that was just added. */
+@Composable
+internal fun Modifier.titleCardHighlight(isSelected: Boolean, isNewlyAdded: Boolean, shape: Shape): Modifier = when {
+    isSelected -> border(CardHighlightBorderWidth, MaterialTheme.colorScheme.primary, shape)
+    isNewlyAdded -> border(CardHighlightBorderWidth, MaterialTheme.colorScheme.primary.copy(alpha = NEWLY_ADDED_HIGHLIGHT_ALPHA), shape)
+    else -> this
+}
+
+/** Selects with Ctrl or Shift and the mouse on desktop. */
 internal fun Modifier.titleSelectionMouseClicks(selection: TitleCardSelection?): Modifier {
     if (!isDesktopPlatform || selection == null) return this
     return composed {
         val latestSelection by rememberUpdatedState(selection)
+        // Tells the editor the pointer left when the card goes away.
         DisposableEffect(Unit) {
             onDispose { GlobalEditorState.isPointerOverWatchlistTitle = false }
         }
@@ -154,6 +185,7 @@ internal fun Modifier.titleSelectionMouseClicks(selection: TitleCardSelection?):
     }
 }
 
+/** Shows whether a card is selected. */
 @Composable
 internal fun TitleSelectionCheckbox(isSelected: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier.padding(4.dp)) {
@@ -161,8 +193,9 @@ internal fun TitleSelectionCheckbox(isSelected: Boolean, modifier: Modifier = Mo
     }
 }
 
+/** Shows how many titles are selected, with Refresh and Remove. */
 @Composable
-internal fun WatchlistSelectionBar(
+internal fun TitleSelectionBar(
     selectedCount: Int,
     onRefresh: () -> Unit,
     onRemove: () -> Unit,
@@ -196,6 +229,7 @@ internal fun WatchlistSelectionBar(
     }
 }
 
+/** Shows a small cross. */
 @Composable
 internal fun WatchlistCloseButton(label: String, touchPadding: Dp, onClick: () -> Unit) {
     IconTooltip(text = label) {
@@ -212,6 +246,7 @@ internal fun WatchlistCloseButton(label: String, touchPadding: Dp, onClick: () -
     }
 }
 
+/** Shows one action of the selection bar. */
 @Composable
 private fun SelectionBarButton(
     label: String,
@@ -235,4 +270,31 @@ private fun SelectionBarButton(
             Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1)
         }
     }
+}
+
+/** While titles are being picked, a click on a list's card picks it; a long press starts picking. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun Modifier.titleCardSelectionClicks(selection: TitleCardSelection?): Modifier {
+    if (selection == null) return this
+    return combinedClickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+        onClick = { if (selection.isSelecting) selection.onToggle() },
+        onLongClick = { if (selection.isSelecting) selection.onToggle() else selection.onStartSelecting() }
+    )
+}
+
+/** Covers a card while titles are being picked, so a click anywhere on it picks it. */
+@Composable
+internal fun BoxScope.TitleSelectionClickArea(onToggle: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onToggle
+            )
+    )
 }

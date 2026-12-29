@@ -22,17 +22,27 @@ import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
-import com.emberr.presentation.shared.editor.blockViews.movie.TitleCardSelection
-import com.emberr.presentation.shared.editor.blockViews.movie.TitleSelectionCheckbox
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleCardSelection
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleSelectionCheckbox
 import com.emberr.presentation.shared.editor.blockViews.movie.MoviePoster
 import com.emberr.presentation.shared.editor.blockViews.movie.displayName
 import com.emberr.presentation.shared.editor.blockViews.movie.isWatched
 
 private val GalleryNotchRadius = 8.dp
-private val GalleryPadding = 10.dp
+internal val GalleryPadding = 10.dp
 private val GalleryStubVerticalPadding = 8.dp
-private val GallerySelectionCheckboxInset = 8.dp
-private val PhoneGalleryRatingLabelGap = 6.dp
+internal val GallerySelectionCheckboxInset = 8.dp
+internal val PhoneGalleryRatingLabelGap = 6.dp
+
+/** Returns the height of a gallery ticket's bottom stub on this platform. */
+@Composable
+internal fun galleryStubHeight(): Dp {
+    if (!isDesktopPlatform) return phoneStubHeight()
+    val textHeight = with(LocalDensity.current) {
+        MaterialTheme.typography.titleLarge.lineHeight.toDp() + MaterialTheme.typography.labelSmall.lineHeight.toDp()
+    }
+    return textHeight + GalleryStubVerticalPadding * 2
+}
 
 /** Shows a tall poster ticket for a title in a watchlist gallery, with its rating and watch status on the stub. */
 @Composable
@@ -44,13 +54,7 @@ internal fun GalleryTicketCard(
     onStatusClick: () -> Unit,
     clickModifier: Modifier
 ) {
-    val stubHeight = if (isDesktopPlatform) {
-        with(LocalDensity.current) {
-            MaterialTheme.typography.titleLarge.lineHeight.toDp() + MaterialTheme.typography.labelSmall.lineHeight.toDp()
-        } + GalleryStubVerticalPadding * 2
-    } else {
-        phoneStubHeight()
-    }
+    val stubHeight = galleryStubHeight()
     val shape = rememberBottomStubShape(stubHeight, GalleryNotchRadius)
 
     BottomStubTicketLayout(
@@ -101,11 +105,11 @@ internal fun GalleryTicketCard(
             rating = {
                 if (isDesktopPlatform) {
                     Column {
-                        RatingNumber(details = details, style = titleRatingStyle())
+                        RatingNumber(rating = details.tmdbRating, style = titleRatingStyle())
                         SpacedLabel(text = TMDB_LABEL)
                     }
                 } else {
-                    RatingBesideLabel(details = details, label = TMDB_LABEL, labelGap = PhoneGalleryRatingLabelGap)
+                    RatingBesideLabel(rating = details.tmdbRating, label = TMDB_LABEL, labelGap = PhoneGalleryRatingLabelGap)
                 }
             },
             fullStatus = { TicketStatusChip(block = block, onClick = onStatusClick) },

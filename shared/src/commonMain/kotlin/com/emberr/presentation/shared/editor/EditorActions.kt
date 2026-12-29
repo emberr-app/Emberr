@@ -12,6 +12,8 @@ import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.book.ReadingListBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEditor
@@ -151,5 +153,7 @@ interface EditorActions {
     fun onUpdatePropertyPeople(id: String, personNoteIds: List<String>) {}
     val databaseBlockEditor: DatabaseBlockEditor?
     val movieBlockEditor: MovieBlockEditor? get() = null
+    val bookBlockEditor: BookBlockEditor? get() = null
     val watchlistBlockEditor: WatchlistBlockEditor? get() = null
+    val readingListBlockEditor: ReadingListBlockEditor? get() = null
 }

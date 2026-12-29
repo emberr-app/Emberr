@@ -1,3 +1,4 @@
+// Checks that a movie's or book's status reaches its other copies in the space, and never another space.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -11,12 +12,17 @@ import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
+import com.emberr.domain.model.BookBlock
+import com.emberr.domain.model.BookDetails
 import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.model.MovieKind
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.ReadingState
+import com.emberr.domain.model.ReadingStatus
 import com.emberr.domain.model.WatchState
 import com.emberr.domain.model.WatchStatus
+import com.emberr.domain.model.readingState
 import com.emberr.domain.model.titleKey
 import com.emberr.domain.space.ActiveSpaceStore
 import kotlinx.coroutines.flow.flowOf
@@ -26,6 +32,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/** Uses the real repository on a database kept in memory. */
 class NoteRepositoryLinkedWatchStateTest {
 
     private val appDatabase = Room.inMemoryDatabaseBuilder<AppDatabase>()
@@ -142,4 +149,40 @@ class NoteRepositoryLinkedWatchStateTest {
         assertEquals(WatchStatus.NOT_WATCHED, interstellarIn("older-note").watchStatus)
         assertEquals(WatchStatus.WATCHED, interstellarIn("newer-note").watchStatus)
     }
+
+    /** A book's new status reaches an older copy in the same space, but not a copy that changed later or one in another space. */
+    @Test
+    fun aSharedReadingStatusReachesOlderCopiesInItsSpaceOnly() = runTest {
+        saveNoteWithPiranesi("space-one", "older-note", changedAt = 100L)
+        saveNoteWithPiranesi("space-one", "changed-later-note", changedAt = 300L)
+        saveNoteWithPiranesi("space-two", "other-space-note", changedAt = 100L)
+
+        repository.shareReadingStateWithOtherNotes(
+            spaceId = "space-one",
+            openLibraryId = "OL20893680W",
+            state = ReadingState(ReadingStatus.FINISHED, ratingHalfStars = 9, changedAt = 200L),
+            blockIdsAlreadyChanged = emptySet()
+        )
+
+        assertEquals(ReadingState(ReadingStatus.FINISHED, ratingHalfStars = 9, changedAt = 200L), piranesiStateIn("older-note"))
+        assertEquals(ReadingStatus.READING, piranesiStateIn("changed-later-note").status)
+        assertEquals(ReadingStatus.READING, piranesiStateIn("other-space-note").status)
+        assertEquals(300L, repository.findNewestReadingState("space-one", "OL20893680W")?.changedAt)
+    }
+
+    /** Saves a note holding the book Piranesi with the status Reading. */
+    private suspend fun saveNoteWithPiranesi(spaceId: String, noteId: String, changedAt: Long) {
+        val block = BookBlock(
+            id = "$noteId-book",
+            details = BookDetails(openLibraryId = "OL20893680W", title = "Piranesi"),
+            readingStatus = ReadingStatus.READING,
+            readingStateChangedAt = changedAt,
+            updatedAt = changedAt
+        )
+        repository.saveNoteInSpace(spaceId, note(noteId), NoteContent(blocks = listOf(block)))
+    }
+
+    /** Reads the saved status of the book in a note. */
+    private suspend fun piranesiStateIn(noteId: String): ReadingState =
+        repository.getNoteContent(noteId)!!.blocks.filterIsInstance<BookBlock>().single().readingState()
 }

@@ -44,6 +44,8 @@ import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.EmbeddedCanvasCleanup
 import com.emberr.domain.canvas.isEmbeddedCanvas
 import com.emberr.domain.ai.DatabaseRowLocation
+import com.emberr.domain.book.newestReadingStateOf
+import com.emberr.domain.book.showsBook
 import com.emberr.domain.database.DatabaseCellPreset
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.DatabaseRowChange
@@ -91,6 +93,7 @@ import com.emberr.domain.duplicate.duplicateNoteTitle
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.people.personNamesById
 import com.emberr.domain.people.personNamesLinkedIn
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
@@ -110,12 +113,19 @@ import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.generateDailyNoteSnippet
+import com.emberr.domain.model.hiddenListNoteIdOrNull
+import com.emberr.domain.model.HIDDEN_LIST_NOTE_ID_FIELDS
 import com.emberr.domain.model.holdsOnlyEmptyTextLines
 import com.emberr.domain.model.parentTaskIdsBySubtaskId
+import com.emberr.domain.model.ReadingListBlock
+import com.emberr.domain.model.ReadingState
 import com.emberr.domain.model.toReminderMinutesColumn
+import com.emberr.domain.model.withDeleted
+import com.emberr.domain.model.withHiddenListNoteId
+import com.emberr.domain.model.withReadingState
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
-import com.emberr.domain.movie.WatchlistCleanup
+import com.emberr.domain.movie.HiddenListCleanup
 import com.emberr.domain.selfhost.media.MediaReferenceScanner
 import com.emberr.domain.util.sync.DailyDaysOpenInEditor
 import com.emberr.domain.util.sync.SyncCoordinator
@@ -191,6 +201,7 @@ private val EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT = 5.seconds
 
 private const val IN_PROGRESS_MARK_JSON = "\"isInProgress\":true"
 
+/** Reads and saves notes, folders and blocks in the Room database, and keeps what is built from them up to date. */
 class NoteRepositoryImpl(
     private val activeSpaceStore: com.emberr.domain.space.ActiveSpaceStore,
     private val noteDao: NoteDao,
@@ -489,9 +500,8 @@ class NoteRepositoryImpl(
     private val subNotePointerMarkers = listOf(
         EmbeddedCanvasCleanup.CANVAS_NOTE_ID_FIELD,
         DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER,
-        LINKED_NOTE_BLOCK_JSON_MARKER,
-        WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD
-    )
+        LINKED_NOTE_BLOCK_JSON_MARKER
+    ) + HIDDEN_LIST_NOTE_ID_FIELDS
 
     private suspend fun livePointersToSubNotes(): List<SubNotePointer> {
         val pointersFromAccountNotes = subNotePointersIn(
@@ -518,13 +528,14 @@ class NoteRepositoryImpl(
         return pointers.toList()
     }
 
+    /** Reads which sub note or database each block points to, skipping deleted blocks. */
     private fun subNotePointersIn(blocks: List<NoteBlockEntity>): List<SubNotePointer> =
         blocks.distinctBy { it.noteId to it.blockId }.mapNotNull { entity ->
             val block = decodeStoredBlockOrNull(entity.blockDataJson)?.takeUnless { it.isDeleted }
             val group = when (block) {
                 is CanvasBlock -> SubNoteGroup.SingleNote(block.canvasNoteId)
                 is LinkedNoteBlock -> SubNoteGroup.SingleNote(block.linkedNoteId)
-                is WatchlistBlock -> SubNoteGroup.SingleNote(block.watchlistNoteId)
+                is WatchlistBlock, is ReadingListBlock -> block.hiddenListNoteIdOrNull()?.let { SubNoteGroup.SingleNote(it) }
                 else -> block?.shownDatabaseIdOrNull()?.let { SubNoteGroup.Database(it) }
             }
             group?.let {
@@ -1178,25 +1189,72 @@ class NoteRepositoryImpl(
         }
     }
 
+    /** Gives the movies with this title in a note the new watch state, unless theirs changed later. */
     private suspend fun rewriteWatchStateInNote(noteId: String, titleKey: String, state: WatchState) {
-        val metadata = noteDao.getNoteById(noteId) ?: return
-        val dailyDateString = metadata.dateString?.takeIf { metadata.isDaily }
-        val blocks = (if (dailyDateString != null) getDailyNote(dailyDateString) else getNoteContent(noteId))
-            ?.blocks ?: return
         val now = System.currentTimeMillis()
-        val updatedBlocks = blocks.map { block ->
+        rewriteBlocksInNote(noteId) { block ->
             if (block is MovieBlock && !block.isDeleted && block.titleKey() == titleKey && block.watchStateChangedAt < state.changedAt) {
                 block.withWatchState(state, now)
             } else {
                 block
             }
         }
+    }
+
+    /** Applies a change to each block of a note or daily page, and saves it only when a block changed. */
+    private suspend fun rewriteBlocksInNote(noteId: String, changeBlock: (NoteBlock) -> NoteBlock) {
+        val metadata = noteDao.getNoteById(noteId) ?: return
+        val dailyDateString = metadata.dateString?.takeIf { metadata.isDaily }
+        val blocks = (if (dailyDateString != null) getDailyNote(dailyDateString) else getNoteContent(noteId))
+            ?.blocks ?: return
+        val updatedBlocks = blocks.map(changeBlock)
         if (updatedBlocks == blocks) return
         val updatedContent = NoteContent(blocks = updatedBlocks)
         if (dailyDateString != null) {
             saveDailyNote(dailyDateString, updatedContent)
         } else {
             saveNote(metadata, updatedContent)
+        }
+    }
+
+    /** Finds every live block showing a book in a space, by the note it is in; trashed notes and templates are left out. */
+    private suspend fun findBookBlocks(spaceId: String, openLibraryId: String): Map<String, List<BookBlock>> =
+        blockDao.findLiveBlocksInSpaceContaining(spaceId, "\"openLibraryId\":\"$openLibraryId\"")
+            .groupBy { it.noteId }
+            .filterKeys { noteId -> noteDao.getNoteById(noteId)?.let { it.trashedAt == null && !it.isTemplate } == true }
+            .mapValues { (_, entities) ->
+                entities.mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) as? BookBlock }.filter { it.showsBook(openLibraryId) }
+            }
+
+    /** Reads the newest status and rating of a book in a space. */
+    override suspend fun findNewestReadingState(spaceId: String, openLibraryId: String): ReadingState? =
+        withContext(Dispatchers.IO) { findBookBlocks(spaceId, openLibraryId).values.flatten().newestReadingStateOf(openLibraryId) }
+
+    /** Rewrites the notes whose copy of the book has an older status. */
+    override suspend fun shareReadingStateWithOtherNotes(
+        spaceId: String,
+        openLibraryId: String,
+        state: ReadingState,
+        blockIdsAlreadyChanged: Set<String>
+    ) = withContext(Dispatchers.IO) {
+        try {
+            val now = System.currentTimeMillis()
+            findBookBlocks(spaceId, openLibraryId)
+                .filterValues { books -> books.any { it.id !in blockIdsAlreadyChanged && it.readingStateChangedAt < state.changedAt } }
+                .keys
+                .forEach { noteId ->
+                    rewriteBlocksInNote(noteId) { block ->
+                        if (block is BookBlock && block.showsBook(openLibraryId) && block.readingStateChangedAt < state.changedAt) {
+                            block.withReadingState(state, now)
+                        } else {
+                            block
+                        }
+                    }
+                }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -1271,6 +1329,7 @@ class NoteRepositoryImpl(
     override suspend fun deleteNote(noteId: String, filePath: String) =
         permanentlyDeleteNote(noteId, deletedAt = System.currentTimeMillis())
 
+    /** Deletes a note for good and records the deletion, so other devices delete it too. */
     private suspend fun permanentlyDeleteNote(noteId: String, deletedAt: Long) {
         withContext(Dispatchers.IO) {
             // Captured before the row is gone - without this, another device that hasn't seen the
@@ -1282,7 +1341,7 @@ class NoteRepositoryImpl(
                 .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
             if (metadata?.kind != NoteKind.DATABASE) parkViewsOfDatabasesNoOtherNoteShows(noteId, blocksOfNote)
             parkCanvasBlocksNoOtherNoteShows(noteId, blocksOfNote)
-            parkWatchlistBlocksNoOtherNoteShows(noteId, blocksOfNote)
+            parkListBlocksNoOtherNoteShows(noteId, blocksOfNote)
             hardDeleteLocalNote(noteId)
             selfHostDeletedNoteDao.upsertTombstone(
                 SelfHostDeletedNoteEntity(
@@ -1338,23 +1397,36 @@ class NoteRepositoryImpl(
         }
     }
 
-    private suspend fun parkWatchlistBlocksNoOtherNoteShows(noteId: String, blocksOfNote: List<NoteBlock>) {
-        val watchlistBlocks = blocksOfNote.filterIsInstance<WatchlistBlock>().filter { it.watchlistNoteId != noteId }
-        if (watchlistBlocks.isEmpty()) return
-        val watchlistBlocksInOtherNotes = blockDao.findBlocksContainingIncludingDeleted(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD)
-            .filter { it.noteId != noteId }
-            .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) as? WatchlistBlock }
-        val watchlistIdsNoOtherNoteShows = WatchlistCleanup.watchlistsNoLiveBlockUses(watchlistBlocks.mapTo(HashSet()) { it.watchlistNoteId }, watchlistBlocksInOtherNotes)
+    /** Loads every watchlist and reading list block in the database, deleted ones too, with the note each one is in. */
+    private suspend fun findListBlocksIncludingDeleted(): List<Pair<String, NoteBlock>> =
+        HIDDEN_LIST_NOTE_ID_FIELDS
+            .flatMap { field -> blockDao.findBlocksContainingIncludingDeleted(field) }
+            .mapNotNull { entity ->
+                val block = decodeStoredBlockOrNull(entity.blockDataJson) ?: return@mapNotNull null
+                if (block.hiddenListNoteIdOrNull() == null) null else entity.noteId to block
+            }
+
+    /** Before a note is deleted, moves its list blocks into the lists' hidden notes, so the cleanup can still find those lists. */
+    private suspend fun parkListBlocksNoOtherNoteShows(noteId: String, blocksOfNote: List<NoteBlock>) {
+        val listBlocks = blocksOfNote.filter { block -> block.hiddenListNoteIdOrNull().let { it != null && it != noteId } }
+        if (listBlocks.isEmpty()) return
+        val listBlocksInOtherNotes = findListBlocksIncludingDeleted()
+            .filter { (hostNoteId, _) -> hostNoteId != noteId }
+            .map { (_, block) -> block }
+        val listNoteIds = listBlocks.mapNotNullTo(HashSet()) { it.hiddenListNoteIdOrNull() }
+        val listNoteIdsNoOtherNoteShows = HiddenListCleanup.listNotesNoLiveBlockUses(listNoteIds, listBlocksInOtherNotes)
         val now = System.currentTimeMillis()
-        watchlistBlocks.filter { it.watchlistNoteId in watchlistIdsNoOtherNoteShows }.forEach { watchlistBlock -> parkWatchlistBlock(watchlistBlock, now) }
+        listBlocks.filter { it.hiddenListNoteIdOrNull() in listNoteIdsNoOtherNoteShows }.forEach { listBlock -> parkListBlock(listBlock, now) }
     }
 
-    private suspend fun parkWatchlistBlock(watchlistBlock: WatchlistBlock, now: Long) {
+    /** Saves a removed list block inside its own hidden note, keeping the time it was removed. */
+    private suspend fun parkListBlock(listBlock: NoteBlock, now: Long) {
+        val listNoteId = listBlock.hiddenListNoteIdOrNull() ?: return
         SyncCoordinator.mutex.withLock {
-            val watchlistNote = noteDao.getNoteById(watchlistBlock.watchlistNoteId)?.takeIf { it.isSubNote } ?: return@withLock
-            val blocks = getNoteContent(watchlistNote.noteId)?.blocks.orEmpty()
-            val parkedBlock = watchlistBlock.copy(isDeleted = true, updatedAt = if (watchlistBlock.isDeleted) watchlistBlock.updatedAt else now)
-            saveNote(watchlistNote, NoteContent(blocks = blocks.filterNot { it.id == parkedBlock.id } + parkedBlock))
+            val listNote = noteDao.getNoteById(listNoteId)?.takeIf { it.isSubNote } ?: return@withLock
+            val blocks = getNoteContent(listNote.noteId)?.blocks.orEmpty()
+            val parkedBlock = listBlock.withDeleted(true, if (listBlock.isDeleted) listBlock.updatedAt else now)
+            saveNote(listNote, NoteContent(blocks = blocks.filterNot { it.id == parkedBlock.id } + parkedBlock))
         }
     }
 
@@ -2384,15 +2456,16 @@ class NoteRepositoryImpl(
     override fun getDocumentsCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { documentBlockDao.getDocumentsCount(it) }
     override fun getBookmarksCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { bookmarkBlockDao.getBookmarksCount(it) }
 
+    /** Reads the open space's notes that can be linked to, without the hidden notes behind lists. */
     override fun getAllLinkableNotes(): Flow<List<NoteMetadataEntity>> =
         activeSpaceStore.inActiveSpace { noteDao.getLinkableNotesInSpaces(listOf(it)) }
-            .map { notes -> notes.withoutWatchlistPages() }
+            .map { notes -> notes.withoutHiddenListNotes() }
             .flowOn(Dispatchers.IO)
 
     /** Reads the open space's linkable notes together with the account space's, where daily-page notes live. */
     override fun getLinkableNotesWithDailyPageNotes(): Flow<List<NoteMetadataEntity>> =
         activeSpaceStore.inActiveSpaceAndAccount { noteDao.getLinkableNotesInSpaces(it) }
-            .map { notes -> notes.withoutWatchlistPages() }
+            .map { notes -> notes.withoutHiddenListNotes() }
             .flowOn(Dispatchers.IO)
 
     /** Reads every space's notes for mention titles, skipping updates that change nothing a mention shows. */
@@ -2409,11 +2482,11 @@ class NoteRepositoryImpl(
     private fun List<NoteMetadataEntity>.mentionDetails(): List<MentionDetails> =
         map { note -> MentionDetails(noteId = note.noteId, title = note.title, isTrashed = note.trashedAt != null) }
 
-    private suspend fun List<NoteMetadataEntity>.withoutWatchlistPages(): List<NoteMetadataEntity> {
+    /** Leaves out the hidden notes behind watchlists and reading lists, which have no title of their own. */
+    private suspend fun List<NoteMetadataEntity>.withoutHiddenListNotes(): List<NoteMetadataEntity> {
         if (none { it.isSubNote && it.title.isEmpty() }) return this
-        val watchlistPageIds = blockDao.findBlocksContainingIncludingDeleted(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD)
-            .mapNotNullTo(HashSet()) { entity -> (decodeStoredBlockOrNull(entity.blockDataJson) as? WatchlistBlock)?.watchlistNoteId }
-        return filterNot { it.noteId in watchlistPageIds }
+        val listNoteIds = findListBlocksIncludingDeleted().mapNotNullTo(HashSet()) { (_, block) -> block.hiddenListNoteIdOrNull() }
+        return filterNot { it.noteId in listNoteIds }
     }
 
     override suspend fun getLinkableCanvases(): List<NoteMetadataEntity> =
@@ -2424,29 +2497,33 @@ class NoteRepositoryImpl(
     override suspend fun copyEmbeddedCanvasesIn(content: NoteContent): NoteContent = copyEmbeddedCanvasesIn(content, spaceId = null)
 
     private suspend fun copySubNotesIn(content: NoteContent, spaceId: String?): NoteContent =
-        copyWatchlistsIn(
+        copyListsIn(
             copyDatabasesIn(copyEmbeddedCanvasesIn(content, spaceId), spaceId, copyIdsBySourceDatabaseId = mutableMapOf(), copyRowIdsBySourceDatabaseId = mutableMapOf()),
             spaceId
         )
 
-    override suspend fun copyWatchlistsIn(content: NoteContent): NoteContent = copyWatchlistsIn(content, spaceId = null)
+    /** Gives the watchlists and reading lists in this content their own copies of their titles. */
+    override suspend fun copyListsIn(content: NoteContent): NoteContent = copyListsIn(content, spaceId = null)
 
-    private suspend fun copyWatchlistsIn(content: NoteContent, spaceId: String?): NoteContent = withContext(Dispatchers.IO) {
-        val copyIdsBySourceWatchlistId = mutableMapOf<String, String>()
+    /** Copies each list's hidden note once and points the blocks at the copies; the copies go to the given space. */
+    private suspend fun copyListsIn(content: NoteContent, spaceId: String?): NoteContent = withContext(Dispatchers.IO) {
+        val copyIdsBySourceListNoteId = mutableMapOf<String, String>()
         val blocks = content.blocks.map { block ->
-            if (block !is WatchlistBlock || block.isDeleted) return@map block
-            val copiedWatchlistNoteId = copyIdsBySourceWatchlistId.getOrPut(block.watchlistNoteId) {
-                copyWatchlistNote(block.watchlistNoteId, spaceId) ?: block.watchlistNoteId
+            val listNoteId = block.hiddenListNoteIdOrNull()
+            if (listNoteId == null || block.isDeleted) return@map block
+            val copiedListNoteId = copyIdsBySourceListNoteId.getOrPut(listNoteId) {
+                copyHiddenListNote(listNoteId, spaceId) ?: listNoteId
             }
-            block.copy(watchlistNoteId = copiedWatchlistNoteId)
+            block.withHiddenListNoteId(copiedListNoteId)
         }
         content.copy(blocks = blocks)
     }
 
-    private suspend fun copyWatchlistNote(sourceWatchlistNoteId: String, spaceId: String?): String? {
-        val source = noteDao.getNoteById(sourceWatchlistNoteId)?.takeIf { it.isSubNote } ?: return null
-        val copiedBlocks = getNoteContent(sourceWatchlistNoteId)?.blocks.orEmpty()
-            .filter { it is MovieBlock && !it.isDeleted }
+    /** Copies a list's hidden note with the movies or books in it, and returns the copy's id, or null when the note is missing. */
+    private suspend fun copyHiddenListNote(sourceListNoteId: String, spaceId: String?): String? {
+        val source = noteDao.getNoteById(sourceListNoteId)?.takeIf { it.isSubNote } ?: return null
+        val copiedBlocks = getNoteContent(sourceListNoteId)?.blocks.orEmpty()
+            .filter { (it is MovieBlock || it is BookBlock) && !it.isDeleted }
             .map { it.deepCopyWithNewIds() }
         val copyNoteId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()

@@ -221,6 +221,8 @@ fun EditorToolbar(
             KeyboardToolbarItem.WEB_BOOKMARK -> insertBlockFromToolbar("bookmark")
             KeyboardToolbarItem.MOVIE_OR_SHOW -> insertBlockFromToolbar("movie")
             KeyboardToolbarItem.WATCHLIST -> insertBlockFromToolbar("watchlist")
+            KeyboardToolbarItem.BOOK -> insertBlockFromToolbar("book")
+            KeyboardToolbarItem.READING_LIST -> insertBlockFromToolbar("reading_list")
             KeyboardToolbarItem.SIMPLE_TABLE -> insertBlockFromToolbar("table")
             KeyboardToolbarItem.DATABASE -> insertBlockFromToolbar("database")
             KeyboardToolbarItem.CANVAS -> insertBlockFromToolbar("canvas")

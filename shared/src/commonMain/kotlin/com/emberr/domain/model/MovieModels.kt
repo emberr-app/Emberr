@@ -1,3 +1,4 @@
+// The movie and watchlist blocks and how they are saved.
 package com.emberr.domain.model
 
 import androidx.compose.runtime.Immutable
@@ -295,13 +296,21 @@ data class MovieSearchResult(
     val posterUrl: String? = null
 )
 
-fun starsTextOf(halfStars: Int): String =
-    if (halfStars % 2 == 0) "${halfStars / 2}" else "${halfStars / 2}.5"
+/** Ratings are saved in half stars, so one star counts as two. */
+const val HALF_STARS_PER_STAR = 2
 
+/** Writes half stars as a number of stars, such as "4" or "3.5". */
+fun starsTextOf(halfStars: Int): String =
+    if (halfStars % HALF_STARS_PER_STAR == 0) "${halfStars / HALF_STARS_PER_STAR}" else "${halfStars / HALF_STARS_PER_STAR}.5"
+
+/** Puts a star in front of a rating, such as "★ 4.3". */
+fun withStarInFront(ratingText: String): String = "★ $ratingText"
+
+/** Returns the movie or show on one line, such as "Dune (2021) · Watched · ★ 4", or null before one is chosen. */
 fun MovieBlock.summaryLine(watchStatusLabel: String = watchStatus.label): String? {
     val details = details ?: return null
     val titleWithYear = if (details.yearText.isBlank()) details.title else "${details.title} (${details.yearText})"
-    val rating = ratingHalfStars?.let { "★ ${starsTextOf(it)}" }
+    val rating = ratingHalfStars?.let { halfStars -> withStarInFront(starsTextOf(halfStars)) }
     return listOfNotNull(titleWithYear, watchStatusLabel, rating).joinToString(" · ")
 }
 

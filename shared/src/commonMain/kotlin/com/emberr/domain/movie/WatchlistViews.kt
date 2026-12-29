@@ -1,6 +1,6 @@
+// Reads and changes the saved views of a watchlist.
 package com.emberr.domain.movie
 
-import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.WatchStatus
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.WatchlistFilterField
@@ -8,53 +8,45 @@ import com.emberr.domain.model.WatchlistView
 import com.emberr.domain.model.WatchlistViewSettings
 import com.emberr.domain.table.DeviceTableLayout
 
+/** The id of the List view a list has before any view is saved. */
 const val DEFAULT_WATCHLIST_VIEW_ID = "default-list"
 
-fun List<MovieBlock>.takeLoaded(loadedCount: Int, alwaysShownTitleIds: Collection<String>): List<MovieBlock> =
-    filterIndexed { position, title -> position < loadedCount || title.id in alwaysShownTitleIds }
-
+/** Returns the saved views, or one List view when none were saved yet. */
 fun WatchlistBlock.allViews(): List<WatchlistViewSettings> =
     views.ifEmpty {
         listOf(WatchlistViewSettings(id = DEFAULT_WATCHLIST_VIEW_ID, name = WatchlistView.LIST.label, layout = WatchlistView.LIST))
     }
 
-fun WatchlistBlock.viewsInOrderOf(deviceLayout: DeviceTableLayout): List<WatchlistViewSettings> {
-    val viewsInBlockOrder = allViews()
-    val viewsById = viewsInBlockOrder.associateBy { it.id }
-    val viewsInSavedOrder = deviceLayout.viewOrderIds.distinct().mapNotNull(viewsById::get)
-    val savedViewIds = viewsInSavedOrder.map { it.id }.toSet()
-    return viewsInSavedOrder + viewsInBlockOrder.filter { it.id !in savedViewIds }
-}
+/** Returns the views in the order chosen on this device. */
+fun WatchlistBlock.viewsInOrderOf(deviceLayout: DeviceTableLayout): List<WatchlistViewSettings> =
+    allViews().inOrderOf(deviceLayout) { it.id }
 
-fun WatchlistBlock.openViewOn(deviceLayout: DeviceTableLayout): WatchlistViewSettings {
-    val orderedViews = viewsInOrderOf(deviceLayout)
-    return orderedViews.firstOrNull { it.id == deviceLayout.activeViewId } ?: orderedViews.first()
-}
+/** Returns the view that is open on this device. */
+fun WatchlistBlock.openViewOn(deviceLayout: DeviceTableLayout): WatchlistViewSettings =
+    allViews().openOn(deviceLayout) { it.id }
 
-fun WatchlistBlock.newViewWithLayout(layout: WatchlistView, id: String): WatchlistViewSettings {
-    val takenNames = allViews().map { it.name }.toSet()
-    val name = generateSequence(1) { it + 1 }
-        .map { number -> if (number == 1) layout.label else "${layout.label} $number" }
-        .first { it !in takenNames }
-    return WatchlistViewSettings(id = id, name = name, layout = layout)
-}
+/** Creates a view named after its layout, with a number when the name is taken. */
+fun WatchlistBlock.newViewWithLayout(layout: WatchlistView, id: String): WatchlistViewSettings =
+    WatchlistViewSettings(id = id, name = newViewName(layout, takenNames = allViews().map { it.name }), layout = layout)
 
+/** Adds a view at the end. */
 fun WatchlistBlock.withViewAdded(view: WatchlistViewSettings): WatchlistBlock = copy(views = allViews() + view)
 
-fun WatchlistBlock.withViewAddedAfter(view: WatchlistViewSettings, afterViewId: String): WatchlistBlock {
-    val viewsNow = allViews()
-    val insertAt = viewsNow.indexOfFirst { it.id == afterViewId }.takeIf { it >= 0 }?.plus(1) ?: viewsNow.size
-    return copy(views = viewsNow.toMutableList().apply { add(insertAt, view) })
-}
+/** Adds a view right after another one. */
+fun WatchlistBlock.withViewAddedAfter(view: WatchlistViewSettings, afterViewId: String): WatchlistBlock =
+    copy(views = allViews().withAddedAfter(view, afterViewId) { it.id })
 
+/** Removes a view, but never the last one. */
 fun WatchlistBlock.withViewRemoved(viewId: String): WatchlistBlock {
     val remainingViews = allViews().filter { it.id != viewId }
     return if (remainingViews.isEmpty()) this else copy(views = remainingViews)
 }
 
+/** Changes one view. */
 fun WatchlistBlock.withViewChanged(viewId: String, change: (WatchlistViewSettings) -> WatchlistViewSettings): WatchlistBlock =
     copy(views = allViews().map { view -> if (view.id == viewId) change(view) else view })
 
+/** Returns the board's columns, leaving out statuses the view filters away. */
 fun WatchlistViewSettings.boardStatuses(): List<WatchStatus> {
     val statusFilters = filters.filter { it.field == WatchlistFilterField.STATUS && it.picks.isNotEmpty() }
     return WatchStatus.entries.filter { status -> statusFilters.all { status.name in it.picks } }

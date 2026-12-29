@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
+/** Copies one block of every type. */
 class NoteBlockDeepCopyTest {
 
     @Test
@@ -22,6 +23,7 @@ class NoteBlockDeepCopyTest {
             }
     }
 
+    /** Gives a block another block's id, so the two can be compared. */
     private fun NoteBlock.withSameIdAs(other: NoteBlock): NoteBlock = when (this) {
         is TextBlock -> copy(id = other.id)
         is HeadingBlock -> copy(id = other.id)
@@ -44,6 +46,8 @@ class NoteBlockDeepCopyTest {
         is DatabaseBlock -> copy(id = other.id)
         is MovieBlock -> copy(id = other.id)
         is WatchlistBlock -> copy(id = other.id)
+        is BookBlock -> copy(id = other.id)
+        is ReadingListBlock -> copy(id = other.id)
         is CredentialsBlock -> copy(id = other.id)
         is SolidDividerBlock -> copy(id = other.id)
         is ThreeDotDividerBlock -> copy(id = other.id)

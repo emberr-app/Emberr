@@ -1,3 +1,4 @@
+// The translated names of statuses, layouts, sort keys and filters.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.runtime.Composable
@@ -7,7 +8,6 @@ import com.emberr.domain.model.WatchlistFilterCondition
 import com.emberr.domain.model.WatchlistFilterField
 import com.emberr.domain.model.WatchlistSortKey
 import com.emberr.domain.model.WatchlistView
-import com.emberr.domain.model.WatchlistViewSettings
 import com.emberr.presentation.shared.components.text.shownViewName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.movie_date_added
@@ -50,18 +50,21 @@ import emberr.shared.generated.resources.movie_your_rating
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Names the kind, such as Movie in the app's language. */
 @Composable
 internal fun MovieKind.displayName(): String = when (this) {
     MovieKind.MOVIE -> stringResource(Res.string.movie_kind_movie)
     MovieKind.SHOW -> stringResource(Res.string.movie_kind_show)
 }
 
+/** Names the kind in plural, such as Movies in the app's language. */
 @Composable
 internal fun MovieKind.pluralDisplayName(): String = when (this) {
     MovieKind.MOVIE -> stringResource(Res.string.movie_kind_movies)
     MovieKind.SHOW -> stringResource(Res.string.movie_kind_shows)
 }
 
+/** The phrase for each watch status. */
 internal val WatchStatus.nameResource: StringResource
     get() = when (this) {
         WatchStatus.NOT_WATCHED -> Res.string.movie_watch_status_not_watched
@@ -69,9 +72,11 @@ internal val WatchStatus.nameResource: StringResource
         WatchStatus.WATCHED -> Res.string.movie_watch_status_watched
     }
 
+/** Names the watch status in the app's language. */
 @Composable
 internal fun WatchStatus.displayName(): String = stringResource(nameResource)
 
+/** Names the layout in the app's language. */
 @Composable
 internal fun WatchlistView.displayName(): String = when (this) {
     WatchlistView.LIST -> stringResource(Res.string.movie_watchlist_view_list)
@@ -79,6 +84,7 @@ internal fun WatchlistView.displayName(): String = when (this) {
     WatchlistView.GALLERY -> stringResource(Res.string.movie_watchlist_view_gallery)
 }
 
+/** Names the sort key in the app's language. */
 @Composable
 internal fun WatchlistSortKey.displayName(): String = when (this) {
     WatchlistSortKey.STATUS -> stringResource(Res.string.movie_status)
@@ -89,6 +95,7 @@ internal fun WatchlistSortKey.displayName(): String = when (this) {
     WatchlistSortKey.TITLE -> stringResource(Res.string.movie_sort_title)
 }
 
+/** Names the filter field in the app's language. */
 @Composable
 internal fun WatchlistFilterField.displayName(): String = when (this) {
     WatchlistFilterField.TYPE -> stringResource(Res.string.movie_filter_type)
@@ -102,6 +109,7 @@ internal fun WatchlistFilterField.displayName(): String = when (this) {
     WatchlistFilterField.SHOW_STATUS -> stringResource(Res.string.movie_filter_show_status)
 }
 
+/** Names the condition in the app's language. */
 @Composable
 internal fun WatchlistFilterCondition.displayName(): String = when (this) {
     WatchlistFilterCondition.IS -> stringResource(Res.string.movie_filter_condition_is)
@@ -123,6 +131,7 @@ internal fun WatchlistFilterCondition.displayName(): String = when (this) {
     WatchlistFilterCondition.ENDED -> stringResource(Res.string.movie_filter_condition_ended)
 }
 
+/** Returns a view's name, translated when it is still the default one. */
 @Composable
-internal fun WatchlistViewSettings.shownName(): String =
+internal fun shownListViewName(name: String): String =
     shownViewName(name, WatchlistView.entries.associate { it.label to it.displayName() })

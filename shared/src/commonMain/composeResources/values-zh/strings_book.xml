@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_want_to_read">想读</string>
+    <string name="book_status_reading">在读</string>
+    <string name="book_status_finished">已读</string>
+    <plurals name="book_page_count">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
+    <string name="book_search_placeholder">搜索书名、作者或 ISBN</string>
+    <string name="book_add_book">添加图书</string>
+    <string name="book_search_hint">Open Library 搜索可能需要几秒钟。</string>
+    <string name="book_no_books_match">没有与“%1$s”匹配的图书。请检查拼写，或加上作者姓名。</string>
+    <string name="book_couldnt_search">暂时无法搜索。请加上作者姓名，或稍后再试。</string>
+    <string name="book_couldnt_load_details_toast">无法加载此图书的全部信息，请稍后再试</string>
+    <string name="book_change_book">更换图书</string>
+    <string name="book_open_library_rating">Open Library 评分</string>
+    <string name="book_rating_out_of_five">%1$s / 5</string>
+    <string name="book_view_on_open_library">在 Open Library 上查看</string>
+    <string name="book_genre_science_fiction">科幻</string>
+    <string name="book_genre_fantasy">奇幻</string>
+    <string name="book_genre_mystery">悬疑</string>
+    <string name="book_genre_thriller">惊悚</string>
+    <string name="book_genre_horror">恐怖</string>
+    <string name="book_genre_romance">爱情</string>
+    <string name="book_genre_historical_fiction">历史小说</string>
+    <string name="book_genre_classics">经典</string>
+    <string name="book_genre_comics">漫画</string>
+    <string name="book_genre_poetry">诗歌</string>
+    <string name="book_genre_drama">戏剧</string>
+    <string name="book_genre_short_stories">短篇小说</string>
+    <string name="book_genre_young_adult">青少年</string>
+    <string name="book_genre_children">儿童</string>
+    <string name="book_genre_biography">传记</string>
+    <string name="book_genre_self_help">自我提升</string>
+    <string name="book_genre_business">商业</string>
+    <string name="book_genre_psychology">心理学</string>
+    <string name="book_genre_philosophy">哲学</string>
+    <string name="book_genre_religion">宗教</string>
+    <string name="book_genre_science">科学</string>
+    <string name="book_genre_technology">技术</string>
+    <string name="book_genre_art">艺术</string>
+    <string name="book_genre_cooking">烹饪</string>
+    <string name="book_genre_travel">旅行</string>
+    <string name="book_genre_history">历史</string>
+    <string name="book_list_search_placeholder">搜索此阅读清单</string>
+    <string name="book_list_no_books_match_search">没有与“%1$s”匹配的图书</string>
+    <string name="book_list_no_books_match_filters">没有符合这些筛选条件的图书</string>
+    <string name="book_list_no_books_yet">还没有图书</string>
+    <string name="book_list_empty_hint">搜索一本书，开始你的阅读清单</string>
+    <string name="book_list_drop_books_here">将图书拖放到此处</string>
+    <string name="book_list_delete">删除阅读清单</string>
+    <string name="book_list_nothing_to_pick_yet">还没有可选项</string>
+    <string name="book_remove_from_list">从阅读清单中移除</string>
+    <string name="book_author">作者</string>
+    <string name="book_pages">页数</string>
+    <string name="book_sort_title">书名</string>
+    <string name="book_number_of_pages">页数</string>
+    <string name="book_unit_pages">页</string>
+    <plurals name="book_count">
+        <item quantity="other">%1$d 本书</item>
+    </plurals>
+    <string name="book_series_with_number">%1$s，第 %2$s 册</string>
+    <string name="book_author_born">生于 %1$s 年</string>
+    <plurals name="book_rating_count">
+        <item quantity="other">%1$d 个评分</item>
+    </plurals>
+    <string name="book_in_this_series">本系列图书</string>
+    <string name="book_more_by_author">该作者的其他作品</string>
+    <string name="book_number_in_series">第 %1$s 册</string>
+    <string name="book_add_to_reading_list">添加到阅读清单</string>
+    <string name="book_in_reading_list">已在阅读清单中</string>
+    <string name="book_fact_first_published">首次出版</string>
+    <string name="book_fact_series">系列</string>
+    <string name="book_no_other_books">未找到其他图书</string>
+    <string name="book_by_author">作者：%1$s</string>
+</resources>

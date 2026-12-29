@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.window.Dialog
+import com.emberr.domain.model.BookBlock
+import com.emberr.domain.model.titleAndAuthors
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -147,6 +149,7 @@ import kotlin.math.abs
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockView
 
 private const val NoteLinkPrefix = "](emberr://note/"
 private val NoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)""".toRegex()
@@ -714,6 +717,14 @@ private fun TimelineBlockContent(
             onDelete = {}
         )
 
+        is BookBlock -> BookBlockView(
+            block = block,
+            editor = null,
+            inSelectionMode = false,
+            onToggleSelection = {},
+            onDelete = {}
+        )
+
         is CredentialsBlock -> CredentialsBlockView(
             block = block,
             inSelectionMode = false,
@@ -901,6 +912,7 @@ private fun stepMatchPosition(current: Int, matchCount: Int, step: Int): Int {
     return ((current + step) % matchCount + matchCount) % matchCount
 }
 
+/** Returns the text of a block that the timeline search looks through. */
 private fun timelineBlockSearchText(block: NoteBlock): String = when (block) {
     is TextBlock -> block.text
     is HeadingBlock -> block.text
@@ -916,6 +928,7 @@ private fun timelineBlockSearchText(block: NoteBlock): String = when (block) {
     is TableBlock -> block.rows.joinToString(" ") { row -> row.joinToString(" ") }
     is PropertyBlock -> block.valueAsText()
     is MovieBlock -> block.details?.title.orEmpty()
+    is BookBlock -> block.details?.titleAndAuthors(separator = " ").orEmpty()
     is CredentialsBlock -> block.serviceName
     else -> ""
 }

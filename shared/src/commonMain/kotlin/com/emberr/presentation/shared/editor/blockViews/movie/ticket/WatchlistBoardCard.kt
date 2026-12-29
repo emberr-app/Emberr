@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,13 +25,13 @@ import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCa
 import com.emberr.presentation.shared.editor.blockViews.movie.PosterAspectRatio
 import com.emberr.presentation.shared.editor.blockViews.movie.isWatched
 
-private val BoardStubWidth = 64.dp
+internal val BoardStubWidth = 64.dp
 private val BoardNotchRadius = 6.dp
-private val BoardPadding = 10.dp
-private val BoardPosterGap = 10.dp
-private val BoardMinPosterHeight = 66.dp
-private val BoardStubHorizontalPadding = 4.dp
-private val BoardPosterCornerRadius = 4.dp
+internal val BoardPadding = 10.dp
+internal val BoardPosterGap = 10.dp
+internal val BoardMinPosterHeight = 66.dp
+internal val BoardStubHorizontalPadding = 4.dp
+internal val BoardPosterCornerRadius = 4.dp
 
 private val BoardTicketShape: Shape = TicketShape(stubSize = BoardStubWidth, notchRadius = BoardNotchRadius)
 
@@ -69,7 +68,7 @@ internal fun BoardTicketCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    RatingNumber(details = details, style = titleRatingStyle())
+                    RatingNumber(rating = details.tmdbRating, style = titleRatingStyle())
                     SpacedLabel(text = TMDB_LABEL)
                 }
             }
@@ -82,7 +81,7 @@ internal fun BoardTicketCard(
                 modifier = Modifier.fillMaxWidth(),
                 mainPart = { BoardTicketMainPart(block = block, details = details, modifier = Modifier.fillMaxWidth()) }
             ) {
-                RatingBesideLabel(details = details, label = stringResource(Res.string.movie_tmdb_rating))
+                RatingBesideLabel(rating = details.tmdbRating, label = stringResource(Res.string.movie_tmdb_rating))
             }
         }
     }

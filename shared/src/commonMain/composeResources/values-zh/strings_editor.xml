@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">网页书签</string>
     <string name="editor_block_movie_or_show">电影或剧集</string>
     <string name="editor_block_watchlist">待看清单</string>
+    <string name="editor_block_book">图书</string>
+    <string name="editor_block_reading_list">阅读清单</string>
     <string name="editor_block_link_to_note">链接到笔记</string>
     <string name="editor_block_link_to_canvas">链接到画布</string>
     <string name="editor_block_link_to_database">链接到数据库</string>
@@ -291,6 +293,8 @@
     <string name="editor_deleted_database">已删除数据库</string>
     <string name="editor_deleted_movie">已删除电影</string>
     <string name="editor_deleted_watchlist">已删除待看清单</string>
+    <string name="editor_deleted_book">已删除图书</string>
+    <string name="editor_deleted_reading_list">已删除阅读清单</string>
     <string name="editor_deleted_credentials">已删除登录信息</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="other">已删除 %1$d 个块</item>

@@ -1,11 +1,9 @@
-// The dialog with a movie or show's full details: ticket, watch status, trailer and tabs.
+// A movie or show's details: its ticket, rating, trailer and tabs.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -15,21 +13,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,32 +28,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.MovieCastMember
 import com.emberr.domain.model.MovieDetails
@@ -73,36 +53,16 @@ import com.emberr.domain.model.MovieTitleExtras
 import com.emberr.domain.model.MovieWatchProviders
 import com.emberr.domain.model.WatchStatus
 import com.emberr.domain.model.allProviders
-import com.emberr.domain.model.starsTextOf
 import com.emberr.domain.model.titleKey
 import com.emberr.domain.model.youtubeLink
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.visuals.EmberrBlur
-import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
-import com.emberr.presentation.shared.components.controls.EmberrTab
 import com.emberr.presentation.shared.components.input.IconTooltip
-import com.emberr.presentation.shared.components.sheets.LocalDialogWindowTitleBar
-import com.emberr.presentation.shared.components.visuals.customEmberrShadow
-import com.emberr.presentation.shared.components.dialogs.desktopDialogSize
-import com.emberr.presentation.shared.components.visuals.emberrBlur
-import com.emberr.presentation.shared.components.visuals.emberrBorder
-import com.emberr.presentation.shared.components.dialogs.fullScreenDialogProperties
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieDetailsTicket
-import com.emberr.ui.theme.LocalAppIsDark
-import com.emberr.ui.theme.PaperTextureBox
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.link
-import emberr.shared.generated.resources.logo_facebook
-import emberr.shared.generated.resources.logo_imdb
-import emberr.shared.generated.resources.logo_instagram
-import emberr.shared.generated.resources.logo_x
 import emberr.shared.generated.resources.logo_youtube
-import emberr.shared.generated.resources.plus
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -123,7 +83,6 @@ import emberr.shared.generated.resources.movie_fact_language
 import emberr.shared.generated.resources.movie_fact_networks
 import emberr.shared.generated.resources.movie_fact_released
 import emberr.shared.generated.resources.movie_in_watchlist
-import emberr.shared.generated.resources.movie_rate_stars
 import emberr.shared.generated.resources.movie_read_more
 import emberr.shared.generated.resources.movie_runtime
 import emberr.shared.generated.resources.movie_seasons
@@ -141,7 +100,10 @@ import emberr.shared.generated.resources.movie_watch_buy
 import emberr.shared.generated.resources.movie_watch_rent
 import emberr.shared.generated.resources.movie_watch_stream
 import emberr.shared.generated.resources.movie_website
-import emberr.shared.generated.resources.movie_your_rating
+import emberr.shared.generated.resources.logo_facebook
+import emberr.shared.generated.resources.logo_imdb
+import emberr.shared.generated.resources.logo_instagram
+import emberr.shared.generated.resources.logo_x
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.StringResource
@@ -151,21 +113,23 @@ import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
 import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
 import com.emberr.presentation.shared.components.visuals.shimmer
+import com.emberr.presentation.shared.editor.blockViews.titleList.AddToListChip
+import com.emberr.presentation.shared.editor.blockViews.titleList.DetailsColors
+import com.emberr.presentation.shared.editor.blockViews.titleList.DetailsTabRow
+import com.emberr.presentation.shared.editor.blockViews.titleList.StatusChoice
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleDetailsLayout
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleDetailsWindow
+import com.emberr.presentation.shared.editor.blockViews.titleList.YourRatingRow
+import com.emberr.presentation.shared.editor.blockViews.titleList.detailsColors
+import com.emberr.presentation.shared.editor.blockViews.titleList.fadesWhereItScrolls
 
-private val DialogShape = RoundedCornerShape(24.dp)
 private val FactShape = RoundedCornerShape(8.dp)
 private val CastPortraitMinWidthDesktop = 140.dp
 private val CastPortraitMinWidthPhone = 88.dp
 private val CastColumnGap = 24.dp
 private val CastRowGap = 28.dp
-private val DesktopHorizontalPadding = 32.dp
-private val DetailsSheetPadding = 20.dp
-private val StatusBarHeight = 50.dp
-private val StatusBarOuterPadding = 14.dp
-private val StatusBarMaxWidth = 520.dp
 private val SectionGap = 32.dp
 private val TabContentGap = 20.dp
-private val ScrollFadeWidth = 40.dp
 private val FactLabelWidthDesktop = 140.dp
 private val FactLabelWidthPhone = 112.dp
 private val ProviderLabelWidthDesktop = 80.dp
@@ -175,7 +139,6 @@ private val CompanyLogoShape = RoundedCornerShape(4.dp)
 private val CompanyLogoWidth = 48.dp
 private val CompanyLogoHeight = 24.dp
 private val CompanyChipHeight = 32.dp
-private const val MAXIMUM_STAR_HALVES = 10
 private const val SKELETON_FACT_ROWS = 4
 
 private enum class MovieDetailsTab(val labelResource: StringResource, val needsLiveExtras: Boolean = false) {
@@ -186,22 +149,7 @@ private enum class MovieDetailsTab(val labelResource: StringResource, val needsL
     REVIEWS(Res.string.movie_tab_reviews, needsLiveExtras = true)
 }
 
-internal data class DetailsColors(
-    val text: Color,
-    val secondaryText: Color,
-    val panel: Color,
-    val chipBackground: Color
-)
-
-@Composable
-internal fun detailsColors(): DetailsColors =
-    DetailsColors(
-        text = MaterialTheme.colorScheme.onSurface,
-        secondaryText = MaterialTheme.colorScheme.outline,
-        panel = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
-        chipBackground = chipContainerColor()
-    )
-
+/** Shows everything known about a movie or show, with its rating and watch status. */
 @Composable
 internal fun MovieDetailsDialog(
     block: MovieBlock,
@@ -209,11 +157,21 @@ internal fun MovieDetailsDialog(
     editor: MovieBlockEditor?,
     onDismiss: () -> Unit,
     isPreview: Boolean = false,
-    liveLoad: LiveTmdbLoadState<*>? = null
+    liveLoad: LiveLoadState<*>? = null
 ) {
     var openCastMember by remember { mutableStateOf<MovieCastMember?>(null) }
     var titleToPreview by remember { mutableStateOf<MovieTitleToPreview?>(null) }
-    val showDetails: @Composable (onClose: () -> Unit, modifier: Modifier) -> Unit = { onClose, modifier ->
+    TitleDetailsWindow(
+        onDismiss = onDismiss,
+        popups = {
+            MovieDetailsPopups(
+                openCastMember = openCastMember,
+                titleToPreview = titleToPreview,
+                onClosePerson = { openCastMember = null },
+                onClosePreview = { titleToPreview = null }
+            )
+        }
+    ) { onClose ->
         MovieDetailsContent(
             block = block,
             details = details,
@@ -223,79 +181,19 @@ internal fun MovieDetailsDialog(
             onClose = onClose,
             onOpenPerson = { member -> openCastMember = member },
             onOpenTitle = { title -> titleToPreview = title },
-            modifier = modifier
-        )
-    }
-
-    val dialogWindowTitleBar = LocalDialogWindowTitleBar.current
-
-    if (isDesktopPlatform) {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties = fullScreenDialogProperties()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDismiss
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                dialogWindowTitleBar?.invoke()
-                PaperTextureBox(
-                    modifier = Modifier
-                        .desktopDialogSize()
-                        .safeDrawingPadding()
-                        .clip(DialogShape)
-                        .background(detailsBackgroundColor())
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {}
-                        )
-                ) {
-                    showDetails(onDismiss, Modifier.fillMaxSize())
-                }
-            }
-            MovieDetailsPopups(
-                openCastMember = openCastMember,
-                titleToPreview = titleToPreview,
-                onClosePerson = { openCastMember = null },
-                onClosePreview = { titleToPreview = null }
-            )
-        }
-    } else {
-        EmberrBottomSheet(
-            expanded = true,
-            onDismiss = onDismiss,
-            contentHorizontalPadding = 0.dp,
-            scrollsContent = false
-        ) { closeAnd ->
-            showDetails({ closeAnd {} }, Modifier.fillMaxWidth())
-        }
-        MovieDetailsPopups(
-            openCastMember = openCastMember,
-            titleToPreview = titleToPreview,
-            onClosePerson = { openCastMember = null },
-            onClosePreview = { titleToPreview = null }
+            modifier = if (isDesktopPlatform) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
         )
     }
 }
 
-@Composable
-private fun detailsBackgroundColor(): Color =
-    if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background
-
+/** Shows the ticket, rating, trailer and tabs of a movie or show. */
 @Composable
 private fun MovieDetailsContent(
     block: MovieBlock,
     details: MovieDetails,
     editor: MovieBlockEditor?,
     isPreview: Boolean,
-    liveLoad: LiveTmdbLoadState<*>?,
+    liveLoad: LiveLoadState<*>?,
     onClose: () -> Unit,
     onOpenPerson: (MovieCastMember) -> Unit,
     onOpenTitle: (MovieTitleToPreview) -> Unit,
@@ -304,78 +202,47 @@ private fun MovieDetailsContent(
     val colors = detailsColors()
     val tabs = rememberMovieDetailsTabs(details, liveLoad)
     val watchlistAdder = if (isPreview) LocalWatchlistAdder.current else null
-    val contentHazeState = remember { HazeState() }
-    var statusBarHeightPx by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-    val sidePadding = if (isDesktopPlatform) DesktopHorizontalPadding else DetailsSheetPadding
+    val statusChoices = if (isPreview) {
+        emptyList()
+    } else {
+        WatchStatus.entries.map { status ->
+            StatusChoice(
+                name = status.displayName(),
+                dotColor = status.dotColor(),
+                isSelected = status == block.watchStatus,
+                onChoose = editor?.let { { it.setWatchStatus(block, status) } }
+            )
+        }
+    }
 
-    Box(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .hazeSource(contentHazeState)
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = sidePadding,
-                    end = sidePadding,
-                    top = sidePadding,
-                    bottom = with(density) { statusBarHeightPx.toDp() } + sidePadding
-                )
-                .then(if (isPreview) Modifier.navigationBarsPadding() else Modifier),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            MovieDetailsTicket(
-                details = details,
-                facts = ticketFactsOf(details),
-                background = colors.panel,
-                onClose = onClose
-            )
-            if (!isPreview) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(Res.string.movie_your_rating),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.text,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StarRatingPicker(
-                        ratingHalfStars = block.ratingHalfStars,
-                        emptyColor = colors.chipBackground,
-                        onRate = editor?.let { { halfStars: Int? -> it.setRating(block, halfStars) } }
-                    )
-                }
-            }
-            val trailer = details.trailer
-            if (trailer != null || watchlistAdder != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    trailer?.let { MovieTrailerChip(trailer = it, colors = colors) }
-                    watchlistAdder?.let { adder -> MovieAddToWatchlistButton(details = details, adder = adder, colors = colors) }
-                }
-            }
-            MovieDetailsBody(
-                details = details,
-                colors = colors,
-                liveLoad = liveLoad,
-                tabs = tabs,
-                onOpenPerson = onOpenPerson,
-                onOpenTitle = onOpenTitle
-            )
-        }
+    TitleDetailsLayout(statusChoices = statusChoices, modifier = modifier) {
+        MovieDetailsTicket(
+            details = details,
+            facts = ticketFactsOf(details),
+            background = colors.panel,
+            onClose = onClose
+        )
         if (!isPreview) {
-            WatchStatusBar(
-                selectedStatus = block.watchStatus,
-                colors = colors,
-                hazeState = contentHazeState,
-                onSelect = editor?.let { { status: WatchStatus -> it.setWatchStatus(block, status) } },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { statusBarHeightPx = it.height }
-                    .navigationBarsPadding()
-                    .padding(StatusBarOuterPadding)
-                    .widthIn(max = StatusBarMaxWidth)
+            YourRatingRow(
+                ratingHalfStars = block.ratingHalfStars,
+                onRate = editor?.let { { halfStars: Int? -> it.setRating(block, halfStars) } }
             )
         }
+        val trailer = details.trailer
+        if (trailer != null || watchlistAdder != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                trailer?.let { MovieTrailerChip(trailer = it, colors = colors) }
+                watchlistAdder?.let { adder -> MovieAddToWatchlistButton(details = details, adder = adder) }
+            }
+        }
+        MovieDetailsBody(
+            details = details,
+            colors = colors,
+            liveLoad = liveLoad,
+            tabs = tabs,
+            onOpenPerson = onOpenPerson,
+            onOpenTitle = onOpenTitle
+        )
     }
 }
 
@@ -383,19 +250,19 @@ private fun MovieDetailsContent(
 private class MovieDetailsTabs(
     val shown: List<MovieDetailsTab>,
     val selected: MovieDetailsTab,
-    val liveExtras: LiveTmdbLoadState<MovieTitleExtras>?,
+    val liveExtras: LiveLoadState<MovieTitleExtras>?,
     val onSelect: (MovieDetailsTab) -> Unit
 )
 
 @Composable
-private fun rememberMovieDetailsTabs(details: MovieDetails, liveLoad: LiveTmdbLoadState<*>?): MovieDetailsTabs {
+private fun rememberMovieDetailsTabs(details: MovieDetails, liveLoad: LiveLoadState<*>?): MovieDetailsTabs {
     var selectedTab by remember { mutableStateOf(MovieDetailsTab.OVERVIEW) }
     var hasOpenedLiveTab by remember { mutableStateOf(false) }
     val shownTabs = shownTabsOf(details)
     val shownTab = selectedTab.takeIf { it in shownTabs } ?: shownTabs.first()
     val titleSource = koinInject<MovieTitleSource>()
     val liveExtras = if (liveLoad == null && (hasOpenedLiveTab || shownTab.needsLiveExtras)) {
-        rememberLiveTmdbLoad(details.titleKey()) { titleSource.loadTitleExtras(details.tmdbId, details.kind) }
+        rememberLiveLoad(details.titleKey()) { titleSource.loadTitleExtras(details.tmdbId, details.kind) }
     } else {
         null
     }
@@ -410,27 +277,27 @@ private fun rememberMovieDetailsTabs(details: MovieDetails, liveLoad: LiveTmdbLo
     )
 }
 
+/** Shows the tabs and the chosen one, or a placeholder or message while the details are not there. */
 @Composable
 private fun MovieDetailsBody(
     details: MovieDetails,
     colors: DetailsColors,
-    liveLoad: LiveTmdbLoadState<*>?,
+    liveLoad: LiveLoadState<*>?,
     tabs: MovieDetailsTabs,
     onOpenPerson: (MovieCastMember) -> Unit,
     onOpenTitle: (MovieTitleToPreview) -> Unit
 ) {
     val shownTab = tabs.selected
-    if (liveLoad?.load == LiveTmdbLoad.Loading) {
+    if (liveLoad?.load == LiveLoad.Loading) {
         MovieOverviewSkeleton(colors = colors)
     } else if (liveLoad != null) {
-        LiveTmdbLoadMessage(state = liveLoad, textColor = colors.text, chipBackground = colors.chipBackground)
+        LiveLoadMessage(state = liveLoad, textColor = colors.text, chipBackground = colors.chipBackground)
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(TabContentGap)) {
-            MovieDetailsTabRow(
+            DetailsTabRow(
                 tabs = tabs.shown,
                 selectedTab = shownTab,
-                contentColor = colors.text,
-                selectedBackground = colors.chipBackground,
+                labelOf = { tab -> stringResource(tab.labelResource) },
                 onSelectTab = tabs.onSelect
             )
             when (shownTab) {
@@ -468,53 +335,6 @@ private fun MovieDetailsPopups(
 }
 
 @Composable
-private fun WatchStatusBar(
-    selectedStatus: WatchStatus,
-    colors: DetailsColors,
-    hazeState: HazeState,
-    onSelect: ((WatchStatus) -> Unit)?,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(StatusBarHeight)
-            .emberrBorder(CircleShape)
-            .customEmberrShadow(CircleShape)
-            .clip(CircleShape)
-            .emberrBlur(hazeState, EmberrBlur.Regular)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        WatchStatus.entries.forEach { status ->
-            val isSelected = status == selectedStatus
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(CircleShape)
-                    .background(if (isSelected) colors.chipBackground else Color.Transparent)
-                    .then(if (onSelect != null) Modifier.clickable { onSelect(status) } else Modifier)
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(modifier = Modifier.size(8.dp).background(status.dotColor(), CircleShape))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = status.displayName(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
-                    color = if (isSelected) colors.text else colors.secondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun MovieTrailerChip(trailer: MovieTrailer, colors: DetailsColors) {
     val uriHandler = LocalUriHandler.current
     MovieChip(
@@ -534,52 +354,6 @@ private fun MovieTrailerChip(trailer: MovieTrailer, colors: DetailsColors) {
 }
 
 @Composable
-private fun MovieDetailsTabRow(
-    tabs: List<MovieDetailsTab>,
-    selectedTab: MovieDetailsTab,
-    contentColor: Color,
-    selectedBackground: Color,
-    onSelectTab: (MovieDetailsTab) -> Unit
-) {
-    val scrollState = rememberScrollState()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fadesWhereItScrolls(scrollState)
-            .horizontalScroll(scrollState),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        tabs.forEach { tab ->
-            EmberrTab(
-                label = stringResource(tab.labelResource),
-                isSelected = tab == selectedTab,
-                contentColor = contentColor,
-                selectedBackground = selectedBackground,
-                onClick = { onSelectTab(tab) }
-            )
-        }
-    }
-}
-
-internal fun Modifier.fadesWhereItScrolls(scrollState: ScrollState): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val fadeFraction = (ScrollFadeWidth.toPx() / size.width).coerceAtMost(0.5f)
-            val startColor = if (scrollState.canScrollBackward) Color.Transparent else Color.Black
-            val endColor = if (scrollState.canScrollForward) Color.Transparent else Color.Black
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    0f to startColor,
-                    fadeFraction to Color.Black,
-                    1f - fadeFraction to Color.Black,
-                    1f to endColor
-                ),
-                blendMode = BlendMode.DstIn
-            )
-        }
-
-@Composable
 private fun MovieFactChip(text: String, colors: DetailsColors) {
     Text(
         text = text,
@@ -593,11 +367,11 @@ private fun MovieFactChip(text: String, colors: DetailsColors) {
     )
 }
 
+/** Adds a previewed movie or show to the watchlist it was opened from. */
 @Composable
 private fun MovieAddToWatchlistButton(
     details: MovieDetails,
     adder: WatchlistAdder,
-    colors: DetailsColors,
     modifier: Modifier = Modifier
 ) {
     val isInWatchlist = details.titleKey() in adder.titleKeysInWatchlist
@@ -606,75 +380,17 @@ private fun MovieAddToWatchlistButton(
         adder.isAdding -> stringResource(Res.string.movie_adding)
         else -> stringResource(Res.string.movie_add_to_watchlist)
     }
-    MovieChip(
+    AddToListChip(
         label = label,
-        onClick = if (isInWatchlist || adder.isAdding) null else ({ adder.add(details.toSearchResult()) }),
-        modifier = modifier.height(movieChipHeight()),
-        background = colors.chipBackground,
-        contentColor = colors.text
-    ) {
-        Icon(
-            painter = painterResource(if (isInWatchlist) Res.drawable.check else Res.drawable.plus),
-            contentDescription = null,
-            tint = colors.text,
-            modifier = Modifier.size(12.dp)
-        )
-    }
+        isInList = isInWatchlist,
+        onAdd = if (isInWatchlist || adder.isAdding) null else ({ adder.add(details.toSearchResult()) }),
+        modifier = modifier
+    )
 }
 
+/** Shows a small title above one part of the details. */
 @Composable
-internal fun StarRatingPicker(ratingHalfStars: Int?, emptyColor: Color, onRate: ((Int?) -> Unit)?) {
-    val filledHalves = ratingHalfStars ?: 0
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        repeat(MAXIMUM_STAR_HALVES / 2) { starIndex ->
-            val halvesInThisStar = (filledHalves - starIndex * 2).coerceIn(0, 2)
-            Box(modifier = Modifier.size(28.dp)) {
-                Icon(
-                    imageVector = Icons.Filled.Star,
-                    contentDescription = null,
-                    tint = emptyColor,
-                    modifier = Modifier.fillMaxSize()
-                )
-                if (halvesInThisStar > 0) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = RatingStarColor,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .drawWithContent {
-                                clipRect(right = size.width * halvesInThisStar / 2f) {
-                                    this@drawWithContent.drawContent()
-                                }
-                            }
-                    )
-                }
-                if (onRate != null) {
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        listOf(1, 2).forEach { half ->
-                            val tappedHalfStars = starIndex * 2 + half
-                            val rateDescription = stringResource(Res.string.movie_rate_stars, starsTextOf(tappedHalfStars))
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight()
-                                    .semantics { contentDescription = rateDescription }
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = { onRate(if (tappedHalfStars == ratingHalfStars) null else tappedHalfStars) }
-                                    )
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MovieDetailsSection(title: String, colors: DetailsColors, content: @Composable ColumnScope.() -> Unit) {
+internal fun MovieDetailsSection(title: String, colors: DetailsColors, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = title,
@@ -970,8 +686,9 @@ private fun MovieCompanyChip(company: MovieNamedLogo, colors: DetailsColors) {
     }
 }
 
+/** Shows a fact's label beside its value. */
 @Composable
-private fun MovieFactRow(label: String, value: String, colors: DetailsColors) {
+internal fun MovieFactRow(label: String, value: String, colors: DetailsColors) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(
             text = label,

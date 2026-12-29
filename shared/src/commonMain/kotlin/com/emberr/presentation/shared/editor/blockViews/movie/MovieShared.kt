@@ -1,3 +1,4 @@
+// Small pieces that movie and book blocks share: pictures, ratings, chips and status colors.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.film
 import emberr.shared.generated.resources.star
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 import emberr.shared.generated.resources.movie_runtime_hours
@@ -52,6 +54,7 @@ internal val RatingStarColor = Color(0xFFE0A82E)
 internal val MovieBlock.isWatched: Boolean get() = watchStatus == WatchStatus.WATCHED
 private val ChipShape = RoundedCornerShape(8.dp)
 
+/** Shows a gold star with the rating beside it. */
 @Composable
 internal fun TmdbRating(rating: Double, numberColor: Color = MaterialTheme.colorScheme.outline) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -63,7 +66,7 @@ internal fun TmdbRating(rating: Double, numberColor: Color = MaterialTheme.color
         )
         Spacer(modifier = Modifier.width(3.dp))
         Text(
-            text = tmdbRatingText(rating),
+            text = ratingNumberText(rating),
             style = MaterialTheme.typography.labelSmall,
             color = numberColor,
             maxLines = 1
@@ -71,6 +74,7 @@ internal fun TmdbRating(rating: Double, numberColor: Color = MaterialTheme.color
     }
 }
 
+/** Shows a small rounded label, which can be clickable and start with an icon. */
 @Composable
 internal fun MovieChip(
     label: String,
@@ -100,17 +104,20 @@ internal fun MovieChip(
     }
 }
 
+/** Returns the height that keeps chips in one row equally tall. */
 @Composable
 internal fun movieChipHeight(): Dp =
     with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() } + 12.dp
 
+/** Shows a poster or cover, with a small icon in its place until the picture has loaded. */
 @Composable
 internal fun MoviePoster(
     filePath: String?,
     url: String?,
     width: Dp,
     cornerRadius: Dp,
-    savesPosterColor: Boolean = false
+    savesPosterColor: Boolean = false,
+    placeholderIcon: DrawableResource = Res.drawable.film
 ) {
     var isImageShown by remember(filePath, url) { mutableStateOf(false) }
     Box(
@@ -123,7 +130,7 @@ internal fun MoviePoster(
     ) {
         if (!isImageShown) {
             Icon(
-                painter = painterResource(Res.drawable.film),
+                painter = painterResource(placeholderIcon),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(width * 0.4f)
@@ -143,10 +150,12 @@ internal fun MoviePoster(
     }
 }
 
+/** Returns the background color of chips and empty posters. */
 @Composable
 internal fun chipContainerColor(): Color =
     if (isDesktopPlatform) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceVariant
 
+/** Returns the color of the dot beside a watch status. */
 @Composable
 internal fun WatchStatus.dotColor(): Color {
     val isDark = LocalAppIsDark.current
@@ -157,12 +166,14 @@ internal fun WatchStatus.dotColor(): Color {
     }
 }
 
+/** Writes how long a movie runs, or how many seasons a show has. */
 @Composable
 internal fun MovieDetails.lengthText(): String? = when (kind) {
     MovieKind.MOVIE -> runtimeMinutes?.let { minutesText(it) }
     MovieKind.SHOW -> seasonCount?.let { seasons -> pluralStringResource(Res.plurals.movie_season_count, seasons, seasons) }
 }
 
+/** Writes minutes as hours and minutes. */
 @Composable
 internal fun minutesText(minutes: Int): String = when {
     minutes < 60 -> stringResource(Res.string.movie_runtime_minutes, minutes)
@@ -170,5 +181,6 @@ internal fun minutesText(minutes: Int): String = when {
     else -> stringResource(Res.string.movie_runtime_hours_minutes, minutes / 60, minutes % 60)
 }
 
-internal fun tmdbRatingText(rating: Double): String =
+/** Writes a rating with one decimal in the current language, such as "4.3". */
+internal fun ratingNumberText(rating: Double): String =
     decimalText((rating * 10).roundToInt() / 10.0, minimumFractionDigits = 1, maximumFractionDigits = 1)

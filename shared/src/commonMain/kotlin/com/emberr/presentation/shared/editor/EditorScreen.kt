@@ -99,6 +99,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -114,6 +115,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
@@ -1264,6 +1266,8 @@ fun EditorScreen(
                         || lastBlock is DatabaseBlock
                         || lastBlock is MovieBlock
                         || lastBlock is WatchlistBlock
+                        || lastBlock is BookBlock
+                        || lastBlock is ReadingListBlock
                         || lastBlock is CredentialsBlock
 
                 if (isMediaBlock) {

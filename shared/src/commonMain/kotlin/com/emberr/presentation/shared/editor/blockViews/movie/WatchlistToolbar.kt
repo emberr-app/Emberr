@@ -1,4 +1,4 @@
-// The watchlist block's toolbar: view tabs, sorting, search and the add-title button.
+// The toolbar of a watchlist or reading list: view tabs, sorting, search and the add-title button.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -31,12 +31,9 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
-import com.emberr.domain.model.MovieBlock
-import com.emberr.domain.model.WatchlistBlock
-import com.emberr.domain.model.WatchlistSortKey
+import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.WatchlistView
 import com.emberr.domain.model.WatchlistLoadLimitChoices
-import com.emberr.domain.model.WatchlistViewSettings
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.input.IconTooltip
@@ -51,6 +48,10 @@ import com.emberr.presentation.shared.components.drag.viewDropLine
 import com.emberr.presentation.shared.components.drag.viewPillDragGesture
 import com.emberr.presentation.shared.components.drag.viewToDropBefore
 import com.emberr.presentation.shared.components.drag.viewsWithDroppedView
+import com.emberr.presentation.shared.editor.blockViews.titleList.ShownListView
+import com.emberr.presentation.shared.editor.blockViews.titleList.ShownTitleList
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleListActions
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleListWords
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.copy
@@ -68,12 +69,9 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_save
-import emberr.shared.generated.resources.editor_block_watchlist
-import emberr.shared.generated.resources.movie_watchlist_add_title
 import emberr.shared.generated.resources.movie_watchlist_add_view
 import emberr.shared.generated.resources.movie_watchlist_ascending
 import emberr.shared.generated.resources.movie_watchlist_delete_view
-import emberr.shared.generated.resources.movie_watchlist_delete_watchlist
 import emberr.shared.generated.resources.movie_watchlist_descending
 import emberr.shared.generated.resources.movie_watchlist_duplicate
 import emberr.shared.generated.resources.movie_watchlist_filter
@@ -85,7 +83,6 @@ import emberr.shared.generated.resources.movie_watchlist_search
 import emberr.shared.generated.resources.movie_watchlist_settings
 import emberr.shared.generated.resources.movie_watchlist_sort
 import emberr.shared.generated.resources.movie_watchlist_sort_by
-import emberr.shared.generated.resources.movie_watchlist_titles_count
 import emberr.shared.generated.resources.movie_watchlist_view_name
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -96,13 +93,12 @@ private val HeaderIconSize = 18.dp
 private val TabIconSize = if (isDesktopPlatform) 18.dp else 16.dp
 private const val DesktopInactiveIconAlpha = 0.6f
 
+/** Shows the view tabs, then search, sort, filter, settings and add. */
 @Composable
-internal fun WatchlistToolbar(
-    block: WatchlistBlock,
-    views: List<WatchlistViewSettings>,
-    openView: WatchlistViewSettings,
-    titles: List<MovieBlock>,
-    editor: WatchlistBlockEditor,
+internal fun <T : NoteBlock> TitleListToolbar(
+    list: ShownTitleList<T>,
+    words: TitleListWords,
+    actions: TitleListActions,
     isEnabled: Boolean,
     isSearchActive: Boolean,
     onSearchClick: () -> Unit,
@@ -113,43 +109,44 @@ internal fun WatchlistToolbar(
     var isSortMenuOpen by remember { mutableStateOf(false) }
     var isFilterMenuOpen by remember { mutableStateOf(false) }
     var isSettingsMenuOpen by remember { mutableStateOf(false) }
-    val sortIsChanged = openView.sortKey != WatchlistSortKey.STATUS || openView.sortsDescending
+    val sortIsChanged = list.chosenSortIndex != 0 || list.sortsDescending
 
-    val viewIds = views.map { it.id }
+    val viewIds = list.views.map { it.id }
     val viewDragState = remember { ViewPillDragState() }
     val latestViewIds by rememberUpdatedState(viewIds)
     val dropLineColor = MaterialTheme.colorScheme.primary
 
+    /** Moves the dragged tab to where it was dropped. */
     fun dropDraggedView() {
         val draggedViewId = viewDragState.draggedViewId ?: return
         val viewIdsNow = latestViewIds
         val beforeViewId = viewToDropBefore(viewIdsNow, viewDragState.pillSpans, viewDragState.pointerX)
         viewDragState.reset()
         if (!dropKeepsViewInPlace(viewIdsNow, draggedViewId, beforeViewId)) {
-            editor.reorderViews(block.id, viewsWithDroppedView(viewIdsNow, draggedViewId, beforeViewId))
+            actions.reorderViews(viewsWithDroppedView(viewIdsNow, draggedViewId, beforeViewId))
         }
     }
     val viewTabs: @Composable () -> Unit = {
-        views.forEach { view ->
+        list.views.forEach { view ->
             key(view.id) {
                 WatchlistViewTab(
                     view = view,
-                    isActive = view.id == openView.id,
-                    canDelete = views.size > 1,
+                    isActive = view.id == list.openView.id,
+                    canDelete = list.views.size > 1,
                     isEnabled = isEnabled,
                     dragState = viewDragState,
-                    onDrop = ::dropDraggedView,
-                    onShow = { editor.showView(block.id, view.id) },
-                    onRename = { name -> editor.changeView(block.id, view.id) { it.copy(name = name) } },
-                    onDuplicate = { editor.duplicateView(block, view) },
-                    onDelete = { editor.removeView(block.id, view.id) },
+                    onDrop = { dropDraggedView() },
+                    onShow = { actions.showView(view.id) },
+                    onRename = { name -> actions.renameView(view.id, name) },
+                    onDuplicate = { actions.duplicateView(view.id) },
+                    onDelete = { actions.removeView(view.id) },
                     runAfterKeyboardCloses = runAfterKeyboardCloses
                 )
             }
         }
         AddViewButton(
             isEnabled = isEnabled,
-            onAdd = { layout -> editor.addView(block, layout) },
+            onAdd = { layout -> actions.addView(layout) },
             runAfterKeyboardCloses = runAfterKeyboardCloses
         )
     }
@@ -171,17 +168,23 @@ internal fun WatchlistToolbar(
                 isEnabled = isEnabled,
                 onClick = { runAfterKeyboardCloses { isSortMenuOpen = true } }
             )
-            WatchlistSortMenu(expanded = isSortMenuOpen, block = block, openView = openView, editor = editor, onDismiss = { isSortMenuOpen = false })
+            TitleListSortMenu(expanded = isSortMenuOpen, list = list, actions = actions, onDismiss = { isSortMenuOpen = false })
         }
         Box {
             WatchlistHeaderButton(
                 label = stringResource(Res.string.movie_watchlist_filter),
                 icon = Res.drawable.funnel,
-                isActive = openView.filters.isNotEmpty(),
+                isActive = list.filters.isNotEmpty(),
                 isEnabled = isEnabled,
                 onClick = { runAfterKeyboardCloses { isFilterMenuOpen = true } }
             )
-            WatchlistFilterMenu(expanded = isFilterMenuOpen, block = block, openView = openView, titles = titles, editor = editor, onDismiss = { isFilterMenuOpen = false })
+            TitleFilterMenu(
+                expanded = isFilterMenuOpen,
+                filters = list.filters,
+                fieldNames = list.filterFieldNames,
+                actions = actions,
+                onDismiss = { isFilterMenuOpen = false }
+            )
         }
         Box {
             WatchlistHeaderButton(
@@ -193,7 +196,7 @@ internal fun WatchlistToolbar(
             )
             MovieMenu(
                 expanded = isSettingsMenuOpen,
-                title = block.title.ifBlank { stringResource(Res.string.editor_block_watchlist) },
+                title = list.name.ifBlank { stringResource(words.listName) },
                 onDismiss = { isSettingsMenuOpen = false }
             ) { closeAnd ->
                 MovieMenuLayer(
@@ -202,28 +205,28 @@ internal fun WatchlistToolbar(
                         MovieMenuOption(
                             label = stringResource(Res.string.movie_watchlist_load_limit),
                             icon = Res.drawable.arrow_down,
-                            trailingText = pluralStringResource(Res.plurals.movie_watchlist_titles_count, openView.loadLimit, openView.loadLimit),
+                            trailingText = pluralStringResource(words.titleCount, list.openView.loadLimit, list.openView.loadLimit),
                             onClick = openLayer
                         )
                     }
                 ) { closeLayerAnd ->
                     WatchlistLoadLimitChoices.forEach { loadLimit ->
                         MovieMenuOption(
-                            label = pluralStringResource(Res.plurals.movie_watchlist_titles_count, loadLimit, loadLimit),
-                            isSelected = openView.loadLimit == loadLimit,
-                            onClick = { closeLayerAnd { editor.changeView(block.id, openView.id) { it.copy(loadLimit = loadLimit) } } }
+                            label = pluralStringResource(words.titleCount, loadLimit, loadLimit),
+                            isSelected = list.openView.loadLimit == loadLimit,
+                            onClick = { closeLayerAnd { actions.changeLoadLimit(loadLimit) } }
                         )
                     }
                 }
                 MovieMenuOption(
-                    label = stringResource(Res.string.movie_watchlist_delete_watchlist),
+                    label = stringResource(words.deleteList),
                     icon = Res.drawable.trash,
                     labelColor = MaterialTheme.colorScheme.error,
                     onClick = { closeAnd(onDelete) }
                 )
             }
         }
-        AddTitleButton(isEnabled = isEnabled, onClick = onAddTitle)
+        AddTitleButton(label = stringResource(words.addTitle), isEnabled = isEnabled, onClick = onAddTitle)
     }
 
     if (isDesktopPlatform) {
@@ -260,25 +263,21 @@ internal fun WatchlistToolbar(
     }
 }
 
+/** Shows the sort keys and the two directions. */
 @Composable
-private fun WatchlistSortMenu(
+private fun <T : NoteBlock> TitleListSortMenu(
     expanded: Boolean,
-    block: WatchlistBlock,
-    openView: WatchlistViewSettings,
-    editor: WatchlistBlockEditor,
+    list: ShownTitleList<T>,
+    actions: TitleListActions,
     onDismiss: () -> Unit
 ) {
     MovieMenu(expanded = expanded, title = stringResource(Res.string.movie_watchlist_sort), onDismiss = onDismiss) { closeAnd ->
         MovieMenuSectionLabel(stringResource(Res.string.movie_watchlist_sort_by))
-        WatchlistSortKey.entries.forEach { sortKey ->
+        list.sortNames.forEachIndexed { sortIndex, sortName ->
             MovieMenuOption(
-                label = sortKey.displayName(),
-                isSelected = openView.sortKey == sortKey,
-                onClick = {
-                    closeAnd {
-                        editor.changeView(block.id, openView.id) { it.copy(sortKey = sortKey, sortsDescending = sortKey.sortsDescendingFirst) }
-                    }
-                }
+                label = sortName,
+                isSelected = list.chosenSortIndex == sortIndex,
+                onClick = { closeAnd { actions.sortBy(sortIndex) } }
             )
         }
         MovieMenuDivider()
@@ -286,17 +285,17 @@ private fun WatchlistSortMenu(
         listOf(false, true).forEach { descending ->
             MovieMenuOption(
                 label = if (descending) stringResource(Res.string.movie_watchlist_descending) else stringResource(Res.string.movie_watchlist_ascending),
-                isSelected = openView.sortsDescending == descending,
-                onClick = { closeAnd { editor.changeView(block.id, openView.id) { it.copy(sortsDescending = descending) } } }
+                isSelected = list.sortsDescending == descending,
+                onClick = { closeAnd { actions.changeSortDirection(descending) } }
             )
         }
     }
 }
 
-/** Shows one watchlist view's tab: tapping switches to it, and the active tab opens its menu to rename, duplicate or delete it. */
+/** Shows one view's tab: tapping switches to it, and the active tab opens its menu to rename, duplicate or delete it. */
 @Composable
 private fun WatchlistViewTab(
-    view: WatchlistViewSettings,
+    view: ShownListView,
     isActive: Boolean,
     canDelete: Boolean,
     isEnabled: Boolean,
@@ -346,13 +345,13 @@ private fun WatchlistViewTab(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = view.shownName(),
+                text = view.name,
                 style = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall,
                 color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 maxLines = 1
             )
         }
-        MovieMenu(expanded = isMenuOpen, title = view.shownName(), onDismiss = { isMenuOpen = false }) { closeAnd ->
+        MovieMenu(expanded = isMenuOpen, title = view.name, onDismiss = { isMenuOpen = false }) { closeAnd ->
             MovieMenuLayer(
                 title = stringResource(Res.string.movie_watchlist_rename_view),
                 showsCloseButton = false,
@@ -361,14 +360,14 @@ private fun WatchlistViewTab(
                 if (isDesktopPlatform) {
                     EmberrDesktopNameMenuContent(
                         title = stringResource(Res.string.movie_watchlist_rename_view),
-                        initialName = view.shownName(),
+                        initialName = view.name,
                         placeholder = stringResource(Res.string.movie_watchlist_view_name),
                         onNameSave = onRename,
                         onDone = { closeLayerAnd { closeAnd { } } }
                     )
                 } else {
                     WatchlistRenameViewPage(
-                        currentName = view.shownName(),
+                        currentName = view.name,
                         onCancel = { closeLayerAnd { } },
                         onRename = { name -> closeLayerAnd { closeAnd { onRename(name) } } }
                     )
@@ -387,6 +386,7 @@ private fun WatchlistViewTab(
     }
 }
 
+/** Shows the name field for renaming a view on phones. */
 @Composable
 private fun WatchlistRenameViewPage(currentName: String, onCancel: () -> Unit, onRename: (String) -> Unit) {
     var name by remember { mutableStateOf(currentName) }
@@ -409,6 +409,7 @@ private fun WatchlistRenameViewPage(currentName: String, onCancel: () -> Unit, o
     )
 }
 
+/** Shows the plus that adds a view with a chosen layout. */
 @Composable
 private fun AddViewButton(
     isEnabled: Boolean,
@@ -442,6 +443,7 @@ private fun AddViewButton(
     }
 }
 
+/** Shows one toolbar button: icon and label on desktop, only the icon on phones. */
 @Composable
 private fun WatchlistHeaderButton(
     label: String,
@@ -475,13 +477,13 @@ private fun WatchlistHeaderButton(
     }
 }
 
+/** Shows the colored plus that adds a title. */
 @Composable
-private fun AddTitleButton(isEnabled: Boolean, onClick: () -> Unit) {
-    val addTitleLabel = stringResource(Res.string.movie_watchlist_add_title)
-    IconTooltip(text = addTitleLabel) {
+private fun AddTitleButton(label: String, isEnabled: Boolean, onClick: () -> Unit) {
+    IconTooltip(text = label) {
         Icon(
             painter = painterResource(Res.drawable.plus),
-            contentDescription = addTitleLabel,
+            contentDescription = label,
             tint = Color.White,
             modifier = Modifier
                 .padding(start = HeaderButtonInnerPadding)
@@ -494,10 +496,12 @@ private fun AddTitleButton(isEnabled: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** Softens inactive icons on desktop, where they sit beside text. */
 @Composable
 private fun dimmedIconTintOnDesktop(mobileTint: Color): Color =
     if (isDesktopPlatform) MaterialTheme.colorScheme.onSurface.copy(alpha = DesktopInactiveIconAlpha) else mobileTint
 
+/** Returns the icon of a layout. */
 private fun WatchlistView.iconResource(): DrawableResource = when (this) {
     WatchlistView.LIST -> Res.drawable.unordered_list
     WatchlistView.BOARD -> Res.drawable.kanban

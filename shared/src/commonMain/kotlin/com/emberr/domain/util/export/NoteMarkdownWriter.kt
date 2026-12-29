@@ -2,6 +2,7 @@
 package com.emberr.domain.util.export
 
 import com.emberr.domain.icons.NoteIconValue
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -25,6 +26,7 @@ import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
@@ -52,6 +54,7 @@ private const val BULLET_MARKER = "- "
 private const val SOLID_DIVIDER_LINE = "---"
 private const val DOT_DIVIDER_LINE = "* * *"
 private const val MOVIE_MARKER = "🎬 "
+private const val BOOK_MARKER = "📖 "
 private const val DEFAULT_CODE_LANGUAGE = "plaintext"
 private const val MAX_HEADING_LEVEL = 6
 private const val MAX_INDENT_LEVELS = 10
@@ -76,6 +79,7 @@ private data class RenderOptions(
     val timeZone: TimeZone
 )
 
+/** Writes the blocks of a note as Markdown. */
 object NoteMarkdownWriter {
 
     fun writeMarkdown(
@@ -226,6 +230,7 @@ object NoteMarkdownWriter {
         else -> false
     }
 
+    /** Returns one block as Markdown, or an empty text when it has nothing to show. */
     private fun renderBlock(block: NoteBlock, options: RenderOptions, indent: String): String {
         return when (block) {
             is TextBlock -> formatText(block, block.text)
@@ -253,6 +258,8 @@ object NoteMarkdownWriter {
             is DatabaseBlock -> ""
             is MovieBlock -> renderMovie(block, options)
             is WatchlistBlock -> ""
+            is BookBlock -> renderBook(block, options)
+            is ReadingListBlock -> ""
             is CredentialsBlock -> renderCredentials(block)
             is PersonDetailBlock -> flattenLineBreaks(block.plainLine())
             is TableBlock -> renderTable(block)
@@ -425,11 +432,20 @@ object NoteMarkdownWriter {
         return "$minutes:${seconds.toString().padStart(2, '0')}"
     }
 
-    private fun renderMovie(block: MovieBlock, options: RenderOptions): String {
-        val summary = block.summaryLine() ?: return ""
-        val summaryLine = "$MOVIE_MARKER${flattenLineBreaks(summary)}"
-        val posterTarget = exportedMediaLinkTargetOf(block.details?.posterFilePath, options)
-        return if (posterTarget == null) summaryLine else "![]($posterTarget)\n\n$summaryLine"
+    /** Writes a movie or show as its poster and a one-line summary. */
+    private fun renderMovie(block: MovieBlock, options: RenderOptions): String =
+        renderTitleWithPicture(MOVIE_MARKER, block.summaryLine(), block.details?.posterFilePath, options)
+
+    /** Writes a book as its cover and a one-line summary. */
+    private fun renderBook(block: BookBlock, options: RenderOptions): String =
+        renderTitleWithPicture(BOOK_MARKER, block.summaryLine(), block.details?.coverFilePath, options)
+
+    /** Writes a summary line under its picture; the picture is left out when its file is not in the export. */
+    private fun renderTitleWithPicture(marker: String, summary: String?, picturePath: String?, options: RenderOptions): String {
+        if (summary == null) return ""
+        val summaryLine = "$marker${flattenLineBreaks(summary)}"
+        val pictureTarget = exportedMediaLinkTargetOf(picturePath, options)
+        return if (pictureTarget == null) summaryLine else "![]($pictureTarget)\n\n$summaryLine"
     }
 
     private fun renderCredentials(block: CredentialsBlock): String {

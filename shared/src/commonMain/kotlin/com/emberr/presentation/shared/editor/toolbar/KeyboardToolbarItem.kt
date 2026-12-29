@@ -22,6 +22,8 @@ import emberr.shared.generated.resources.editor_color
 import emberr.shared.generated.resources.background_color
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.at
+import emberr.shared.generated.resources.book
+import emberr.shared.generated.resources.library
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
 import emberr.shared.generated.resources.calendar_weekday
@@ -65,6 +67,8 @@ import emberr.shared.generated.resources.editor_align_center
 import emberr.shared.generated.resources.editor_align_justify
 import emberr.shared.generated.resources.editor_align_left
 import emberr.shared.generated.resources.editor_align_right
+import emberr.shared.generated.resources.editor_block_book
+import emberr.shared.generated.resources.editor_block_reading_list
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_callout_2
@@ -140,6 +144,8 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     WEB_BOOKMARK(Res.string.editor_block_web_bookmark),
     MOVIE_OR_SHOW(Res.string.editor_block_movie_or_show),
     WATCHLIST(Res.string.editor_block_watchlist),
+    BOOK(Res.string.editor_block_book),
+    READING_LIST(Res.string.editor_block_reading_list),
     SIMPLE_TABLE(Res.string.editor_block_simple_table),
     DATABASE(Res.string.editor_block_database),
     CANVAS(Res.string.editor_block_canvas),
@@ -264,6 +270,8 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.WEB_BOOKMARK -> ToolbarItemDrawable(Res.drawable.bookmark, item, tint, 16.dp)
         KeyboardToolbarItem.MOVIE_OR_SHOW -> ToolbarItemDrawable(Res.drawable.film, item, tint, 17.dp)
         KeyboardToolbarItem.WATCHLIST -> ToolbarItemDrawable(Res.drawable.tv, item, tint, 17.dp)
+        KeyboardToolbarItem.BOOK -> ToolbarItemDrawable(Res.drawable.book, item, tint, 17.dp)
+        KeyboardToolbarItem.READING_LIST -> ToolbarItemDrawable(Res.drawable.library, item, tint, 17.dp)
         KeyboardToolbarItem.SIMPLE_TABLE -> ToolbarItemDrawable(Res.drawable.table, item, tint, 17.dp)
         KeyboardToolbarItem.DATABASE -> ToolbarItemDrawable(Res.drawable.database, item, tint, 17.dp)
         KeyboardToolbarItem.CANVAS -> ToolbarItemDrawable(Res.drawable.group, item, tint, 17.dp)

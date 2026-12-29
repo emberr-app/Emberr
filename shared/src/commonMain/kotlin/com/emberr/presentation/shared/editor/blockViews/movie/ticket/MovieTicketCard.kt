@@ -1,14 +1,10 @@
 // The movie or show block's ticket card and the shimmering placeholder shown while it loads.
 package com.emberr.presentation.shared.editor.blockViews.movie.ticket
 
-import androidx.compose.foundation.LocalIndication
-import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.menus.mobileMenuArea
-import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
-import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.editor.blockViews.titleList.titleCardSelectionClicks
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleSelectionClickArea
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
@@ -26,12 +22,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,14 +43,10 @@ import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.model.MovieKind
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.ellipsis
-import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.movie_delete_block
 import emberr.shared.generated.resources.movie_genre
-import emberr.shared.generated.resources.movie_options
 import emberr.shared.generated.resources.movie_remove_from_watchlist
 import emberr.shared.generated.resources.movie_runtime
 import emberr.shared.generated.resources.movie_seasons
@@ -71,28 +60,25 @@ import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCa
 import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieDetailsDialog
-import com.emberr.presentation.shared.editor.blockViews.movie.TitleCardSelection
-import com.emberr.presentation.shared.editor.blockViews.movie.titleSelectionMouseClicks
-import com.emberr.presentation.shared.editor.blockViews.movie.TitleSelectionCheckbox
-import com.emberr.presentation.shared.editor.blockViews.movie.MovieOptionsMenu
-import com.emberr.presentation.shared.editor.blockViews.movie.BlockOptionsMenuAnchorInset
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleCardSelection
+import com.emberr.presentation.shared.editor.blockViews.titleList.titleSelectionMouseClicks
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleSelectionCheckbox
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleCardOptionsButton
 import com.emberr.presentation.shared.editor.blockViews.movie.PosterAspectRatio
 import com.emberr.presentation.shared.editor.blockViews.movie.chipContainerColor
 import com.emberr.presentation.shared.editor.blockViews.movie.minutesText
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieSkeletonLine
 import com.emberr.presentation.shared.editor.blockViews.movie.isWatched
+import com.emberr.presentation.shared.editor.blockViews.titleList.titleCardHighlight
 
-private val TicketPosterWidth = 88.dp
-private val TicketPosterGap = 20.dp
-private val PhonePosterWidth = 64.dp
+internal val TicketPosterWidth = 88.dp
+internal val TicketPosterGap = 20.dp
+internal val PhonePosterWidth = 64.dp
 private val PhoneNotchRadius = 9.dp
 private val SkeletonLineGap = 9.dp
-private val OptionsButtonInset = 8.dp
-private val DesktopOptionsIconPadding = 6.dp
-private val DesktopOptionsIconSize = 16.dp
-private val PhoneOptionsIconSize = 18.dp
-private val PhoneTitleEndSpace = 24.dp
-private val DesktopTitleEndSpace = 28.dp
+internal val OptionsButtonInset = 8.dp
+internal val PhoneTitleEndSpace = 24.dp
+internal val DesktopTitleEndSpace = 28.dp
 private val FactsDividerTopPadding = 12.dp
 private val FactsDividerBottomPadding = 10.dp
 private val FactsDividerThickness = 0.5.dp
@@ -100,18 +86,16 @@ private val TicketFactGap = 24.dp
 private val FactsToDetailsLinkGap = 16.dp
 private val DetailsLinkCornerRadius = 4.dp
 private val DetailsLinkPadding = 2.dp
-private val RatingToStatusGap = 14.dp
+internal val RatingToStatusGap = 14.dp
 private val FactLabelGap = 4.dp
 private val DesktopSkeletonLinesTopPadding = 4.dp
 private val DesktopSkeletonLines = listOf(0.25f to 10.dp, 0.5f to 20.dp, 0.4f to 12.dp)
 private val PhoneSkeletonLines = listOf(0.35f to 10.dp, 0.7f to 20.dp, 0.5f to 12.dp)
-private const val NEWLY_ADDED_HIGHLIGHT_ALPHA = 0.5f
 private const val DETAILS_LINK_ALPHA = 0.8f
 private const val SKELETON_BASE_ALPHA = 0.06f
 private const val SKELETON_HIGHLIGHT_ALPHA = 0.14f
 
 /** Shows a movie or show as a ticket card with its options menu; clicking the poster or Show details opens its details. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MovieTicketCard(
     block: MovieBlock,
@@ -128,7 +112,6 @@ internal fun MovieTicketCard(
 ) {
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
-    var isMenuOpen by remember { mutableStateOf(false) }
     var isDetailsOpen by remember { mutableStateOf(false) }
     val openDetails = if (inBlockSelectionMode) onToggleBlockSelection else ({ runAfterKeyboardCloses { isDetailsOpen = true } })
     val onStatusClick = when {
@@ -151,31 +134,12 @@ internal fun MovieTicketCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                when {
-                    watchlistSelection?.isSelected == true -> Modifier.border(CardHighlightBorderWidth, MaterialTheme.colorScheme.primary, shape)
-                    isNewlyAdded -> Modifier.border(CardHighlightBorderWidth, MaterialTheme.colorScheme.primary.copy(alpha = NEWLY_ADDED_HIGHLIGHT_ALPHA), shape)
-                    else -> Modifier
-                }
-            )
+            .titleCardHighlight(isSelected = watchlistSelection?.isSelected == true, isNewlyAdded = isNewlyAdded, shape = shape)
             .clip(shape)
             .outlinedInsideCallout(shape)
             .hoverable(hoverSource)
             .titleSelectionMouseClicks(watchlistSelection)
-            .then(
-                if (watchlistSelection != null) {
-                    Modifier.combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { if (watchlistSelection.isSelecting) watchlistSelection.onToggle() },
-                        onLongClick = {
-                            if (watchlistSelection.isSelecting) watchlistSelection.onToggle() else watchlistSelection.onStartSelecting()
-                        }
-                    )
-                } else {
-                    Modifier
-                }
-            )
+            .titleCardSelectionClicks(watchlistSelection)
     ) {
         if (isDesktopPlatform) {
             SideStubTicketLayout(
@@ -207,59 +171,19 @@ internal fun MovieTicketCard(
             .align(Alignment.TopEnd)
             .padding(top = OptionsButtonInset, end = if (isDesktopPlatform) TicketStubWidth + OptionsButtonInset else OptionsButtonInset)
         if (watchlistSelection?.isSelecting == true) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = watchlistSelection.onToggle
-                    )
-            )
+            TitleSelectionClickArea(onToggle = watchlistSelection.onToggle)
             TitleSelectionCheckbox(isSelected = watchlistSelection.isSelected, modifier = cornerModifier)
         } else if (editor != null) {
-            val optionsMenuAnchor = rememberMobileMenuAnchor()
-            Box(
-                modifier = cornerModifier.then(
-                    if (isDesktopPlatform) {
-                        Modifier
-                    } else {
-                        Modifier
-                            .mobileMenuArea(optionsMenuAnchor)
-                            .mobileMenuTrigger(optionsMenuAnchor)
-                            .opensMobileMenuOnHold(optionsMenuAnchor) { runAfterKeyboardCloses { isMenuOpen = true } }
-                    }
-                )
-            ) {
-                if (!isDesktopPlatform || isHovered || isMenuOpen) {
-                    val optionsLabel = stringResource(Res.string.movie_options)
-                    IconTooltip(text = optionsLabel) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ellipsis),
-                            contentDescription = optionsLabel,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable(
-                                    interactionSource = null,
-                                    indication = if (isDesktopPlatform) LocalIndication.current else null
-                                ) { runAfterKeyboardCloses { isMenuOpen = true } }
-                                .padding(if (isDesktopPlatform) DesktopOptionsIconPadding else BlockOptionsMenuAnchorInset)
-                                .size(if (isDesktopPlatform) DesktopOptionsIconSize else PhoneOptionsIconSize)
-                        )
-                    }
-                }
-                MovieOptionsMenu(
-                    anchor = optionsMenuAnchor,
-                    expanded = isMenuOpen,
-                    title = details.title,
-                    onDismiss = { isMenuOpen = false },
-                    onChangeTitle = if (isInWatchlist) null else ({ editor.changeTitle(block.id) }),
-                    onRefreshDetails = { editor.refreshDetails(block.id, details) },
-                    deleteLabel = if (isInWatchlist) stringResource(Res.string.movie_remove_from_watchlist) else stringResource(Res.string.movie_delete_block),
-                    onDelete = onDelete
-                )
-            }
+            TitleCardOptionsButton(
+                title = details.title,
+                isCardHovered = isHovered,
+                onChangeTitle = if (isInWatchlist) null else ({ editor.changeTitle(block.id) }),
+                onRefreshDetails = { editor.refreshDetails(block.id, details) },
+                deleteLabel = if (isInWatchlist) stringResource(Res.string.movie_remove_from_watchlist) else stringResource(Res.string.movie_delete_block),
+                onDelete = onDelete,
+                runAfterKeyboardCloses = runAfterKeyboardCloses,
+                modifier = cornerModifier
+            )
         }
     }
 }
@@ -304,7 +228,7 @@ private fun PhoneTicketContent(
     ) {
         RatingBesideStatus(
             modifier = Modifier.fillMaxSize(),
-            rating = { RatingBesideLabel(details = details, label = stringResource(Res.string.movie_tmdb_rating)) },
+            rating = { RatingBesideLabel(rating = details.tmdbRating, label = stringResource(Res.string.movie_tmdb_rating)) },
             fullStatus = { TicketStatusChip(block = block, onClick = onStatusClick) },
             shortStatus = { TicketStatusChip(block = block, onClick = onStatusClick, showsLabel = false) }
         )
@@ -346,36 +270,44 @@ private fun TicketMainPart(
                 creditStyle = MaterialTheme.typography.bodyLarge,
                 kindAndYearModifier = Modifier.marksBlockGutterLine()
             )
-            Column {
-                HorizontalDivider(
-                    modifier = Modifier.padding(top = FactsDividerTopPadding, bottom = FactsDividerBottomPadding),
-                    thickness = FactsDividerThickness,
-                    color = emberrBorderColor
-                )
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(TicketFactGap)
-                    ) {
-                        details.lengthFact()?.let { (label, value) -> TicketFact(label = label, value = value) }
-                        if (details.genres.isNotEmpty()) {
-                            TicketFact(label = stringResource(Res.string.movie_genre), value = details.genres.joinToString(" / "))
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(FactsToDetailsLinkGap))
-                    Text(
-                        text = stringResource(Res.string.movie_show_details),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = DETAILS_LINK_ALPHA),
-                        textDecoration = TextDecoration.Underline,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(DetailsLinkCornerRadius))
-                            .clickable(onClick = onOpenDetails)
-                            .padding(DetailsLinkPadding)
-                    )
+            TicketFactsRow(onOpenDetails = onOpenDetails) {
+                details.lengthFact()?.let { (label, value) -> TicketFact(label = label, value = value) }
+                if (details.genres.isNotEmpty()) {
+                    TicketFact(label = stringResource(Res.string.movie_genre), value = details.genres.joinToString(" / "))
                 }
             }
+        }
+    }
+}
+
+/** Shows a divider, then the facts with the Show details link at the end of their row. */
+@Composable
+internal fun TicketFactsRow(onOpenDetails: () -> Unit, facts: @Composable () -> Unit) {
+    Column {
+        HorizontalDivider(
+            modifier = Modifier.padding(top = FactsDividerTopPadding, bottom = FactsDividerBottomPadding),
+            thickness = FactsDividerThickness,
+            color = emberrBorderColor
+        )
+        Row(verticalAlignment = Alignment.Bottom) {
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(TicketFactGap)
+            ) {
+                facts()
+            }
+            Spacer(modifier = Modifier.width(FactsToDetailsLinkGap))
+            Text(
+                text = stringResource(Res.string.movie_show_details),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = DETAILS_LINK_ALPHA),
+                textDecoration = TextDecoration.Underline,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(DetailsLinkCornerRadius))
+                    .clickable(onClick = onOpenDetails)
+                    .padding(DetailsLinkPadding)
+            )
         }
     }
 }
@@ -394,7 +326,7 @@ private fun TicketStub(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        RatingNumber(details = details, style = bigRatingStyle())
+        RatingNumber(rating = details.tmdbRating, style = bigRatingStyle())
         SpacedLabel(text = stringResource(Res.string.movie_tmdb_rating))
         Spacer(modifier = Modifier.height(RatingToStatusGap))
         TicketStatusChip(block = block, onClick = onStatusClick)
@@ -403,7 +335,7 @@ private fun TicketStub(
 
 /** Shows a small label above a value, such as the runtime or genre. */
 @Composable
-private fun TicketFact(label: String, value: String) {
+internal fun TicketFact(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(FactLabelGap)) {
         SpacedLabel(text = label)
         Text(

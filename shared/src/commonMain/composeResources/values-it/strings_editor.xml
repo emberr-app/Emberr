@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">Segnalibro web</string>
     <string name="editor_block_movie_or_show">Film o serie</string>
     <string name="editor_block_watchlist">Da guardare</string>
+    <string name="editor_block_book">Libro</string>
+    <string name="editor_block_reading_list">Lista di lettura</string>
     <string name="editor_block_link_to_note">Link a nota</string>
     <string name="editor_block_link_to_canvas">Link a lavagna</string>
     <string name="editor_block_link_to_database">Link a database</string>
@@ -282,6 +284,8 @@
     <string name="editor_deleted_database">database eliminato</string>
     <string name="editor_deleted_movie">film eliminato</string>
     <string name="editor_deleted_watchlist">lista Da guardare eliminata</string>
+    <string name="editor_deleted_book">libro eliminato</string>
+    <string name="editor_deleted_reading_list">lista di lettura eliminata</string>
     <string name="editor_deleted_credentials">credenziali eliminate</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="one">%1$d blocco eliminato</item>

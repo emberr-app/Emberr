@@ -1,3 +1,4 @@
+// Previews a movie or show that is not in the note yet.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.runtime.Composable
@@ -47,7 +48,7 @@ internal fun MovieDetails.toSearchResult(): MovieSearchResult =
 @Composable
 internal fun MovieTitlePreviewDialog(title: MovieTitleToPreview, onDismiss: () -> Unit) {
     val titleSource = koinInject<MovieTitleSource>()
-    val liveDetails = rememberLiveTmdbLoad(title) { titleSource.loadDetails(title.tmdbId, title.kind, mayReuseRecentCopy = true) }
+    val liveDetails = rememberLiveLoad(title) { titleSource.loadDetails(title.tmdbId, title.kind, mayReuseRecentCopy = true) }
     val loadedDetails = liveDetails.loadedValue
     val firstDetails = remember(title) {
         MovieDetails(
