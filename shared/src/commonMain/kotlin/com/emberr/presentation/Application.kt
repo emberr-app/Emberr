@@ -76,6 +76,7 @@ import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.share.ShareReceiverSheet
 import com.emberr.presentation.share.ShareViewModel
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
+import com.emberr.presentation.whatsnew.MobileWhatsNewPages
 import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.hazeSource
 import kotlin.time.Duration.Companion.milliseconds
@@ -1041,7 +1042,7 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            WhatsNewScreen(onClose = { navController.popBackStack() })
+                            WhatsNewScreen(pages = MobileWhatsNewPages, onClose = { navController.popBackStack() })
                         }
 
                         composable(

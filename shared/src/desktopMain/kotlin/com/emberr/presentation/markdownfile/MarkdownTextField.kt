@@ -51,7 +51,7 @@ import com.emberr.presentation.shared.editor.links.rememberLinkHoverState
 import com.emberr.presentation.shared.editor.text.showCursorLineInsteadOfOtherLines
 
 /** Keeps the first and last line of a paragraph as tall as the others, because every list item is its own paragraph. */
-private val sameHeightForEveryLine = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.None)
+internal val sameHeightForEveryLine = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.None)
 
 /** Shows a section's preview as text that can be edited; slashMenu is null unless its "/" is in this section. */
 @Composable

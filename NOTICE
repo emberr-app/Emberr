@@ -30,6 +30,16 @@ perfect-freehand
   SOFTWARE.
 
 
+Adwaita Icon Theme
+  Source:  https://gitlab.gnome.org/GNOME/adwaita-icon-theme
+  Files:   shared/src/commonMain/composeResources/drawable/whatsnew_adwaita_*.png
+  Changed for Emberr: converted to PNG, with a soft shadow behind the file and folder icons.
+
+  By the GNOME Project (https://www.gnome.org), licensed under the Creative Commons
+  Attribution-Share Alike 3.0 United States License:
+  https://creativecommons.org/licenses/by-sa/3.0/us/
+
+
 Fonts
   The fonts below are licensed under the SIL Open Font License, Version 1.1.
   The license text follows the list.

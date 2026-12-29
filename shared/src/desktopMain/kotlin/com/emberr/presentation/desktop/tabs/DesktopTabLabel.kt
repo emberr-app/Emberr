@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
-private val TAB_ICON_SIZE = 16.dp
+internal val TAB_ICON_SIZE = 16.dp
 private val TAB_EMOJI_SIZE = 14.sp
 
 /** Follows the details of the note on this screen; null for other screens and until they are read. */

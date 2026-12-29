@@ -43,6 +43,7 @@ import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.trash.TrashScreen
+import com.emberr.presentation.whatsnew.DesktopWhatsNewPages
 import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
@@ -184,7 +185,7 @@ internal fun DesktopDetailPane(
                         if (event.isMouseBackButtonPress) navigation.closeWhatsNew()
                     }
             ) {
-                WhatsNewScreen(onClose = navigation::closeWhatsNew)
+                WhatsNewScreen(pages = DesktopWhatsNewPages, onClose = navigation::closeWhatsNew)
             }
         }
         DetailPane.Calendar -> key("calendar") {

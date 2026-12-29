@@ -68,7 +68,7 @@ import emberr.shared.generated.resources.editor_slash_section_inline_formatting
 import emberr.shared.generated.resources.editor_slash_section_media_links
 
 private const val LONGEST_SEARCH_WITHOUT_RESULTS = 2
-private val menuWidth = 290.dp
+internal val menuWidth = 290.dp
 private val menuMaxHeight = 400.dp
 
 private val itemsMarkdownCanHold = listOf(
@@ -218,7 +218,7 @@ fun MarkdownSlashMenuPopup(menu: MarkdownSlashMenu, slashIndex: Int, preview: Ma
 }
 
 /** Lists the note editor's menu items that Markdown can hold and that match the search; a box can't hold another box. */
-private fun markdownSlashMenuSections(
+internal fun markdownSlashMenuSections(
     labels: SlashMenuLabels,
     search: String,
     isInsideBox: Boolean,
