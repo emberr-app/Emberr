@@ -32,7 +32,7 @@ Figured I might as well share it. If you're also tired of ugly UIs, privacy head
 
 ## Features
 
-- Block-based editor: checklists, tables, databases, canvases, logins with a password generator, a movie and show watchlist, and more
+- Block-based editor: checklists, tables, databases, canvases, logins with a password generator, a movie and show watchlist, a reading list for books, and more
 - Attach images, documents, and voice notes to any note
 - Spaces to keep different parts of your life (work, personal, school) separate
 - Daily notes for your thoughts and tasks
