@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -32,16 +32,23 @@ import emberr.shared.generated.resources.movie_tmdb_rating
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.editor.blockViews.movie.PosterAspectRatio
 
-private val DetailsPosterWidth = 96.dp
+internal val DetailsPosterWidth = 96.dp
 private val DetailsNotchRadius = 10.dp
 private val DetailsStubVerticalPadding = 12.dp
 private val DetailsCloseButtonSize = 36.dp
-private val DetailsCloseButtonInset = 10.dp
+internal val DetailsCloseButtonInset = 10.dp
 private val DetailsCloseIconSize = 16.dp
-private val DetailsTextLineGap = 4.dp
-private val DetailsFactsTopPadding = 4.dp
+internal val DetailsTextLineGap = 4.dp
+internal val DetailsFactsTopPadding = 4.dp
 private val DetailsFactGap = 12.dp
 private const val DETAILS_CLOSE_BUTTON_FILL_ALPHA = 0.1f
+
+/** Returns the height of the details ticket's bottom stub on phones, sized to fit the rating and the close button. */
+@Composable
+internal fun phoneDetailsStubHeight(): Dp {
+    val ratingHeight = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+    return maxOf(ratingHeight, DetailsCloseButtonSize) + DetailsStubVerticalPadding * 2
+}
 
 /** Shows the ticket at the top of the details dialog, with the rating and a close button on its stub. */
 @Composable
@@ -69,7 +76,7 @@ internal fun MovieDetailsTicket(
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = TicketStubContentHorizontalPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    RatingNumber(details = details, style = bigRatingStyle())
+                    RatingNumber(rating = details.tmdbRating, style = bigRatingStyle())
                     SpacedLabel(text = stringResource(Res.string.movie_tmdb_rating))
                 }
                 DetailsCloseButton(onClose = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(DetailsCloseButtonInset))
@@ -78,10 +85,7 @@ internal fun MovieDetailsTicket(
         return
     }
 
-    val stubHeight = maxOf(
-        with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() },
-        DetailsCloseButtonSize
-    ) + DetailsStubVerticalPadding * 2
+    val stubHeight = phoneDetailsStubHeight()
     BottomStubTicketLayout(
         details = details,
         stubHeight = stubHeight,
@@ -94,7 +98,7 @@ internal fun MovieDetailsTicket(
     ) {
         Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             RatingBesideLabel(
-                details = details,
+                rating = details.tmdbRating,
                 label = stringResource(Res.string.movie_tmdb_rating),
                 modifier = Modifier.weight(1f),
                 numberStyle = titleRatingStyle()
@@ -142,9 +146,9 @@ private fun DetailsTicketMainPart(
     }
 }
 
-/** Shows the round close button of the details dialog. */
+/** Shows the round close button of a details dialog. */
 @Composable
-private fun DetailsCloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DetailsCloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(DetailsCloseButtonSize)

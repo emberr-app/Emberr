@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_want_to_read">Muốn đọc</string>
+    <string name="book_status_reading">Đang đọc</string>
+    <string name="book_status_finished">Đã đọc xong</string>
+    <plurals name="book_page_count">
+        <item quantity="other">%1$d trang</item>
+    </plurals>
+    <string name="book_search_placeholder">Tìm tên sách, tác giả hoặc ISBN</string>
+    <string name="book_add_book">Thêm sách</string>
+    <string name="book_search_hint">Tìm kiếm trên Open Library có thể mất vài giây.</string>
+    <string name="book_no_books_match">Không có sách nào khớp với "%1$s". Hãy kiểm tra chính tả hoặc thêm tên tác giả.</string>
+    <string name="book_couldnt_search">Hiện không thể tìm kiếm. Hãy thêm tên tác giả hoặc thử lại sau ít phút.</string>
+    <string name="book_couldnt_load_details_toast">không thể tải đầy đủ thông tin sách này, hãy thử lại sau</string>
+    <string name="book_change_book">Đổi sách</string>
+    <string name="book_open_library_rating">Điểm trên Open Library</string>
+    <string name="book_rating_out_of_five">%1$s trên 5</string>
+    <string name="book_view_on_open_library">Xem trên Open Library</string>
+    <string name="book_genre_science_fiction">Khoa học viễn tưởng</string>
+    <string name="book_genre_fantasy">Kỳ ảo</string>
+    <string name="book_genre_mystery">Trinh thám</string>
+    <string name="book_genre_thriller">Giật gân</string>
+    <string name="book_genre_horror">Kinh dị</string>
+    <string name="book_genre_romance">Lãng mạn</string>
+    <string name="book_genre_historical_fiction">Tiểu thuyết lịch sử</string>
+    <string name="book_genre_classics">Kinh điển</string>
+    <string name="book_genre_comics">Truyện tranh</string>
+    <string name="book_genre_poetry">Thơ</string>
+    <string name="book_genre_drama">Kịch</string>
+    <string name="book_genre_short_stories">Truyện ngắn</string>
+    <string name="book_genre_young_adult">Thanh thiếu niên</string>
+    <string name="book_genre_children">Thiếu nhi</string>
+    <string name="book_genre_biography">Tiểu sử</string>
+    <string name="book_genre_self_help">Phát triển bản thân</string>
+    <string name="book_genre_business">Kinh doanh</string>
+    <string name="book_genre_psychology">Tâm lý học</string>
+    <string name="book_genre_philosophy">Triết học</string>
+    <string name="book_genre_religion">Tôn giáo</string>
+    <string name="book_genre_science">Khoa học</string>
+    <string name="book_genre_technology">Công nghệ</string>
+    <string name="book_genre_art">Nghệ thuật</string>
+    <string name="book_genre_cooking">Nấu ăn</string>
+    <string name="book_genre_travel">Du lịch</string>
+    <string name="book_genre_history">Lịch sử</string>
+    <string name="book_list_search_placeholder">Tìm trong danh sách đọc này</string>
+    <string name="book_list_no_books_match_search">Không có sách nào khớp với "%1$s"</string>
+    <string name="book_list_no_books_match_filters">Không có sách nào khớp với các bộ lọc này</string>
+    <string name="book_list_no_books_yet">Chưa có sách nào</string>
+    <string name="book_list_empty_hint">Tìm một cuốn sách để bắt đầu danh sách đọc</string>
+    <string name="book_list_drop_books_here">Thả sách vào đây</string>
+    <string name="book_list_delete">Xóa danh sách đọc</string>
+    <string name="book_list_nothing_to_pick_yet">Chưa có gì để chọn</string>
+    <string name="book_remove_from_list">Xóa khỏi danh sách đọc</string>
+    <string name="book_author">Tác giả</string>
+    <string name="book_pages">Số trang</string>
+    <string name="book_sort_title">Tựa đề</string>
+    <string name="book_number_of_pages">Số trang</string>
+    <string name="book_unit_pages">trang</string>
+    <plurals name="book_count">
+        <item quantity="other">%1$d cuốn sách</item>
+    </plurals>
+    <string name="book_series_with_number">%1$s, tập %2$s</string>
+    <string name="book_author_born">Sinh năm %1$s</string>
+    <plurals name="book_rating_count">
+        <item quantity="other">%1$d lượt đánh giá</item>
+    </plurals>
+    <string name="book_in_this_series">Trong bộ sách này</string>
+    <string name="book_more_by_author">Sách khác của tác giả này</string>
+    <string name="book_number_in_series">Tập %1$s</string>
+    <string name="book_add_to_reading_list">Thêm vào danh sách đọc</string>
+    <string name="book_in_reading_list">Trong danh sách đọc</string>
+    <string name="book_fact_first_published">Xuất bản lần đầu</string>
+    <string name="book_fact_series">Bộ sách</string>
+    <string name="book_no_other_books">Không tìm thấy sách nào khác</string>
+    <string name="book_by_author">Của %1$s</string>
+</resources>

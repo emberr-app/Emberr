@@ -47,7 +47,6 @@ import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_close
-import emberr.shared.generated.resources.movie_change_title
 import emberr.shared.generated.resources.movie_refresh_details
 import org.jetbrains.compose.resources.stringResource
 
@@ -104,6 +103,7 @@ internal fun MovieMenu(
     }
 }
 
+/** Shows a movie or book card's options: change it, refresh its details or delete it. */
 @Composable
 internal fun MovieOptionsMenu(
     anchor: MobileMenuAnchor,
@@ -113,9 +113,11 @@ internal fun MovieOptionsMenu(
     onChangeTitle: (() -> Unit)?,
     onRefreshDetails: () -> Unit,
     deleteLabel: String,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    changeTitleLabel: String
 ) {
     if (!isDesktopPlatform) {
+        /** Closes the menu, then runs the chosen action. */
         fun closeMenuAnd(action: () -> Unit) {
             onDismiss()
             action()
@@ -123,7 +125,7 @@ internal fun MovieOptionsMenu(
         EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorVerticalInset = BlockOptionsMenuAnchorInset) {
             if (onChangeTitle != null) {
                 EmberrMobileMenuOption(
-                    label = stringResource(Res.string.movie_change_title),
+                    label = changeTitleLabel,
                     icon = { EmberrMenuIcon(Res.drawable.search, MaterialTheme.colorScheme.onSurface) },
                     onClick = { closeMenuAnd(onChangeTitle) }
                 )
@@ -145,7 +147,7 @@ internal fun MovieOptionsMenu(
     }
     MovieMenu(expanded = expanded, title = title, onDismiss = onDismiss) { closeAnd ->
         if (onChangeTitle != null) {
-            MovieMenuOption(label = stringResource(Res.string.movie_change_title), icon = Res.drawable.search, onClick = { closeAnd(onChangeTitle) })
+            MovieMenuOption(label = changeTitleLabel, icon = Res.drawable.search, onClick = { closeAnd(onChangeTitle) })
         }
         MovieMenuOption(label = stringResource(Res.string.movie_refresh_details), icon = Res.drawable.refresh_cw, onClick = { closeAnd(onRefreshDetails) })
         MovieMenuOption(

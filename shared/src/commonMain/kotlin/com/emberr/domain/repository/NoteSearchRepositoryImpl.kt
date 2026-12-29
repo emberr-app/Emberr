@@ -1,3 +1,4 @@
+// Searches notes by title and content, and finds the note that shows each sub note.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.dao.BlockDao
@@ -8,6 +9,7 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.database.DatabaseRowCleanup
 import com.emberr.domain.database.holdsSharedSettings
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -17,18 +19,21 @@ import com.emberr.domain.model.CredentialsBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.HeadingBlock
+import com.emberr.domain.model.hiddenListNoteIdOrNull
+import com.emberr.domain.model.HIDDEN_LIST_NOTE_ID_FIELDS
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteSearchResult
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.PropertyBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.searchableText
+import com.emberr.domain.model.titleAndAuthors
 import com.emberr.domain.model.valueAsText
-import com.emberr.domain.movie.WatchlistCleanup
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
 import com.emberr.domain.search.latestParentByChildId
 import com.emberr.domain.search.subNoteParentTitles
@@ -40,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
+/** Searches the notes of the open space and the account space. */
 class NoteSearchRepositoryImpl(
     private val activeSpaceStore: ActiveSpaceStore,
     private val noteDao: NoteDao,
@@ -92,6 +98,7 @@ class NoteSearchRepositoryImpl(
                 .sortedByDescending { it.note.updatedAt }
         }
 
+    /** Points each result found inside a sub note to the note that shows it. */
     private suspend fun resolveSubNoteParents(results: List<NoteSearchResult>): List<NoteSearchResult> {
         if (results.none { it.note.isSubNote }) return results
         val loadLiveParents: suspend (List<String>) -> List<NoteMetadataEntity> = { noteIds ->
@@ -99,13 +106,14 @@ class NoteSearchRepositoryImpl(
         }
         val parentsByDatabaseId = parentsOf(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER, loadLiveParents) { it.shownDatabaseIdOrNull() }
         val parentsByLinkedNoteId = parentsOf(LINKED_NOTE_BLOCK_JSON_MARKER, loadLiveParents) { (it as? LinkedNoteBlock)?.linkedNoteId }
-        val parentsByWatchlistId = parentsOf(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD, loadLiveParents) { (it as? WatchlistBlock)?.watchlistNoteId }
+        val parentsByListNoteId = parentsOfHiddenListNotes(loadLiveParents)
         return results
             .withSubNoteParents(parentsByDatabaseId, parentsByLinkedNoteId)
-            .map { result -> parentsByWatchlistId[result.note.noteId]?.let { parent -> result.copy(note = parent, parentTitle = null) } ?: result }
+            .map { result -> parentsByListNoteId[result.note.noteId]?.let { parent -> result.copy(note = parent, parentTitle = null) } ?: result }
             .distinctBy { it.note.noteId }
     }
 
+    /** Finds the title of the note that shows each sub note, by the sub note's id. */
     override suspend fun parentTitlesOfSubNotes(notes: List<NoteMetadataEntity>): Map<String, String> =
         withContext(Dispatchers.IO) {
             if (notes.none { it.isSubNote }) return@withContext emptyMap()
@@ -113,10 +121,18 @@ class NoteSearchRepositoryImpl(
                 noteDao.getNotesByIdsIncludingTemplates(noteIds)
             }
             val parentsByDatabaseId = parentsOf(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER, loadAnyParents) { it.shownDatabaseIdOrNull() }
-            val parentsByLinkedOrWatchlistNoteId = parentsOf(LINKED_NOTE_BLOCK_JSON_MARKER, loadAnyParents) { (it as? LinkedNoteBlock)?.linkedNoteId } +
-                parentsOf(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD, loadAnyParents) { (it as? WatchlistBlock)?.watchlistNoteId }
-            notes.subNoteParentTitles(parentsByDatabaseId, parentsByLinkedOrWatchlistNoteId)
+            val parentsByLinkedOrListNoteId = parentsOf(LINKED_NOTE_BLOCK_JSON_MARKER, loadAnyParents) { (it as? LinkedNoteBlock)?.linkedNoteId } +
+                parentsOfHiddenListNotes(loadAnyParents)
+            notes.subNoteParentTitles(parentsByDatabaseId, parentsByLinkedOrListNoteId)
         }
+
+    /** Maps the hidden note of each watchlist and reading list to the note that shows the list. */
+    private suspend fun parentsOfHiddenListNotes(
+        loadParents: suspend (List<String>) -> List<NoteMetadataEntity>
+    ): Map<String, NoteMetadataEntity> =
+        HIDDEN_LIST_NOTE_ID_FIELDS
+            .map { field -> parentsOf(field, loadParents) { it.hiddenListNoteIdOrNull() } }
+            .fold(emptyMap<String, NoteMetadataEntity>()) { allParents, parents -> allParents + parents }
 
     private suspend fun parentsOf(
         blockJsonMarker: String,
@@ -176,6 +192,7 @@ class NoteSearchRepositoryImpl(
         return null
     }
 
+    /** Returns the text of a block that a search looks through, or null when it has none. */
     private fun flattenBlockText(block: NoteBlock): String? = when (block) {
         is TextBlock -> block.text
         is HeadingBlock -> block.text
@@ -191,6 +208,8 @@ class NoteSearchRepositoryImpl(
         is DatabaseBlock -> block.title
         is MovieBlock -> block.details?.title
         is WatchlistBlock -> block.title
+        is BookBlock -> block.details?.titleAndAuthors(separator = " · ")
+        is ReadingListBlock -> block.title
         is CredentialsBlock -> block.searchableText()
         else -> null
     }.let { text -> text?.takeIf { it.isNotBlank() } }

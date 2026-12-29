@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_reading">A ler</string>
+    <string name="book_search_placeholder">Pesquisa um título, autor ou ISBN</string>
+    <string name="book_search_hint">A pesquisa na Open Library pode demorar alguns segundos.</string>
+    <string name="book_no_books_match">Nenhum livro corresponde a "%1$s". Verifica a ortografia ou adiciona o nome do autor.</string>
+    <string name="book_couldnt_search">Não foi possível pesquisar agora. Adiciona o nome do autor ou tenta novamente daqui a pouco.</string>
+    <string name="book_couldnt_load_details_toast">não foi possível carregar tudo sobre este livro, tenta novamente mais tarde</string>
+    <string name="book_genre_comics">Banda desenhada</string>
+    <string name="book_genre_travel">Viagens</string>
+    <string name="book_list_no_books_yet">Ainda nenhum livro</string>
+    <string name="book_list_empty_hint">Pesquisa um livro para começares a tua lista de leitura</string>
+    <string name="book_list_drop_books_here">Larga livros aqui</string>
+    <string name="book_list_delete">Eliminar lista de leitura</string>
+    <string name="book_list_nothing_to_pick_yet">Ainda nada para escolher</string>
+</resources>

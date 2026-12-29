@@ -1,6 +1,7 @@
 // The drawable pieces of a note - text lines, dividers and table records - and how blocks become them.
 package com.emberr.presentation.widget.note
 
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -22,6 +23,7 @@ import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TaskPriority
@@ -40,9 +42,11 @@ import com.emberr.presentation.shared.components.text.loadShownBookmarkTitle
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import com.emberr.presentation.shared.editor.blockViews.callout.nameResource
+import com.emberr.presentation.shared.editor.blockViews.book.nameResource as readingStatusNameResource
 import com.emberr.presentation.shared.editor.blockViews.movie.nameResource as watchStatusNameResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_block_reading_list
 import emberr.shared.generated.resources.widgets_label_prefix
 import emberr.shared.generated.resources.widgets_linked_note
 import emberr.shared.generated.resources.widgets_image
@@ -214,9 +218,13 @@ private suspend fun convertBlockToElements(
 
     is DatabaseBlock -> textLine(block, block.title.ifBlank { getString(Res.string.widgets_database) }, WidgetTextStyleName.SUBTLE)
 
-    is MovieBlock -> block.summaryLine(watchStatusLabel = getString(block.watchStatus.watchStatusNameResource))?.let { textLine(block, it, WidgetTextStyleName.SUBTLE) } ?: emptyList()
+    is MovieBlock -> summaryElements(block, block.summaryLine(watchStatusLabel = getString(block.watchStatus.watchStatusNameResource)))
+
+    is BookBlock -> summaryElements(block, block.summaryLine(readingStatusLabel = getString(block.readingStatus.readingStatusNameResource)))
 
     is WatchlistBlock -> textLine(block, block.title.ifBlank { getString(Res.string.widgets_watchlist) }, WidgetTextStyleName.SUBTLE)
+
+    is ReadingListBlock -> textLine(block, block.title.ifBlank { getString(Res.string.editor_block_reading_list) }, WidgetTextStyleName.SUBTLE)
 
     is CredentialsBlock -> textLine(block, block.serviceName.ifBlank { getString(Res.string.widgets_credentials) }, WidgetTextStyleName.SUBTLE)
 
@@ -246,6 +254,10 @@ private suspend fun convertBlockToElements(
 
     is UnknownBlock -> textLine(block, getString(Res.string.widgets_needs_newer_version), WidgetTextStyleName.SUBTLE)
 }
+
+/** Shows a movie's or book's summary as one line, or nothing before a title is chosen. */
+private fun summaryElements(block: NoteBlock, summary: String?): List<WidgetElement> =
+    if (summary == null) emptyList() else textLine(block, summary, WidgetTextStyleName.SUBTLE)
 
 /** Turns one block's text into a single widget line, or nothing when the line is blank. */
 private fun textLine(

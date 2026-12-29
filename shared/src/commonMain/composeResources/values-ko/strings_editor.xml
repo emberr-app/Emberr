@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">웹 북마크</string>
     <string name="editor_block_movie_or_show">영화 또는 시리즈</string>
     <string name="editor_block_watchlist">볼 목록</string>
+    <string name="editor_block_book">책</string>
+    <string name="editor_block_reading_list">독서 목록</string>
     <string name="editor_block_link_to_note">노트 링크</string>
     <string name="editor_block_link_to_canvas">캔버스 링크</string>
     <string name="editor_block_link_to_database">데이터베이스 링크</string>
@@ -291,6 +293,8 @@
     <string name="editor_deleted_database">데이터베이스 삭제됨</string>
     <string name="editor_deleted_movie">영화 삭제됨</string>
     <string name="editor_deleted_watchlist">볼 목록 삭제됨</string>
+    <string name="editor_deleted_book">책 삭제됨</string>
+    <string name="editor_deleted_reading_list">독서 목록 삭제됨</string>
     <string name="editor_deleted_credentials">로그인 정보 삭제됨</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="other">블록 %1$d개 삭제됨</item>

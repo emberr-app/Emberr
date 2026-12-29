@@ -1,3 +1,4 @@
+// Prepares a backup for import: works out which notes to bring in and gives them ids that fit this device.
 package com.emberr.domain.backup.manual
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
@@ -18,7 +19,10 @@ import com.emberr.domain.database.holdsSharedSettings
 import com.emberr.domain.importer.ics.IMPORTED_EVENT_ID_PREFIX
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.model.hiddenListNoteIdOrNull
+import com.emberr.domain.model.HIDDEN_LIST_NOTE_ID_FIELDS
 import com.emberr.domain.model.LinkedNoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import kotlinx.serialization.SerializationException
@@ -444,6 +448,7 @@ private sealed interface SubNoteGroup {
     data class Database(val databaseId: String) : SubNoteGroup
 }
 
+/** Finds the notes in a backup that belong to no single space, such as daily pages, people and their sub notes. */
 private fun accountNotesIn(backup: EmberrBackupData, localPersonNoteIds: Set<String> = emptySet()): AccountNotesInBackup {
     val liveNotes = backup.notes.filter { it.trashedAt == null }
     val liveNoteById = liveNotes.associateBy { it.noteId }
@@ -469,7 +474,7 @@ private fun accountNotesIn(backup: EmberrBackupData, localPersonNoteIds: Set<Str
             val group = when (val block = decodeBlockOrNull(entity.blockDataJson)?.takeUnless { it.isDeleted }) {
                 is CanvasBlock -> groupHolding(block.canvasNoteId)
                 is LinkedNoteBlock -> groupHolding(block.linkedNoteId)
-                is WatchlistBlock -> groupHolding(block.watchlistNoteId)
+                is WatchlistBlock, is ReadingListBlock -> block.hiddenListNoteIdOrNull()?.let(::groupHolding)
                 is DatabaseBlock -> if (block.holdsSharedSettings) null else SubNoteGroup.Database(block.databaseId)
                 else -> null
             }
@@ -530,4 +535,4 @@ private fun accountNotesIn(backup: EmberrBackupData, localPersonNoteIds: Set<Str
 internal fun noteIdsOfPeopleAndTheirSubNotes(backup: EmberrBackupData): Set<String> =
     accountNotesIn(backup).people.mapTo(HashSet()) { it.noteId }
 
-private val SUB_NOTE_POINTER_FIELDS = listOf("canvasNoteId", "linkedNoteId", "databaseId", "watchlistNoteId")
+private val SUB_NOTE_POINTER_FIELDS = listOf("canvasNoteId", "linkedNoteId", "databaseId") + HIDDEN_LIST_NOTE_ID_FIELDS

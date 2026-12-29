@@ -44,6 +44,8 @@
     <string name="editor_deleted_database">base de dados eliminada</string>
     <string name="editor_deleted_movie">filme eliminado</string>
     <string name="editor_deleted_watchlist">lista Para ver eliminada</string>
+    <string name="editor_deleted_book">livro eliminado</string>
+    <string name="editor_deleted_reading_list">lista de leitura eliminada</string>
     <string name="editor_deleted_credentials">credenciais eliminadas</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="one">%1$d bloco eliminado</item>

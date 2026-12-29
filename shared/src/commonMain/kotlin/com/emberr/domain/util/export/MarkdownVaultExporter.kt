@@ -1,3 +1,4 @@
+// Exports whole spaces as a folder of Markdown files with their attachments and canvases.
 package com.emberr.domain.util.export
 
 import com.emberr.data.local.room.entity.FolderEntity
@@ -8,7 +9,7 @@ import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.database.withDatabasesAsTables
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.movie.withWatchlistsExpanded
+import com.emberr.domain.movie.withWatchlistsAndReadingListsExpanded
 import com.emberr.domain.people.personNamesLinkedIn
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.space.SpaceRepository
@@ -36,6 +37,7 @@ private data class VaultWideDetails(
     val vaultLinks: VaultLinks
 )
 
+/** Builds the Markdown files of the chosen spaces, with working links between them. */
 class MarkdownVaultExporter(
     private val repository: NoteRepository,
     private val canvasRepository: CanvasRepository,
@@ -97,10 +99,11 @@ class MarkdownVaultExporter(
             .filter { !it.isDeleted }
             .associate { it.categoryId to it.name }
 
+    /** Loads a note with its tables, watchlists and reading lists written out as plain blocks. */
     private suspend fun blocksForExport(noteId: String): List<NoteBlock> =
         repository.getNoteContent(noteId)?.blocks.orEmpty()
             .withDatabasesAsTables(repository)
-            .withWatchlistsExpanded(repository)
+            .withWatchlistsAndReadingListsExpanded(repository)
 
     private suspend fun embeddedCanvasesIn(blocks: List<NoteBlock>): List<ExportedCanvas> =
         blocks.filterIsInstance<CanvasBlock>()

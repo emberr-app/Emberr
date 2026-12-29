@@ -51,7 +51,9 @@ import emberr.shared.generated.resources.editor_slash_orange_background
 import emberr.shared.generated.resources.editor_slash_pink_background
 import emberr.shared.generated.resources.editor_slash_purple_background
 import emberr.shared.generated.resources.arrow_right2
+import emberr.shared.generated.resources.book
 import emberr.shared.generated.resources.bookmark
+import emberr.shared.generated.resources.library
 import emberr.shared.generated.resources.calendar_date
 import emberr.shared.generated.resources.calendar_weekday
 import emberr.shared.generated.resources.card_edit2
@@ -94,6 +96,8 @@ import emberr.shared.generated.resources.editor_align_center
 import emberr.shared.generated.resources.editor_align_justify
 import emberr.shared.generated.resources.editor_align_left
 import emberr.shared.generated.resources.editor_align_right
+import emberr.shared.generated.resources.editor_block_book
+import emberr.shared.generated.resources.editor_block_reading_list
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_callout_2
@@ -175,6 +179,8 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_block_web_bookmark,
     Res.string.editor_block_movie_or_show,
     Res.string.editor_block_watchlist,
+    Res.string.editor_block_book,
+    Res.string.editor_block_reading_list,
     Res.string.editor_block_link_to_note,
     Res.string.editor_block_link_to_canvas,
     Res.string.editor_block_link_to_database,
@@ -294,6 +300,8 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_web_bookmark], Res.drawable.bookmark) { onInsertMediaBlock("bookmark") },
         SlashMenuItemData(labels[Res.string.editor_block_movie_or_show], Res.drawable.film) { onInsertMediaBlock("movie") },
         SlashMenuItemData(labels[Res.string.editor_block_watchlist], Res.drawable.tv) { onInsertMediaBlock("watchlist") },
+        SlashMenuItemData(labels[Res.string.editor_block_book], Res.drawable.book) { onInsertMediaBlock("book") },
+        SlashMenuItemData(labels[Res.string.editor_block_reading_list], Res.drawable.library) { onInsertMediaBlock("reading_list") },
         SlashMenuItemData(labels[Res.string.editor_block_link_to_note], Res.drawable.link) { onInsertMediaBlock("linked_note") },
         SlashMenuItemData(labels[Res.string.editor_block_link_to_canvas], Res.drawable.group) { onInsertMediaBlock("linked_canvas") },
         SlashMenuItemData(labels[Res.string.editor_block_link_to_database], Res.drawable.database) { onInsertMediaBlock("linked_database") }

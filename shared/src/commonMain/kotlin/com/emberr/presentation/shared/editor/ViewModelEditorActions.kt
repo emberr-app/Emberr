@@ -10,6 +10,8 @@ import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TableCellStyle
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.book.ReadingListBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEditor
@@ -163,5 +165,7 @@ abstract class ViewModelEditorActions(
     override fun onUpdatePropertyPeople(id: String, personNoteIds: List<String>) = editorViewModel.updatePropertyPeople(id, personNoteIds)
     override val databaseBlockEditor: DatabaseBlockEditor get() = editorViewModel.databaseBlockEditor
     override val movieBlockEditor: MovieBlockEditor get() = editorViewModel.movieBlockEditor
+    override val bookBlockEditor: BookBlockEditor get() = editorViewModel.bookBlockEditor
     override val watchlistBlockEditor: WatchlistBlockEditor get() = editorViewModel.watchlistBlockEditor
+    override val readingListBlockEditor: ReadingListBlockEditor get() = editorViewModel.readingListBlockEditor
 }

@@ -1,7 +1,9 @@
+// Collects the files that go with a Markdown export and gives each one a safe, unique name.
 package com.emberr.domain.util.export
 
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.isImage
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.model.MovieBlock
@@ -30,6 +32,7 @@ data class MarkdownExport(
     val fileName: String get() = if (isZip) "$baseFileName.zip" else markdownFileName
 }
 
+/** Lists the media files and canvases of an export under names that are safe and unique. */
 object MarkdownAttachments {
 
     private val unsafeFileNameCharacters = Regex("[^\\p{L}\\p{N}._-]")
@@ -79,11 +82,13 @@ object MarkdownAttachments {
         ?.substringAfterLast('\\')
         ?.takeIf { it.isNotBlank() }
 
+    /** Returns the name of the one media file this block exports, or null when it has none. */
     private fun storedFileNameOf(block: NoteBlock): String? = when (block) {
         is ImageBlock -> storedFileNameOf(block.localFilePath)
         is DocumentBlock -> storedFileNameOf(block.localFilePath)
         is VoiceBlock -> storedFileNameOf(block.localFilePath)
         is MovieBlock -> storedFileNameOf(block.details?.posterFilePath)
+        is BookBlock -> storedFileNameOf(block.details?.coverFilePath)
         else -> null
     }
 

@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -105,6 +106,7 @@ import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.UnknownBlock
 import com.emberr.domain.model.VoiceBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -294,7 +296,7 @@ fun NoteBlockItem(
         }
     }
 
-    val isTextBased = block !is BookmarkBlock && block !is ImageBlock && block !is DocumentBlock && block !is TableBlock && block !is VoiceBlock && block !is SolidDividerBlock && block !is ThreeDotDividerBlock && block !is LinkedNoteBlock && block !is CanvasBlock && block !is PropertyBlock && block !is DatabaseBlock && block !is MovieBlock && block !is WatchlistBlock && block !is CredentialsBlock && block !is UnknownBlock && block !is ColumnsBlock && block !is ColumnBlock && block !is CalloutBoxBlock
+    val isTextBased = showsEditableText(block)
     // Moves focus into this block's text when the editor asks for it, opening the keyboard if needed.
     LaunchedEffect(focusRequest?.nonce) {
         if (focusRequest == null || focusRequest.id != block.id) return@LaunchedEffect
@@ -777,6 +779,31 @@ fun NoteBlockItem(
             )
         }
     }
+}
+
+/** Returns true for blocks whose text is typed right in the note, and false for media, cards, dividers and layout blocks. */
+private fun showsEditableText(block: NoteBlock): Boolean = when (block) {
+    is BookmarkBlock,
+    is ImageBlock,
+    is DocumentBlock,
+    is TableBlock,
+    is VoiceBlock,
+    is SolidDividerBlock,
+    is ThreeDotDividerBlock,
+    is LinkedNoteBlock,
+    is CanvasBlock,
+    is PropertyBlock,
+    is DatabaseBlock,
+    is MovieBlock,
+    is WatchlistBlock,
+    is BookBlock,
+    is ReadingListBlock,
+    is CredentialsBlock,
+    is UnknownBlock,
+    is ColumnsBlock,
+    is ColumnBlock,
+    is CalloutBoxBlock -> false
+    else -> true
 }
 
 /** The top and height of the row a block's gutter buttons centre on; a null height lines them up with the block's top. */

@@ -1,3 +1,4 @@
+// A show's seasons and their episodes in the details.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -55,6 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
 import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
 import com.emberr.presentation.shared.components.visuals.shimmer
+import com.emberr.presentation.shared.editor.blockViews.titleList.DetailsColors
 
 private val SeasonPosterWidth = 56.dp
 private val SeasonPosterCornerRadius = 8.dp
@@ -186,15 +188,15 @@ private fun MovieSeasonCard(
 @Composable
 private fun MovieSeasonEpisodes(showId: Long, seasonNumber: Int, colors: DetailsColors) {
     val titleSource = koinInject<MovieTitleSource>()
-    val liveEpisodes = rememberLiveTmdbLoad("$showId:$seasonNumber") { titleSource.loadSeasonEpisodes(showId, seasonNumber) }
+    val liveEpisodes = rememberLiveLoad("$showId:$seasonNumber") { titleSource.loadSeasonEpisodes(showId, seasonNumber) }
     val episodes = liveEpisodes.loadedValue
     Column(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         when {
-            liveEpisodes.load == LiveTmdbLoad.Loading -> MovieEpisodesSkeleton(colors = colors)
-            episodes == null -> LiveTmdbLoadMessage(
+            liveEpisodes.load == LiveLoad.Loading -> MovieEpisodesSkeleton(colors = colors)
+            episodes == null -> LiveLoadMessage(
                 state = liveEpisodes,
                 textColor = colors.text,
                 chipBackground = colors.chipBackground

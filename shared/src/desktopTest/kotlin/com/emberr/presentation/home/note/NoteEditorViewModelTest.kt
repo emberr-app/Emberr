@@ -17,6 +17,8 @@ import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.ai.chat.ChatSessionRepository
 import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.duplicate.NoteDuplicator
+import com.emberr.domain.model.BookBlock
+import com.emberr.domain.model.BookDetails
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
@@ -25,6 +27,7 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.move.NoteDestinationLister
+import com.emberr.domain.book.BookTitleSource
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.reminders.EventReminderScheduler
@@ -61,6 +64,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -286,6 +290,25 @@ class NoteEditorViewModelTest {
         )
     }
 
+    /** A description that downloads later changes the hash, so AI chat reads the book again. */
+    @Test
+    fun aBookDescriptionThatArrivesLaterIsIndexedAgain() = runBlocking {
+        val details = BookDetails(openLibraryId = "OL20893680W", title = "Piranesi")
+        val describedDetails = details.copy(description = "A man lives alone in an endless house.")
+
+        val hashBefore = hashOfOpenedNote(BookBlock(id = "book", details = details))
+        val hashAfter = hashOfOpenedNote(BookBlock(id = "book", details = describedDetails))
+
+        assertNotEquals(hashBefore, hashAfter)
+    }
+
+    /** Opens a note with one block and returns the hash that decides whether AI chat reads it again. */
+    private suspend fun hashOfOpenedNote(block: NoteBlock): Int {
+        val viewModel = noteOpenedWith(block)
+        withTimeout(5_000) { viewModel.visibleBlocks.first { shown -> shown.any { it.id == block.id } } }
+        return viewModel.computeBlocksHash()
+    }
+
     private fun List<NoteBlock>.kindsWithIndent(): List<String> = map { block ->
         val kind = when (block) {
             is ColumnsBlock -> "columns"
@@ -319,6 +342,7 @@ class NoteEditorViewModelTest {
         appScope = CoroutineScope(Job()),
         deviceTableLayoutStore = DeviceTableLayoutStore(neverCalledStub<SettingsManager>()),
         movieTitleSource = neverCalledStub<MovieTitleSource>(),
+        bookTitleSource = neverCalledStub<BookTitleSource>(),
         peopleRepository = peopleRepositoryWithNobody(),
         canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>()),
         noteDuplicator = noteDuplicatorNeverUsed(),

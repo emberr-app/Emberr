@@ -1,3 +1,4 @@
+// The More like this and Reviews tabs of a movie's details, and the poster cards they share with books.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -29,11 +30,14 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.MovieReview
 import com.emberr.domain.model.MovieSearchResult
 import com.emberr.domain.model.MovieTitleExtras
+import com.emberr.domain.model.withStarInFront
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.film
 import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.star
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.movie_no_reviews_yet
 import emberr.shared.generated.resources.movie_no_similar_titles_yet
@@ -44,6 +48,8 @@ import com.emberr.presentation.shared.components.visuals.ShimmerColors
 import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
 import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
 import com.emberr.presentation.shared.components.visuals.shimmer
+import com.emberr.presentation.shared.editor.blockViews.titleList.DetailsColors
+import com.emberr.presentation.shared.editor.blockViews.titleList.detailsColors
 
 private val SimilarPosterMinWidthDesktop = 140.dp
 private val SimilarPosterMinWidthPhone = 88.dp
@@ -53,25 +59,27 @@ private const val SHORT_REVIEW_LINES = 6
 private const val SKELETON_SIMILAR_TITLES = 8
 private const val SKELETON_REVIEWS = 2
 
+/** Shows similar movies and shows as posters, or a placeholder or message while there are none. */
 @Composable
 internal fun MovieMoreLikeThisTab(
-    liveExtras: LiveTmdbLoadState<MovieTitleExtras>,
+    liveExtras: LiveLoadState<MovieTitleExtras>,
     colors: DetailsColors,
     onOpenTitle: (MovieSearchResult) -> Unit
 ) {
     val extras = liveExtras.loadedValue
     when {
-        liveExtras.load == LiveTmdbLoad.Loading -> MovieSimilarTitlesSkeleton(colors = colors)
-        extras == null -> LiveTmdbLoadMessage(state = liveExtras, textColor = colors.text, chipBackground = colors.chipBackground)
+        liveExtras.load == LiveLoad.Loading -> MovieSimilarTitlesSkeleton(colors = colors)
+        extras == null -> LiveLoadMessage(state = liveExtras, textColor = colors.text, chipBackground = colors.chipBackground)
         extras.similarTitles.isEmpty() -> MovieTabEmptyMessage(text = stringResource(Res.string.movie_no_similar_titles_yet), colors = colors)
         else -> MovieSimilarGrid(items = extras.similarTitles) { title, posterWidth ->
-            MovieSimilarTitle(title = title, width = posterWidth, colors = colors, onClick = { onOpenTitle(title) })
+            MovieSimilarTitle(title = title, width = posterWidth, onClick = { onOpenTitle(title) })
         }
     }
 }
 
+/** Lays out suggested titles in as many columns as fit. */
 @Composable
-private fun <T : Any> MovieSimilarGrid(items: List<T>, cell: @Composable (item: T, posterWidth: Dp) -> Unit) {
+internal fun <T : Any> MovieSimilarGrid(items: List<T>, cell: @Composable (item: T, posterWidth: Dp) -> Unit) {
     MovieAdaptiveGrid(
         items = items,
         minimumCellWidth = if (isDesktopPlatform) SimilarPosterMinWidthDesktop else SimilarPosterMinWidthPhone,
@@ -81,8 +89,9 @@ private fun <T : Any> MovieSimilarGrid(items: List<T>, cell: @Composable (item: 
     )
 }
 
+/** Shows shimmering posters while suggested titles load. */
 @Composable
-private fun MovieSimilarTitlesSkeleton(colors: DetailsColors) {
+internal fun MovieSimilarTitlesSkeleton(colors: DetailsColors) {
     val progress = rememberShimmerProgress()
     val shimmerColors = shimmerColorsOf(colors.chipBackground, colors.text)
     MovieSimilarGrid(items = (0 until SKELETON_SIMILAR_TITLES).toList()) { index, posterWidth ->
@@ -105,8 +114,30 @@ internal fun MoviePosterSkeleton(width: Dp, progress: State<Float>, shimmerColor
     }
 }
 
+/** Shows one similar movie or show with its year and rating. */
 @Composable
-private fun MovieSimilarTitle(title: MovieSearchResult, width: Dp, colors: DetailsColors, onClick: () -> Unit) {
+private fun MovieSimilarTitle(title: MovieSearchResult, width: Dp, onClick: () -> Unit) {
+    val facts = listOfNotNull(title.yearText.ifBlank { null }, title.tmdbRating?.let { rating -> withStarInFront(ratingNumberText(rating)) })
+    SuggestedTitleCard(
+        title = title.title,
+        facts = facts.joinToString(" · "),
+        posterUrl = title.posterUrl,
+        width = width,
+        onClick = onClick
+    )
+}
+
+/** Shows a suggested movie, show or book: its poster or cover, title and a line of facts. */
+@Composable
+internal fun SuggestedTitleCard(
+    title: String,
+    facts: String,
+    posterUrl: String?,
+    width: Dp,
+    onClick: () -> Unit,
+    placeholderIcon: DrawableResource = Res.drawable.film
+) {
+    val colors = detailsColors()
     Column(
         modifier = Modifier
             .width(width)
@@ -114,17 +145,15 @@ private fun MovieSimilarTitle(title: MovieSearchResult, width: Dp, colors: Detai
             .clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        MoviePoster(filePath = null, url = title.posterUrl, width = width, cornerRadius = PosterCornerRadius)
+        MoviePoster(filePath = null, url = posterUrl, width = width, cornerRadius = PosterCornerRadius, placeholderIcon = placeholderIcon)
         Text(
-            text = title.title,
+            text = title,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = colors.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        val facts = listOfNotNull(title.yearText.ifBlank { null }, title.tmdbRating?.let { "★ ${tmdbRatingText(it)}" })
-            .joinToString(" · ")
         if (facts.isNotEmpty()) {
             Text(text = facts, style = MaterialTheme.typography.labelSmall, color = colors.secondaryText, maxLines = 1)
         }
@@ -132,11 +161,11 @@ private fun MovieSimilarTitle(title: MovieSearchResult, width: Dp, colors: Detai
 }
 
 @Composable
-internal fun MovieReviewsTab(liveExtras: LiveTmdbLoadState<MovieTitleExtras>, colors: DetailsColors) {
+internal fun MovieReviewsTab(liveExtras: LiveLoadState<MovieTitleExtras>, colors: DetailsColors) {
     val extras = liveExtras.loadedValue
     when {
-        liveExtras.load == LiveTmdbLoad.Loading -> MovieReviewsSkeleton(colors = colors)
-        extras == null -> LiveTmdbLoadMessage(state = liveExtras, textColor = colors.text, chipBackground = colors.chipBackground)
+        liveExtras.load == LiveLoad.Loading -> MovieReviewsSkeleton(colors = colors)
+        extras == null -> LiveLoadMessage(state = liveExtras, textColor = colors.text, chipBackground = colors.chipBackground)
         extras.reviews.isEmpty() -> MovieTabEmptyMessage(text = stringResource(Res.string.movie_no_reviews_yet), colors = colors)
         else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             extras.reviews.forEach { review -> MovieReviewCard(review = review, colors = colors) }
@@ -201,7 +230,7 @@ private fun MovieReviewCard(review: MovieReview, colors: DetailsColors) {
                         tint = RatingStarColor,
                         modifier = Modifier.size(14.dp)
                     )
-                    Text(text = tmdbRatingText(rating), style = MaterialTheme.typography.labelSmall, color = colors.text)
+                    Text(text = ratingNumberText(rating), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     Text(text = stringResource(Res.string.movie_out_of_ten), style = MaterialTheme.typography.labelSmall, color = colors.secondaryText)
                 }
             }
@@ -226,7 +255,8 @@ private fun MovieReviewCard(review: MovieReview, colors: DetailsColors) {
     }
 }
 
+/** Says that a tab has nothing to show. */
 @Composable
-private fun MovieTabEmptyMessage(text: String, colors: DetailsColors) {
+internal fun MovieTabEmptyMessage(text: String, colors: DetailsColors) {
     Text(text = text, style = MaterialTheme.typography.bodyLarge, color = colors.secondaryText)
 }

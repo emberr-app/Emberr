@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">Webブックマーク</string>
     <string name="editor_block_movie_or_show">映画・番組</string>
     <string name="editor_block_watchlist">ウォッチリスト</string>
+    <string name="editor_block_book">本</string>
+    <string name="editor_block_reading_list">読書リスト</string>
     <string name="editor_block_link_to_note">メモへのリンク</string>
     <string name="editor_block_link_to_canvas">キャンバスへのリンク</string>
     <string name="editor_block_link_to_database">データベースへのリンク</string>
@@ -291,6 +293,8 @@
     <string name="editor_deleted_database">データベースを削除しました</string>
     <string name="editor_deleted_movie">映画を削除しました</string>
     <string name="editor_deleted_watchlist">ウォッチリストを削除しました</string>
+    <string name="editor_deleted_book">本を削除しました</string>
+    <string name="editor_deleted_reading_list">読書リストを削除しました</string>
     <string name="editor_deleted_credentials">ログイン情報を削除しました</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="other">%1$d個のブロックを削除しました</item>

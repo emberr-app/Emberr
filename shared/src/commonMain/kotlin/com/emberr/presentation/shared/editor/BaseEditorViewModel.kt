@@ -12,6 +12,10 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.book.BookTitleSource
+import com.emberr.domain.book.newestReadingStateOf
+import com.emberr.domain.book.showsBook
+import com.emberr.domain.book.withReadingStateOnAllCopiesOf
 import com.emberr.domain.database.DatabaseRowChange
 import com.emberr.domain.database.DatabaseSettingsChange
 import com.emberr.domain.database.HistoryDirection
@@ -37,6 +41,7 @@ import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.code.languageAfterCodeEdit
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.CredentialField
@@ -59,6 +64,7 @@ import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.SolidDividerBlock
@@ -93,6 +99,7 @@ import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.openSubtasksInside
 import com.emberr.domain.model.parentTaskIdsBySubtaskId
 import com.emberr.domain.model.MovieDetails
+import com.emberr.domain.model.ReadingState
 import com.emberr.domain.model.WatchState
 import com.emberr.domain.model.titleKey
 import com.emberr.domain.model.watchState
@@ -139,6 +146,9 @@ import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
 import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.book.ReadingListBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockHost
 import com.emberr.presentation.shared.editor.blockViews.checkbox.SubtaskProgress
 import com.emberr.presentation.shared.editor.blockViews.checkbox.subtaskProgressByTaskId
 import com.emberr.presentation.shared.editor.blockViews.credentials.defaultLabel
@@ -216,6 +226,8 @@ import emberr.shared.generated.resources.editor_deleted_table
 import emberr.shared.generated.resources.editor_deleted_voice_note
 import emberr.shared.generated.resources.editor_deleted_watchlist
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_deleted_book
+import emberr.shared.generated.resources.editor_deleted_reading_list
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.StringResource
@@ -272,6 +284,7 @@ abstract class BaseEditorViewModel(
     protected val appScope: CoroutineScope,
     private val deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
+    bookTitleSource: BookTitleSource,
     peopleRepository: PeopleRepository,
     protected val newItemDefaultsRepository: NewItemDefaultsRepository
 ) : ViewModel() {
@@ -316,6 +329,7 @@ abstract class BaseEditorViewModel(
 
     protected val _blocks = MutableStateFlow<List<NoteBlock>>(emptyList())
     var lastIndexedContentHash: Int = 0
+    /** Sums up everything AI chat indexes, so a changed note can be told from an unchanged one. */
     fun computeBlocksHash(): Int {
         return _blocks.value
             .filter { !it.isDeleted }
@@ -334,6 +348,8 @@ abstract class BaseEditorViewModel(
                     is DatabaseBlock -> "${block.id}:${block.title}"
                     is MovieBlock -> "${block.id}:${block.summaryLine()}"
                     is WatchlistBlock -> "${block.id}:${block.title}"
+                    is ReadingListBlock -> "${block.id}:${block.title}"
+                    is BookBlock -> "${block.id}:${block.summaryLine()}:${block.details?.genres}:${block.details?.description}"
                     is CredentialsBlock -> "${block.id}:${block.serviceName}:${block.loginUrl}"
                     else -> block.id
                 }
@@ -932,9 +948,62 @@ abstract class BaseEditorViewModel(
 
     val movieBlockEditor: MovieBlockEditor = MovieBlockEditor(movieTitleSource, webImageFetcher, viewModelScope, movieBlockHost)
 
+    private val bookBlockHost: BookBlockHost = object : BookBlockHost {
+        /** Changes the block and marks it as edited, unless the change left it the same. */
+        override fun changeBookBlock(blockId: String, change: (BookBlock) -> BookBlock) {
+            val now = System.currentTimeMillis()
+            modifyBlocks { list ->
+                mapBlockById(list, blockId) { block ->
+                    val changedBlock = if (block is BookBlock) change(block) else block
+                    if (changedBlock == block) block else changedBlock.withUpdatedAt(now)
+                }
+            }
+            scheduleAutosave()
+        }
+
+        /** Updates the copies in this note at once, then the ones in the space's other notes. */
+        override fun applyReadingStateToBook(blockId: String, state: ReadingState) {
+            val openLibraryId = (_blocks.value.firstOrNull { it.id == blockId } as? BookBlock)?.details?.openLibraryId ?: return
+            val now = System.currentTimeMillis()
+            modifyBlocks { list -> list.withReadingStateOnAllCopiesOf(openLibraryId, state, now) }
+            scheduleAutosave()
+            val changedBlockIds = _blocks.value.filter { it.showsBook(openLibraryId) }.mapTo(HashSet()) { it.id }
+            // Runs in the app's scope so the other notes are still updated when this note is closed right away.
+            appScope.launch {
+                val spaceId = spaceIdOfThisNote() ?: return@launch
+                SyncCoordinator.mutex.withLock {
+                    repository.shareReadingStateWithOtherNotes(spaceId, openLibraryId, state, changedBlockIds)
+                }
+            }
+        }
+
+        /** Compares this note, which may have unsaved changes, with the rest of the space. */
+        override suspend fun newestReadingStateInThisSpace(openLibraryId: String): ReadingState? {
+            val stateInThisNote = _blocks.value.newestReadingStateOf(openLibraryId)
+            val stateElsewhere = spaceIdOfThisNote()?.let { spaceId -> repository.findNewestReadingState(spaceId, openLibraryId) }
+            return listOfNotNull(stateInThisNote, stateElsewhere).maxByOrNull { it.changedAt }
+        }
+    }
+
+    /** Changes the book blocks of this note. */
+    val bookBlockEditor: BookBlockEditor = BookBlockEditor(bookTitleSource, webImageFetcher, viewModelScope, bookBlockHost)
+
     val watchlistBlockEditor: WatchlistBlockEditor = WatchlistBlockEditor(repository, movieTitleSource, webImageFetcher, appScope, deviceTableLayoutStore) { blockId, change ->
         val now = System.currentTimeMillis()
         modifyBlocks { list -> mapBlockById(list, blockId) { if (it is WatchlistBlock) change(it).copy(updatedAt = now) else it } }
+        scheduleAutosave()
+    }
+
+    /** Changes the reading lists of this note and the books in them. */
+    val readingListBlockEditor: ReadingListBlockEditor = ReadingListBlockEditor(
+        repository = repository,
+        titleSource = bookTitleSource,
+        webImageFetcher = webImageFetcher,
+        appScope = appScope,
+        deviceTableLayoutStore = deviceTableLayoutStore
+    ) { blockId, change ->
+        val now = System.currentTimeMillis()
+        modifyBlocks { list -> mapBlockById(list, blockId) { if (it is ReadingListBlock) change(it).copy(updatedAt = now) else it } }
         scheduleAutosave()
     }
 
@@ -2505,6 +2574,7 @@ abstract class BaseEditorViewModel(
         }
     }
 
+    /** Returns the message for deleting this block, or null for blocks deleted without one. */
     private fun messageShownWhenDeleted(block: NoteBlock): StringResource? = when (block) {
         is ImageBlock -> Res.string.editor_deleted_image
         is DocumentBlock -> Res.string.editor_deleted_document
@@ -2514,6 +2584,8 @@ abstract class BaseEditorViewModel(
         is DatabaseBlock -> Res.string.editor_deleted_database
         is MovieBlock -> Res.string.editor_deleted_movie
         is WatchlistBlock -> Res.string.editor_deleted_watchlist
+        is BookBlock -> Res.string.editor_deleted_book
+        is ReadingListBlock -> Res.string.editor_deleted_reading_list
         is CredentialsBlock -> Res.string.editor_deleted_credentials
         else -> null
     }
@@ -3099,15 +3171,21 @@ abstract class BaseEditorViewModel(
         scheduleAutosave()
     }
 
+    /** Adds a new block of the given type at the cursor, first creating the hidden note or table it needs. */
     fun insertNewMediaBlock(
         type: String,
         linkedNoteId: String? = null,
         canvasNoteId: String? = null,
         databaseId: String? = null,
-        watchlistNoteId: String? = null
+        watchlistNoteId: String? = null,
+        readingListNoteId: String? = null
     ) {
         if (type == "watchlist" && watchlistNoteId == null) {
             createSubNoteThenInsertBlock(NoteKind.NOTE) { subNoteId -> insertNewMediaBlock("watchlist", watchlistNoteId = subNoteId) }
+            return
+        }
+        if (type == "reading_list" && readingListNoteId == null) {
+            createSubNoteThenInsertBlock(NoteKind.NOTE) { subNoteId -> insertNewMediaBlock("reading_list", readingListNoteId = subNoteId) }
             return
         }
         if (type == "canvas" && canvasNoteId == null) {
@@ -3135,6 +3213,7 @@ abstract class BaseEditorViewModel(
                 "image" -> ImageBlock(id = newId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
                 "document" -> DocumentBlock(id = newId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
                 "bookmark" -> BookmarkBlock(id = newId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
+                "book" -> BookBlock(id = newId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
                 "movie" -> MovieBlock(id = newId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
                 "credentials" -> CredentialsBlock(
                     id = newId,
@@ -3149,6 +3228,10 @@ abstract class BaseEditorViewModel(
                 "watchlist" -> {
                     if (watchlistNoteId == null) return@modifyBlocks list
                     WatchlistBlock(id = newId, watchlistNoteId = watchlistNoteId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
+                }
+                "reading_list" -> {
+                    if (readingListNoteId == null) return@modifyBlocks list
+                    ReadingListBlock(id = newId, readingListNoteId = readingListNoteId, indentationLevel = indent, isPinned = isPinnedContext, updatedAt = now)
                 }
                 "linked_note" -> {
                     if (linkedNoteId == null) return@modifyBlocks list

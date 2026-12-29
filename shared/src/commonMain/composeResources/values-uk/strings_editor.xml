@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">Вебзакладка</string>
     <string name="editor_block_movie_or_show">Фільм або серіал</string>
     <string name="editor_block_watchlist">Хочу переглянути</string>
+    <string name="editor_block_book">Книга</string>
+    <string name="editor_block_reading_list">Список для читання</string>
     <string name="editor_block_link_to_note">Посилання на нотатку</string>
     <string name="editor_block_link_to_canvas">Посилання на полотно</string>
     <string name="editor_block_link_to_database">Посилання на базу даних</string>
@@ -294,6 +296,8 @@
     <string name="editor_deleted_database">базу даних видалено</string>
     <string name="editor_deleted_movie">фільм видалено</string>
     <string name="editor_deleted_watchlist">список «Хочу переглянути» видалено</string>
+    <string name="editor_deleted_book">книгу видалено</string>
+    <string name="editor_deleted_reading_list">список для читання видалено</string>
     <string name="editor_deleted_credentials">облікові дані видалено</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="one">видалено %1$d блок</item>

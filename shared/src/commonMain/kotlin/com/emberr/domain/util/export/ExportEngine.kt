@@ -3,6 +3,7 @@ package com.emberr.domain.util.export
 
 import com.emberr.domain.model.*
 
+/** Writes blocks as plain text or Markdown. */
 object ExportEngine {
 
     fun generatePlainText(blocks: List<NoteBlock>, title: String? = null, personNamesById: Map<String, String> = emptyMap()): String {
@@ -35,6 +36,7 @@ object ExportEngine {
         vaultLinks = vaultLinks
     )
 
+    /** Adds one or more lines of plain text for each block that is not deleted. */
     private fun buildPlainText(blocks: List<NoteBlock>, builder: StringBuilder, personNamesById: Map<String, String>) {
         blocks.filter { !it.isDeleted }.withColumnRowsStacked().forEach { block ->
             val indent = "\t".repeat(block.indentationLevel)
@@ -67,6 +69,10 @@ object ExportEngine {
                 is DatabaseBlock -> block.title.takeIf { it.isNotBlank() }?.let { builder.appendLine("$indent$it") }
                 is MovieBlock -> block.summaryLine()?.let { builder.appendLine("$indent$it") }
                 is WatchlistBlock -> block.title.takeIf { it.isNotBlank() }?.let { builder.appendLine("$indent$it") }
+                is BookBlock -> block.summaryLine()?.let { builder.appendLine("$indent$it") }
+                is ReadingListBlock -> {
+                    if (block.title.isNotBlank()) builder.appendLine("$indent${block.title}")
+                }
                 is CredentialsBlock -> block.searchableText().takeIf { it.isNotBlank() }?.let { builder.appendLine("$indent$it") }
                 is LinkedNoteBlock -> { /* Ignored - only linkedNoteId is available here, no title to render */ }
                 is PersonDetailBlock -> builder.appendLine("$indent${block.plainLine()}")

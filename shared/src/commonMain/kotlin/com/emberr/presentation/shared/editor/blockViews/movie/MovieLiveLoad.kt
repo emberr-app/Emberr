@@ -1,3 +1,4 @@
+// Loads details that are only shown live, with their loading and failed states.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.book.OpenLibraryTooManyRequestsException
 import com.emberr.domain.movie.TmdbTooManyRequestsException
 import com.emberr.presentation.shared.components.visuals.WavingDots
 import emberr.shared.generated.resources.Res
@@ -39,6 +41,7 @@ import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val SkeletonLineShape = RoundedCornerShape(4.dp)
 
+/** Shows one shimmering line in place of text that is still loading. */
 @Composable
 internal fun MovieSkeletonLine(
     widthFraction: Float,
@@ -56,48 +59,58 @@ internal fun MovieSkeletonLine(
     )
 }
 
-internal sealed interface LiveTmdbLoad<out T> {
-    data object Loading : LiveTmdbLoad<Nothing>
-    data class Loaded<T>(val value: T) : LiveTmdbLoad<T>
-    data class Failed(val message: StringResource) : LiveTmdbLoad<Nothing>
+/** How far a download has come: running, finished or failed. */
+internal sealed interface LiveLoad<out T> {
+    /** The download is running. */
+    data object Loading : LiveLoad<Nothing>
+    /** The download finished with a value. */
+    data class Loaded<T>(val value: T) : LiveLoad<T>
+    /** The download failed, with the message to show. */
+    data class Failed(val message: StringResource) : LiveLoad<Nothing>
 }
 
-internal class LiveTmdbLoadState<T>(val load: LiveTmdbLoad<T>, val retry: () -> Unit)
+/** A download and the way to start it again. */
+internal class LiveLoadState<T>(val load: LiveLoad<T>, val retry: () -> Unit)
 
-internal val <T> LiveTmdbLoadState<T>.loadedValue: T? get() = (load as? LiveTmdbLoad.Loaded)?.value
+internal val <T> LiveLoadState<T>.loadedValue: T? get() = (load as? LiveLoad.Loaded)?.value
 
+/** Loads something from TMDB or Open Library while it is shown, with a way to try again. */
 @Composable
-internal fun <T> rememberLiveTmdbLoad(key: Any, load: suspend () -> T?): LiveTmdbLoadState<T> {
+internal fun <T> rememberLiveLoad(key: Any, load: suspend () -> T?): LiveLoadState<T> {
     var attempt by remember(key) { mutableIntStateOf(0) }
     val latestLoad by rememberUpdatedState(load)
-    val result by produceState<LiveTmdbLoad<T>>(LiveTmdbLoad.Loading, key, attempt) {
-        value = LiveTmdbLoad.Loading
+    // Loads again for a new key or another try, and stops when it leaves the screen.
+    val result by produceState<LiveLoad<T>>(LiveLoad.Loading, key, attempt) {
+        value = LiveLoad.Loading
         value = try {
-            latestLoad()?.let { LiveTmdbLoad.Loaded(it) } ?: LiveTmdbLoad.Failed(Res.string.movie_couldnt_find_on_tmdb)
+            latestLoad()?.let { LiveLoad.Loaded(it) } ?: LiveLoad.Failed(Res.string.movie_couldnt_find_on_tmdb)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: TmdbTooManyRequestsException) {
-            LiveTmdbLoad.Failed(Res.string.movie_too_many_requests)
+            LiveLoad.Failed(Res.string.movie_too_many_requests)
+        } catch (_: OpenLibraryTooManyRequestsException) {
+            LiveLoad.Failed(Res.string.movie_too_many_requests)
         } catch (_: Exception) {
-            LiveTmdbLoad.Failed(Res.string.movie_needs_internet_to_load)
+            LiveLoad.Failed(Res.string.movie_needs_internet_to_load)
         }
     }
-    return LiveTmdbLoadState(result, retry = { attempt++ })
+    return LiveLoadState(result, retry = { attempt++ })
 }
 
+/** Says that something is loading, or why it failed with a button to try again. */
 @Composable
-internal fun LiveTmdbLoadMessage(
-    state: LiveTmdbLoadState<*>,
+internal fun LiveLoadMessage(
+    state: LiveLoadState<*>,
     textColor: Color,
     chipBackground: Color,
     modifier: Modifier = Modifier
 ) {
     when (val load = state.load) {
-        LiveTmdbLoad.Loading -> Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        LiveLoad.Loading -> Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
             Text(text = stringResource(Res.string.movie_loading), style = MaterialTheme.typography.bodyLarge, color = textColor)
             WavingDots(style = MaterialTheme.typography.bodyLarge.copy(color = textColor))
         }
-        is LiveTmdbLoad.Failed -> Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        is LiveLoad.Failed -> Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = stringResource(load.message), style = MaterialTheme.typography.bodyLarge, color = textColor)
             MovieChip(
                 label = stringResource(Res.string.movie_try_again),
@@ -107,6 +120,6 @@ internal fun LiveTmdbLoadMessage(
                 contentColor = textColor
             )
         }
-        is LiveTmdbLoad.Loaded -> Unit
+        is LiveLoad.Loaded -> Unit
     }
 }

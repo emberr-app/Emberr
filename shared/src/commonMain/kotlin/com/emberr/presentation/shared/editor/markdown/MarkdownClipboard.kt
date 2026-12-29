@@ -11,6 +11,7 @@ import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.deepCopyWithNewIds
@@ -66,7 +67,7 @@ fun blocksEmberrCopiedAs(pastedText: String): List<NoteBlock>? {
 
 /** Copied blocks with new ids and the indentation of the paste place; to-dos lose their date, reminders and repeat. */
 fun copiedBlocksReadyToPaste(copiedBlocks: List<NoteBlock>, baseIndentation: Int, now: Long): List<NoteBlock> {
-    val pastableBlocks = copiedBlocks.filterNot { it is DatabaseBlock || it is CanvasBlock || it is PropertyBlock || it is WatchlistBlock }
+    val pastableBlocks = copiedBlocks.filterNot { it is DatabaseBlock || it is CanvasBlock || it is PropertyBlock || it is WatchlistBlock || it is ReadingListBlock }
     val shallowestIndentation = pastableBlocks.minOfOrNull { it.indentationLevel } ?: 0
     return pastableBlocks.map { block ->
         val withoutReminder = if (block is CheckboxBlock) block.withoutReminderDate().copy(recurrenceRule = null) else block

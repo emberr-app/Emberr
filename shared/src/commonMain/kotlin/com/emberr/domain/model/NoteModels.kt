@@ -838,6 +838,7 @@ fun PersonDetailBlock.plainLine(): String {
     return "$heading: $value"
 }
 
+/** Marks the block as deleted while keeping it, so sync can tell other devices. */
 fun NoteBlock.markDeleted(): NoteBlock = when (this) {
     is TextBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is HeadingBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
@@ -859,6 +860,8 @@ fun NoteBlock.markDeleted(): NoteBlock = when (this) {
     is DatabaseBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is MovieBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is WatchlistBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+    is BookBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+    is ReadingListBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is CredentialsBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is PersonDetailBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is QuoteBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
@@ -1033,6 +1036,7 @@ fun NoteBlock.withInlineSpans(spans: List<InlineSpan>, now: Long): NoteBlock = w
     else -> this
 }
 
+/** Pins the block to the top of its note, or unpins it. */
 fun NoteBlock.withPin(pinned: Boolean, now: Long): NoteBlock = when (this) {
     is TextBlock -> copy(isPinned = pinned, updatedAt = now)
     is HeadingBlock -> copy(isPinned = pinned, updatedAt = now)
@@ -1054,6 +1058,8 @@ fun NoteBlock.withPin(pinned: Boolean, now: Long): NoteBlock = when (this) {
     is DatabaseBlock -> copy(isPinned = pinned, updatedAt = now)
     is MovieBlock -> copy(isPinned = pinned, updatedAt = now)
     is WatchlistBlock -> copy(isPinned = pinned, updatedAt = now)
+    is BookBlock -> copy(isPinned = pinned, updatedAt = now)
+    is ReadingListBlock -> copy(isPinned = pinned, updatedAt = now)
     is CredentialsBlock -> copy(isPinned = pinned, updatedAt = now)
     is PersonDetailBlock -> copy(isPinned = pinned, updatedAt = now)
     is QuoteBlock -> copy(isPinned = pinned, updatedAt = now)
@@ -1064,6 +1070,7 @@ fun NoteBlock.withPin(pinned: Boolean, now: Long): NoteBlock = when (this) {
     is UnknownBlock -> copy(isPinned = pinned, updatedAt = now)
 }
 
+/** Records when the block was last edited, which sync uses to pick the newer copy. */
 fun NoteBlock.withUpdatedAt(now: Long): NoteBlock = when (this) {
     is TextBlock -> copy(updatedAt = now)
     is HeadingBlock -> copy(updatedAt = now)
@@ -1085,6 +1092,8 @@ fun NoteBlock.withUpdatedAt(now: Long): NoteBlock = when (this) {
     is DatabaseBlock -> copy(updatedAt = now)
     is MovieBlock -> copy(updatedAt = now)
     is WatchlistBlock -> copy(updatedAt = now)
+    is BookBlock -> copy(updatedAt = now)
+    is ReadingListBlock -> copy(updatedAt = now)
     is CredentialsBlock -> copy(updatedAt = now)
     is PersonDetailBlock -> copy(updatedAt = now)
     is QuoteBlock -> copy(updatedAt = now)
@@ -1095,6 +1104,7 @@ fun NoteBlock.withUpdatedAt(now: Long): NoteBlock = when (this) {
     is UnknownBlock -> copy(updatedAt = now)
 }
 
+/** Marks the block as deleted or brings it back, recording when that happened. */
 fun NoteBlock.withDeleted(deleted: Boolean, now: Long): NoteBlock = when (this) {
     is TextBlock -> copy(isDeleted = deleted, updatedAt = now)
     is HeadingBlock -> copy(isDeleted = deleted, updatedAt = now)
@@ -1116,6 +1126,8 @@ fun NoteBlock.withDeleted(deleted: Boolean, now: Long): NoteBlock = when (this) 
     is DatabaseBlock -> copy(isDeleted = deleted, updatedAt = now)
     is MovieBlock -> copy(isDeleted = deleted, updatedAt = now)
     is WatchlistBlock -> copy(isDeleted = deleted, updatedAt = now)
+    is BookBlock -> copy(isDeleted = deleted, updatedAt = now)
+    is ReadingListBlock -> copy(isDeleted = deleted, updatedAt = now)
     is CredentialsBlock -> copy(isDeleted = deleted, updatedAt = now)
     is PersonDetailBlock -> copy(isDeleted = deleted, updatedAt = now)
     is QuoteBlock -> copy(isDeleted = deleted, updatedAt = now)
@@ -1134,6 +1146,7 @@ fun NoteContent.deepCopyWithNewIds(): NoteContent = copy(blocks = blocks.map { i
 // Gives a single block a new id.
 fun NoteBlock.deepCopyWithNewIds(): NoteBlock = withId(UUID.randomUUID().toString())
 
+/** Moves the block to another indentation level. */
 fun NoteBlock.withIndentationLevel(level: Int): NoteBlock = when (this) {
     is TextBlock -> copy(indentationLevel = level)
     is HeadingBlock -> copy(indentationLevel = level)
@@ -1156,6 +1169,8 @@ fun NoteBlock.withIndentationLevel(level: Int): NoteBlock = when (this) {
     is DatabaseBlock -> copy(indentationLevel = level)
     is MovieBlock -> copy(indentationLevel = level)
     is WatchlistBlock -> copy(indentationLevel = level)
+    is BookBlock -> copy(indentationLevel = level)
+    is ReadingListBlock -> copy(indentationLevel = level)
     is CredentialsBlock -> copy(indentationLevel = level)
     is PersonDetailBlock -> copy(indentationLevel = level)
     is SolidDividerBlock -> copy(indentationLevel = level)
@@ -1165,6 +1180,7 @@ fun NoteBlock.withIndentationLevel(level: Int): NoteBlock = when (this) {
     is UnknownBlock -> copy(indentationLevel = level)
 }
 
+/** Returns the same block under another id. */
 fun NoteBlock.withId(newId: String): NoteBlock {
     return when (this) {
         is TextBlock -> copy(id = newId)
@@ -1188,6 +1204,8 @@ fun NoteBlock.withId(newId: String): NoteBlock {
         is DatabaseBlock -> copy(id = newId)
         is MovieBlock -> copy(id = newId)
         is WatchlistBlock -> copy(id = newId)
+        is BookBlock -> copy(id = newId)
+        is ReadingListBlock -> copy(id = newId)
         is CredentialsBlock -> copy(id = newId)
         is PersonDetailBlock -> copy(id = newId)
         is SolidDividerBlock -> copy(id = newId)

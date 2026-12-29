@@ -37,6 +37,7 @@ private fun splitIntoChunks(text: String, characterLimit: Int): List<String> {
     return chunks
 }
 
+/** Splits notes into chunks of text and saves them in the index that AI chat searches. */
 class NoteIndexer(
     lazyDatabase: Lazy<EmberrDatabase>,
     private val aiEngine: LocalAiEngine,
@@ -280,6 +281,14 @@ class NoteIndexer(
             }
         }
         is WatchlistBlock -> block.title.takeIf { it.isNotBlank() }?.let { "Watchlist: $it" }
+        is BookBlock -> block.details?.let { details ->
+            buildString {
+                append("Book: ${block.summaryLine()}")
+                if (details.genres.isNotEmpty()) append("\nGenres: ${details.genres.joinToString()}")
+                if (details.description.isNotBlank()) append("\nDescription: ${details.description}")
+            }
+        }
+        is ReadingListBlock -> if (block.title.isBlank()) null else "Reading list: ${block.title}"
         is CredentialsBlock -> listOf(block.serviceName, block.loginUrl).filter { it.isNotBlank() }.joinToString(" ").ifBlank { null }?.let { "Credentials: $it" }
         is PersonDetailBlock -> null
         is UnknownBlock -> null

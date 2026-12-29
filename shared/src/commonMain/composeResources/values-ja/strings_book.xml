@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_want_to_read">読みたい</string>
+    <string name="book_status_reading">読書中</string>
+    <string name="book_status_finished">読了</string>
+    <plurals name="book_page_count">
+        <item quantity="other">%1$dページ</item>
+    </plurals>
+    <string name="book_search_placeholder">タイトル、著者、ISBNで検索</string>
+    <string name="book_add_book">本を追加</string>
+    <string name="book_search_hint">Open Libraryの検索には数秒かかることがあります。</string>
+    <string name="book_no_books_match">「%1$s」に一致する本はありません。つづりを確認するか、著者名を加えてください。</string>
+    <string name="book_couldnt_search">現在検索できません。著者名を加えるか、しばらくしてからもう一度お試しください。</string>
+    <string name="book_couldnt_load_details_toast">この本の情報をすべて読み込めませんでした。後でもう一度お試しください</string>
+    <string name="book_change_book">本を変更</string>
+    <string name="book_open_library_rating">Open Libraryの評価</string>
+    <string name="book_rating_out_of_five">5点中%1$s</string>
+    <string name="book_view_on_open_library">Open Libraryで見る</string>
+    <string name="book_genre_science_fiction">SF</string>
+    <string name="book_genre_fantasy">ファンタジー</string>
+    <string name="book_genre_mystery">ミステリー</string>
+    <string name="book_genre_thriller">スリラー</string>
+    <string name="book_genre_horror">ホラー</string>
+    <string name="book_genre_romance">恋愛</string>
+    <string name="book_genre_historical_fiction">歴史小説</string>
+    <string name="book_genre_classics">古典</string>
+    <string name="book_genre_comics">コミック</string>
+    <string name="book_genre_poetry">詩</string>
+    <string name="book_genre_drama">戯曲</string>
+    <string name="book_genre_short_stories">短編集</string>
+    <string name="book_genre_young_adult">ヤングアダルト</string>
+    <string name="book_genre_children">児童書</string>
+    <string name="book_genre_biography">伝記</string>
+    <string name="book_genre_self_help">自己啓発</string>
+    <string name="book_genre_business">ビジネス</string>
+    <string name="book_genre_psychology">心理学</string>
+    <string name="book_genre_philosophy">哲学</string>
+    <string name="book_genre_religion">宗教</string>
+    <string name="book_genre_science">科学</string>
+    <string name="book_genre_technology">テクノロジー</string>
+    <string name="book_genre_art">芸術</string>
+    <string name="book_genre_cooking">料理</string>
+    <string name="book_genre_travel">旅行</string>
+    <string name="book_genre_history">歴史</string>
+    <string name="book_list_search_placeholder">この読書リストを検索</string>
+    <string name="book_list_no_books_match_search">「%1$s」に一致する本はありません</string>
+    <string name="book_list_no_books_match_filters">このフィルターに一致する本はありません</string>
+    <string name="book_list_no_books_yet">本はまだありません</string>
+    <string name="book_list_empty_hint">本を検索して読書リストを始めましょう</string>
+    <string name="book_list_drop_books_here">ここに本をドロップ</string>
+    <string name="book_list_delete">読書リストを削除</string>
+    <string name="book_list_nothing_to_pick_yet">選べる項目はまだありません</string>
+    <string name="book_remove_from_list">読書リストから削除</string>
+    <string name="book_author">著者</string>
+    <string name="book_pages">ページ数</string>
+    <string name="book_sort_title">タイトル</string>
+    <string name="book_number_of_pages">ページ数</string>
+    <string name="book_unit_pages">ページ</string>
+    <plurals name="book_count">
+        <item quantity="other">%1$d冊</item>
+    </plurals>
+    <string name="book_series_with_number">%1$s 第%2$s巻</string>
+    <string name="book_author_born">%1$s年生まれ</string>
+    <plurals name="book_rating_count">
+        <item quantity="other">%1$d件の評価</item>
+    </plurals>
+    <string name="book_in_this_series">このシリーズの本</string>
+    <string name="book_more_by_author">この著者の他の本</string>
+    <string name="book_number_in_series">第%1$s巻</string>
+    <string name="book_add_to_reading_list">読書リストに追加</string>
+    <string name="book_in_reading_list">読書リスト登録済み</string>
+    <string name="book_fact_first_published">初版</string>
+    <string name="book_fact_series">シリーズ</string>
+    <string name="book_no_other_books">他の本は見つかりませんでした</string>
+    <string name="book_by_author">著者: %1$s</string>
+</resources>

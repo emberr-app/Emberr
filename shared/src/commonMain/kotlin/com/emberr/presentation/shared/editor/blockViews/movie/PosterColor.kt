@@ -1,3 +1,4 @@
+// Finds the main color of a poster for the ticket stub.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ internal fun PosterColor.stubColor(): Color = Color.hsl(
     lightness = if (LocalAppIsDark.current) DARK_STUB_LIGHTNESS else LIGHT_STUB_LIGHTNESS
 )
 
+/** Finds the strongest hue among the pixels, or no color for a grey picture. */
 private fun findPosterColor(pixels: IntArray): PosterColor {
     val bucketChroma = FloatArray(HUE_BUCKET_COUNT)
     val bucketHueSum = FloatArray(HUE_BUCKET_COUNT)
@@ -72,6 +74,7 @@ private fun findPosterColor(pixels: IntArray): PosterColor {
     )
 }
 
+/** Returns the color's hue in degrees; chroma must be above zero. */
 private fun hueOf(color: Color, brightest: Float, chroma: Float): Float {
     val hue = when (brightest) {
         color.red -> 60f * (((color.green - color.blue) / chroma).mod(6f))

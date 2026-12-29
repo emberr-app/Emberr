@@ -1,6 +1,7 @@
 // The pieces shared by every movie ticket: the notched shape, stub layouts, poster, title lines, rating and status chip.
 package com.emberr.presentation.shared.editor.blockViews.movie.ticket
 
+import com.emberr.presentation.shared.editor.blockViews.movie.PosterColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -22,9 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,8 +44,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -62,17 +63,18 @@ import kotlin.math.roundToInt
 import emberr.shared.generated.resources.movie_created_by
 import emberr.shared.generated.resources.movie_directed_by
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.blockViews.movie.MoviePoster
 import com.emberr.presentation.shared.editor.blockViews.movie.PosterAspectRatio
 import com.emberr.presentation.shared.editor.blockViews.movie.displayName
-import com.emberr.presentation.shared.editor.blockViews.movie.tmdbRatingText
+import com.emberr.presentation.shared.editor.blockViews.movie.ratingNumberText
 import com.emberr.presentation.shared.editor.blockViews.movie.savedPosterColor
 import com.emberr.presentation.shared.editor.blockViews.movie.stubColor
 import com.emberr.presentation.shared.editor.blockViews.movie.chipContainerColor
 import com.emberr.presentation.shared.editor.blockViews.movie.dotColor
 import com.emberr.presentation.shared.editor.blockViews.movie.posterColorKey
 
-internal val TicketStubWidth = 150.dp
+internal val TicketStubWidth = 164.dp
 internal val TicketNotchRadius = 10.dp
 private val TicketCornerRadius = 12.dp
 internal val TicketPosterCornerRadius = 6.dp
@@ -139,7 +141,7 @@ internal fun BoxScope.SideStubTicketLayout(
             modifier = Modifier
                 .width(stubWidth)
                 .fillMaxHeight()
-                .ticketStub(stubColor = animatedStubColor(details), perforationColor = ticketLineColor(), notchRadius = notchRadius),
+                .ticketStub(stubColor = animatedStubColor(savedPosterColor(details.posterColorKey)), perforationColor = ticketLineColor(), notchRadius = notchRadius),
             content = stub
         )
     }
@@ -163,7 +165,7 @@ internal fun BottomStubTicketLayout(
                 .fillMaxWidth()
                 .height(stubHeight)
                 .ticketStub(
-                    stubColor = animatedStubColor(details),
+                    stubColor = animatedStubColor(savedPosterColor(details.posterColorKey)),
                     perforationColor = ticketLineColor(),
                     notchRadius = notchRadius,
                     stubIsAtBottom = true
@@ -212,19 +214,48 @@ internal fun TicketTitleLines(
     scrollsLongText: Boolean = false,
     kindAndYearModifier: Modifier = Modifier
 ) {
+    CardTitleLines(
+        kindAndYear = kindAndYearText(details.kind.displayName(), details.yearText),
+        title = details.title,
+        credit = credit,
+        isCrossedOut = showsAsWatched,
+        verticalArrangement = verticalArrangement,
+        modifier = modifier,
+        creditStyle = creditStyle,
+        scrollsLongText = scrollsLongText,
+        kindAndYearModifier = kindAndYearModifier
+    )
+}
+
+/** Joins a kind and a year, such as "Movie · 2021", leaving out an unknown year. */
+internal fun kindAndYearText(kind: String, year: String): String = listOf(kind, year).filter { it.isNotBlank() }.joinToString(" · ")
+
+/** Shows a title's kind and year, its name, and who made it, the same way for movies, shows and books. */
+@Composable
+internal fun CardTitleLines(
+    kindAndYear: String,
+    title: String,
+    credit: String?,
+    isCrossedOut: Boolean,
+    verticalArrangement: Arrangement.Vertical,
+    modifier: Modifier = Modifier,
+    creditStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    scrollsLongText: Boolean = false,
+    kindAndYearModifier: Modifier = Modifier
+) {
     val textModifier = if (scrollsLongText) Modifier.loopingMarquee() else Modifier
     val textOverflow = if (scrollsLongText) TextOverflow.Clip else TextOverflow.Ellipsis
     Column(modifier = modifier, verticalArrangement = verticalArrangement) {
         SpacedLabel(
-            text = listOf(details.kind.displayName(), details.yearText).filter { it.isNotBlank() }.joinToString(" · "),
+            text = kindAndYear,
             modifier = textModifier.then(kindAndYearModifier)
         )
         Text(
-            text = details.title,
+            text = title,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
-            color = if (showsAsWatched) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            textDecoration = if (showsAsWatched) TextDecoration.LineThrough else null,
+            color = if (isCrossedOut) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+            textDecoration = if (isCrossedOut) TextDecoration.LineThrough else null,
             maxLines = 1,
             overflow = textOverflow,
             modifier = textModifier
@@ -267,11 +298,10 @@ internal fun PosterBesideText(
     }
 }
 
-/** Shows the title's TMDB rating, or a dash when it has none. */
+/** Shows a title's rating, or a dash when it has none. */
 @Composable
-internal fun RatingNumber(details: MovieDetails, style: TextStyle, modifier: Modifier = Modifier) {
-    val rating = details.tmdbRating
-    val ratingText = if (rating != null) tmdbRatingText(rating) else MISSING_RATING_TEXT
+internal fun RatingNumber(rating: Double?, style: TextStyle, modifier: Modifier = Modifier) {
+    val ratingText = if (rating != null) ratingNumberText(rating) else MISSING_RATING_TEXT
     Text(
         text = ratingText,
         style = style,
@@ -284,14 +314,14 @@ internal fun RatingNumber(details: MovieDetails, style: TextStyle, modifier: Mod
 /** Shows the rating number with a spaced-out label beside it on the same baseline. */
 @Composable
 internal fun RatingBesideLabel(
-    details: MovieDetails,
+    rating: Double?,
     label: String,
     modifier: Modifier = Modifier,
     labelGap: Dp = RatingLabelGap,
     numberStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium)
 ) {
     Row(modifier = modifier) {
-        RatingNumber(details = details, style = numberStyle, modifier = Modifier.alignByBaseline())
+        RatingNumber(rating = rating, style = numberStyle, modifier = Modifier.alignByBaseline())
         Spacer(modifier = Modifier.width(labelGap))
         SpacedLabel(text = label, modifier = Modifier.alignByBaseline())
     }
@@ -320,8 +350,8 @@ private fun ticketLineColor(): Color = MaterialTheme.colorScheme.onSurface.copy(
 
 /** Returns the stub color taken from the poster, fading when it changes. */
 @Composable
-private fun animatedStubColor(details: MovieDetails): Color =
-    animateColorAsState(savedPosterColor(details.posterColorKey)?.stubColor() ?: chipContainerColor()).value
+internal fun animatedStubColor(posterColor: PosterColor?): Color =
+    animateColorAsState(posterColor?.stubColor() ?: chipContainerColor()).value
 
 /** Fills the stub with its color and draws the dashed perforation along the edge it shares with the main part. */
 private fun Modifier.ticketStub(
@@ -341,9 +371,20 @@ private fun Modifier.ticketStub(
     )
 }
 
-/** Shows the watch status as a dot and its name in an outlined pill; a click moves to the next status. */
+/** Shows the watch status in a pill; a click moves to the next status. */
 @Composable
 internal fun TicketStatusChip(block: MovieBlock, onClick: (() -> Unit)?, showsLabel: Boolean = true) {
+    StatusPill(
+        name = block.watchStatus.displayName(),
+        dotColor = block.watchStatus.dotColor(),
+        onClick = onClick,
+        showsLabel = showsLabel
+    )
+}
+
+/** Shows a status as a colored dot and its name in an outlined pill. */
+@Composable
+internal fun StatusPill(name: String, dotColor: Color, onClick: (() -> Unit)?, showsLabel: Boolean = true) {
     val labelHeight = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
     Row(
         modifier = Modifier
@@ -358,24 +399,24 @@ internal fun TicketStatusChip(block: MovieBlock, onClick: (() -> Unit)?, showsLa
         Box(
             modifier = Modifier
                 .size(StatusDotSize)
-                .background(block.watchStatus.dotColor(), CircleShape)
+                .background(dotColor, CircleShape)
         )
         if (showsLabel) {
             Text(
-                text = block.watchStatus.displayName().uppercase(),
+                text = name.toUpperCase(Locale.current),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = StatusLabelLetterSpacing,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                softWrap = false
+                autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall)
             )
         }
     }
 }
 
-/** Shows small uppercase text with wide letter spacing. */
+/** Shows small uppercase text with wide letter spacing, made smaller when it must fit a narrow space. */
 @Composable
-internal fun SpacedLabel(text: String, modifier: Modifier = Modifier) {
+internal fun SpacedLabel(text: String, modifier: Modifier = Modifier, shrinksToFit: Boolean = false) {
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall,
@@ -383,6 +424,7 @@ internal fun SpacedLabel(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.outline,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        autoSize = if (shrinksToFit) shrinkToFitOneLine(MaterialTheme.typography.labelSmall) else null,
         modifier = modifier
     )
 }

@@ -1,4 +1,4 @@
-// The watchlist Filter menu: each filter's picks, dates and numbers, and the chips that show active filters.
+// The Filter menu of a watchlist or reading list, and the chips that show active filters.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -30,21 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.emberr.domain.model.MovieBlock
-import com.emberr.domain.model.MovieKind
-import com.emberr.domain.model.WatchStatus
-import com.emberr.domain.model.WatchlistBlock
-import com.emberr.domain.model.WatchlistFilter
+import com.emberr.domain.model.HALF_STARS_PER_STAR
 import com.emberr.domain.model.WatchlistFilterCondition
-import com.emberr.domain.model.WatchlistFilterField
-import com.emberr.domain.model.WatchlistViewSettings
-import com.emberr.domain.model.starsTextOf
-import com.emberr.domain.movie.conditions
-import com.emberr.domain.movie.genreChoices
-import com.emberr.domain.movie.isUsable
-import com.emberr.domain.movie.newWatchlistFilter
+import com.emberr.domain.movie.TitleFilterValues
 import com.emberr.domain.movie.withCondition
-import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.controls.compactFieldBox
@@ -53,6 +42,13 @@ import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDial
 import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
 import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.buttons.subtleFillColor
+import com.emberr.presentation.shared.editor.blockViews.titleList.ShownFilter
+import com.emberr.presentation.shared.editor.blockViews.titleList.StarRatingPicker
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleListActions
+import com.emberr.presentation.shared.editor.blockViews.titleList.WatchlistCloseButton
+import com.emberr.presentation.shared.editor.blockViews.titleList.chipText
+import com.emberr.presentation.shared.editor.blockViews.titleList.numberText
+import com.emberr.presentation.shared.editor.blockViews.titleList.pickedNamesOf
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.x
@@ -63,87 +59,48 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
-import emberr.shared.generated.resources.movie_out_of_ten
+import emberr.shared.generated.resources.movie_sort_year
 import emberr.shared.generated.resources.movie_watchlist_add_filter
-import emberr.shared.generated.resources.movie_watchlist_chip_added_after
-import emberr.shared.generated.resources.movie_watchlist_chip_added_before
-import emberr.shared.generated.resources.movie_watchlist_chip_added_in_past_days
-import emberr.shared.generated.resources.movie_watchlist_chip_before
-import emberr.shared.generated.resources.movie_watchlist_chip_between
-import emberr.shared.generated.resources.movie_watchlist_chip_ended
-import emberr.shared.generated.resources.movie_watchlist_chip_not
-import emberr.shared.generated.resources.movie_watchlist_chip_not_rated_yet
-import emberr.shared.generated.resources.movie_watchlist_chip_only
-import emberr.shared.generated.resources.movie_watchlist_chip_or_later
-import emberr.shared.generated.resources.movie_watchlist_chip_over
-import emberr.shared.generated.resources.movie_watchlist_chip_past_years
-import emberr.shared.generated.resources.movie_watchlist_chip_stars_and_up
-import emberr.shared.generated.resources.movie_watchlist_chip_still_airing
-import emberr.shared.generated.resources.movie_watchlist_chip_tmdb_at_least
-import emberr.shared.generated.resources.movie_watchlist_chip_tmdb_up_to
-import emberr.shared.generated.resources.movie_watchlist_chip_under
-import emberr.shared.generated.resources.movie_watchlist_chip_up_to_stars
 import emberr.shared.generated.resources.movie_watchlist_date_from
 import emberr.shared.generated.resources.movie_watchlist_date_to
 import emberr.shared.generated.resources.movie_watchlist_filter
 import emberr.shared.generated.resources.movie_watchlist_filter_by
-import emberr.shared.generated.resources.movie_watchlist_no_genres_yet
 import emberr.shared.generated.resources.movie_watchlist_number_of_days
-import emberr.shared.generated.resources.movie_watchlist_number_of_minutes
 import emberr.shared.generated.resources.movie_watchlist_number_of_years
 import emberr.shared.generated.resources.movie_watchlist_pick_a_date
 import emberr.shared.generated.resources.movie_watchlist_pick_options
 import emberr.shared.generated.resources.movie_watchlist_remove_filter
 import emberr.shared.generated.resources.movie_watchlist_unit_days
-import emberr.shared.generated.resources.movie_watchlist_unit_minutes
 import emberr.shared.generated.resources.movie_watchlist_unit_years
-import emberr.shared.generated.resources.movie_watchlist_zero_to_ten
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
 
 private val FilterValueShape = RoundedCornerShape(12.dp)
 private val PhoneFilterValueHorizontalPadding = 12.dp
 private val PhoneFilterValueVerticalPadding = 10.dp
-private const val TMDB_HIGHEST_RATING = 10.0
+private const val LATEST_FILTER_YEAR = 9999.0
 
-/** The watchlist view's Filter menu: pick a first filter, or edit each filter with Add filter below. */
-@OptIn(ExperimentalUuidApi::class)
+/** The open view's Filter menu: pick a first filter, or edit each filter with Add filter below. */
 @Composable
-internal fun WatchlistFilterMenu(
+internal fun TitleFilterMenu(
     expanded: Boolean,
-    block: WatchlistBlock,
-    openView: WatchlistViewSettings,
-    titles: List<MovieBlock>,
-    editor: WatchlistBlockEditor,
+    filters: List<ShownFilter>,
+    fieldNames: List<String>,
+    actions: TitleListActions,
     onDismiss: () -> Unit
 ) {
-    /** Saves the open view with its filters changed. */
-    fun changeFilters(change: (List<WatchlistFilter>) -> List<WatchlistFilter>) {
-        editor.changeView(block.id, openView.id) { view -> view.copy(filters = change(view.filters)) }
-    }
-    /** Adds an empty filter for the field. */
-    fun addFilter(field: WatchlistFilterField) {
-        changeFilters { filters -> filters + newWatchlistFilter(Uuid.random().toString(), field) }
-    }
-
     MovieMenu(expanded = expanded, title = stringResource(Res.string.movie_watchlist_filter), onDismiss = onDismiss) { _ ->
-        if (openView.filters.isEmpty()) {
+        if (filters.isEmpty()) {
             MovieMenuSectionLabel(stringResource(Res.string.movie_watchlist_filter_by))
-            WatchlistFilterFieldChoices(onPick = ::addFilter)
+            FilterFieldChoices(fieldNames = fieldNames, onPick = { fieldIndex -> actions.addFilter(fieldIndex) })
         } else {
-            openView.filters.forEachIndexed { index, filter ->
+            filters.forEachIndexed { index, filter ->
                 key(filter.id) {
                     if (index > 0) MovieMenuDivider()
-                    MovieMenuSectionLabel(filter.field.displayName())
-                    WatchlistFilterEditor(
+                    MovieMenuSectionLabel(filter.fieldName)
+                    FilterEditor(
                         filter = filter,
-                        titles = titles,
-                        onChange = { change ->
-                            changeFilters { filters -> filters.map { if (it.id == filter.id) change(it) else it } }
-                        },
-                        onRemove = { changeFilters { filters -> filters.filter { it.id != filter.id } } }
+                        onChange = { change -> actions.changeFilter(filter.id, change) },
+                        onRemove = { actions.removeFilter(filter.id) }
                     )
                 }
             }
@@ -152,7 +109,7 @@ internal fun WatchlistFilterMenu(
                 title = stringResource(Res.string.movie_watchlist_add_filter),
                 anchor = { openLayer -> MovieMenuOption(label = stringResource(Res.string.movie_watchlist_add_filter), icon = Res.drawable.plus, onClick = openLayer) }
             ) { closeLayerAnd ->
-                WatchlistFilterFieldChoices(onPick = { field -> closeLayerAnd { addFilter(field) } })
+                FilterFieldChoices(fieldNames = fieldNames, onPick = { fieldIndex -> closeLayerAnd { actions.addFilter(fieldIndex) } })
             }
         }
     }
@@ -160,39 +117,38 @@ internal fun WatchlistFilterMenu(
 
 /** One row for each field a filter can use. */
 @Composable
-private fun WatchlistFilterFieldChoices(onPick: (WatchlistFilterField) -> Unit) {
-    WatchlistFilterField.entries.forEach { field ->
-        MovieMenuOption(label = field.displayName(), onClick = { onPick(field) })
+private fun FilterFieldChoices(fieldNames: List<String>, onPick: (fieldIndex: Int) -> Unit) {
+    fieldNames.forEachIndexed { fieldIndex, fieldName ->
+        MovieMenuOption(label = fieldName, onClick = { onPick(fieldIndex) })
     }
 }
 
 /** One filter: its condition (a choice button when there are several), a remove button, and its value below. */
 @Composable
-private fun WatchlistFilterEditor(
-    filter: WatchlistFilter,
-    titles: List<MovieBlock>,
-    onChange: ((WatchlistFilter) -> WatchlistFilter) -> Unit,
+private fun FilterEditor(
+    filter: ShownFilter,
+    onChange: ((TitleFilterValues) -> TitleFilterValues) -> Unit,
     onRemove: () -> Unit
 ) {
     MovieMenuContent {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (filter.field.conditions.size > 1) {
+            if (filter.conditions.size > 1) {
                 MovieMenuLayer(
-                    title = filter.field.displayName(),
+                    title = filter.fieldName,
                     anchorIsMenuRow = false,
-                    anchor = { openLayer -> MenuChoiceButton(text = filter.condition.displayName(), onClick = openLayer) }
+                    anchor = { openLayer -> MenuChoiceButton(text = filter.values.condition.displayName(), onClick = openLayer) }
                 ) { closeLayerAnd ->
-                    filter.field.conditions.forEach { condition ->
+                    filter.conditions.forEach { condition ->
                         MovieMenuOption(
                             label = condition.displayName(),
-                            isSelected = condition == filter.condition,
+                            isSelected = condition == filter.values.condition,
                             onClick = { closeLayerAnd { onChange { it.withCondition(condition) } } }
                         )
                     }
                 }
             } else {
                 Text(
-                    text = filter.condition.displayName(),
+                    text = filter.values.condition.displayName(),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(vertical = 5.dp)
@@ -201,42 +157,49 @@ private fun WatchlistFilterEditor(
             Spacer(modifier = Modifier.weight(1f))
             WatchlistCloseButton(label = stringResource(Res.string.movie_watchlist_remove_filter), touchPadding = 4.dp, onClick = onRemove)
         }
-        WatchlistFilterValue(filter = filter, titles = titles, onChange = onChange)
+        FilterValue(filter = filter, onChange = onChange)
     }
 }
 
 /** The value part of a filter that fits its condition: picks, one or two dates, a number, or stars. */
 @Composable
-private fun WatchlistFilterValue(
-    filter: WatchlistFilter,
-    titles: List<MovieBlock>,
-    onChange: ((WatchlistFilter) -> WatchlistFilter) -> Unit
+private fun FilterValue(
+    filter: ShownFilter,
+    onChange: ((TitleFilterValues) -> TitleFilterValues) -> Unit
 ) {
+    val values = filter.values
     val valueModifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-    when (filter.condition) {
+    when (values.condition) {
         WatchlistFilterCondition.IS,
         WatchlistFilterCondition.IS_ANY_OF,
         WatchlistFilterCondition.HAS_ANY_OF,
         WatchlistFilterCondition.HAS_NONE_OF -> Box(modifier = valueModifier) {
-            WatchlistFilterPicksValue(
+            FilterPicksValue(
                 filter = filter,
-                choices = pickChoicesOf(filter, titles),
-                picksOnlyOne = filter.condition == WatchlistFilterCondition.IS,
+                picksOnlyOne = values.condition == WatchlistFilterCondition.IS,
                 onChange = onChange
             )
         }
         WatchlistFilterCondition.BEFORE,
         WatchlistFilterCondition.AFTER,
         WatchlistFilterCondition.ON_OR_AFTER -> Box(modifier = valueModifier) {
-            WatchlistFilterDateValue(date = filter.date, placeholder = stringResource(Res.string.movie_watchlist_pick_a_date)) { date -> onChange { it.copy(date = date) } }
+            FilterDayValue(
+                date = values.date,
+                placeholder = stringResource(if (filter.picksYears) Res.string.movie_sort_year else Res.string.movie_watchlist_pick_a_date),
+                picksYears = filter.picksYears
+            ) { date -> onChange { it.copy(date = date) } }
         }
         WatchlistFilterCondition.BETWEEN -> Column(modifier = valueModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            WatchlistFilterDateValue(date = filter.date, placeholder = stringResource(Res.string.movie_watchlist_date_from)) { date -> onChange { it.copy(date = date) } }
-            WatchlistFilterDateValue(date = filter.endDate, placeholder = stringResource(Res.string.movie_watchlist_date_to)) { date -> onChange { it.copy(endDate = date) } }
+            FilterDayValue(date = values.date, placeholder = stringResource(Res.string.movie_watchlist_date_from), picksYears = filter.picksYears) { date ->
+                onChange { it.copy(date = date) }
+            }
+            FilterDayValue(date = values.endDate, placeholder = stringResource(Res.string.movie_watchlist_date_to), picksYears = filter.picksYears, isRangeEnd = true) { date ->
+                onChange { it.copy(endDate = date) }
+            }
         }
         WatchlistFilterCondition.WITHIN_PAST_DAYS -> Box(modifier = valueModifier) {
             WatchlistFilterNumberValue(
-                number = filter.number,
+                number = values.number,
                 placeholder = stringResource(Res.string.movie_watchlist_number_of_days),
                 unit = stringResource(Res.string.movie_watchlist_unit_days)
             ) { number ->
@@ -245,7 +208,7 @@ private fun WatchlistFilterValue(
         }
         WatchlistFilterCondition.WITHIN_PAST_YEARS -> Box(modifier = valueModifier) {
             WatchlistFilterNumberValue(
-                number = filter.number,
+                number = values.number,
                 placeholder = stringResource(Res.string.movie_watchlist_number_of_years),
                 unit = stringResource(Res.string.movie_watchlist_unit_years)
             ) { number ->
@@ -253,29 +216,21 @@ private fun WatchlistFilterValue(
             }
         }
         WatchlistFilterCondition.SHORTER_THAN,
-        WatchlistFilterCondition.LONGER_THAN -> Box(modifier = valueModifier) {
-            WatchlistFilterNumberValue(
-                number = filter.number,
-                placeholder = stringResource(Res.string.movie_watchlist_number_of_minutes),
-                unit = stringResource(Res.string.movie_watchlist_unit_minutes)
-            ) { number ->
-                onChange { it.copy(number = number) }
-            }
-        }
+        WatchlistFilterCondition.LONGER_THAN,
         WatchlistFilterCondition.AT_LEAST,
         WatchlistFilterCondition.AT_MOST -> Box(modifier = valueModifier) {
-            if (filter.field == WatchlistFilterField.YOUR_RATING) {
+            if (filter.numberField == null) {
                 StarRatingPicker(
-                    ratingHalfStars = filter.number?.let { (it * 2).toInt() },
+                    ratingHalfStars = values.number?.let { stars -> (stars * HALF_STARS_PER_STAR).toInt() },
                     emptyColor = chipContainerColor(),
-                    onRate = { halfStars -> onChange { it.copy(number = halfStars?.let { half -> half / 2.0 }) } }
+                    onRate = { halfStars -> onChange { it.copy(number = halfStars?.let { half -> half.toDouble() / HALF_STARS_PER_STAR }) } }
                 )
             } else {
                 WatchlistFilterNumberValue(
-                    number = filter.number,
-                    placeholder = stringResource(Res.string.movie_watchlist_zero_to_ten),
-                    unit = stringResource(Res.string.movie_out_of_ten),
-                    highestNumber = TMDB_HIGHEST_RATING
+                    number = values.number,
+                    placeholder = filter.numberField.placeholder,
+                    unit = filter.numberField.unit,
+                    highestNumber = filter.numberField.highestNumber
                 ) { number -> onChange { it.copy(number = number) } }
             }
         }
@@ -285,36 +240,16 @@ private fun WatchlistFilterValue(
     }
 }
 
-/** The choices for a picks filter, plus any saved picks that aren't among them. */
-private fun pickChoicesOf(filter: WatchlistFilter, titles: List<MovieBlock>): List<String> {
-    val choices = when (filter.field) {
-        WatchlistFilterField.TYPE -> MovieKind.entries.map { it.name }
-        WatchlistFilterField.STATUS -> WatchStatus.entries.map { it.name }
-        WatchlistFilterField.GENRE -> titles.genreChoices()
-        else -> emptyList()
-    }
-    return choices + filter.picks.filter { it !in choices }
-}
-
-/** The shown name of a pick: the translated type or status, or the genre as saved. */
-@Composable
-private fun pickLabelOf(field: WatchlistFilterField, pick: String): String = when (field) {
-    WatchlistFilterField.TYPE -> MovieKind.entries.firstOrNull { it.name == pick }?.pluralDisplayName() ?: pick
-    WatchlistFilterField.STATUS -> WatchStatus.entries.firstOrNull { it.name == pick }?.displayName() ?: pick
-    else -> pick
-}
-
 /** A box with the picked options that opens a menu of choices, closing after one pick when only one is allowed. */
 @Composable
-private fun WatchlistFilterPicksValue(
-    filter: WatchlistFilter,
-    choices: List<String>,
+private fun FilterPicksValue(
+    filter: ShownFilter,
     picksOnlyOne: Boolean,
-    onChange: ((WatchlistFilter) -> WatchlistFilter) -> Unit
+    onChange: ((TitleFilterValues) -> TitleFilterValues) -> Unit
 ) {
-    val shownValue = filter.picks.map { pickLabelOf(filter.field, it) }.joinToString(", ")
+    val shownValue = filter.pickedNames()
     MovieMenuLayer(
-        title = filter.field.displayName(),
+        title = filter.fieldName,
         anchorIsMenuRow = false,
         anchor = { openLayer ->
             WatchlistFilterValueBox(onClick = openLayer) {
@@ -322,27 +257,26 @@ private fun WatchlistFilterPicksValue(
             }
         }
     ) { closeLayerAnd ->
-        if (choices.isEmpty()) {
+        if (filter.picks.isEmpty()) {
             MovieMenuContent {
                 Text(
-                    text = stringResource(Res.string.movie_watchlist_no_genres_yet),
+                    text = filter.noPicksMessage,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
         }
-        choices.forEach { choice ->
-            val isPicked = choice in filter.picks
+        filter.picks.forEach { pick ->
             MovieMenuOption(
-                label = pickLabelOf(filter.field, choice),
-                isSelected = isPicked,
+                label = pick.name,
+                isSelected = pick.value in filter.values.picks,
                 onClick = {
                     if (picksOnlyOne) {
-                        closeLayerAnd { onChange { it.copy(picks = listOf(choice)) } }
+                        closeLayerAnd { onChange { it.copy(picks = listOf(pick.value)) } }
                     } else {
                         onChange { current ->
-                            current.copy(picks = if (choice in current.picks) current.picks - choice else current.picks + choice)
+                            current.copy(picks = if (pick.value in current.picks) current.picks - pick.value else current.picks + pick.value)
                         }
                     }
                 }
@@ -350,6 +284,31 @@ private fun WatchlistFilterPicksValue(
         }
     }
 }
+
+/** The value of a day filter: a typed year when the field only knows years, else a date from the picker. */
+@Composable
+private fun FilterDayValue(
+    date: LocalDate?,
+    placeholder: String,
+    picksYears: Boolean,
+    isRangeEnd: Boolean = false,
+    onDateChosen: (LocalDate?) -> Unit
+) {
+    if (!picksYears) {
+        WatchlistFilterDateValue(date = date, placeholder = placeholder, onDateChosen = onDateChosen)
+        return
+    }
+    WatchlistFilterNumberValue(
+        number = date?.year?.toDouble(),
+        placeholder = placeholder,
+        unit = "",
+        highestNumber = LATEST_FILTER_YEAR
+    ) { year -> onDateChosen(year?.let { edgeOfYear(it.toInt(), isRangeEnd) }) }
+}
+
+/** Returns the last day of the year for the end of a range, else its first day. */
+private fun edgeOfYear(year: Int, isRangeEnd: Boolean): LocalDate =
+    if (isRangeEnd) LocalDate(year, Month.DECEMBER, 31) else LocalDate(year, Month.JANUARY, 1)
 
 /** A box with the chosen date that opens the date picker. */
 @Composable
@@ -435,22 +394,15 @@ private fun WatchlistFilterValueText(text: String, isPlaceholder: Boolean) {
 /** The wrapping row of chips for the view's filters; tapping one removes it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WatchlistFilterChips(
-    block: WatchlistBlock,
-    openView: WatchlistViewSettings,
-    editor: WatchlistBlockEditor,
-    isEnabled: Boolean
-) {
-    if (openView.filters.isEmpty()) return
+internal fun FilterChips(filters: List<ShownFilter>, onRemove: (filterId: String) -> Unit, isEnabled: Boolean) {
+    if (filters.isEmpty()) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        openView.filters.forEach { filter ->
+        filters.forEach { filter ->
             key(filter.id) {
-                WatchlistFilterChip(label = filter.chipLabel(), isEnabled = isEnabled) {
-                    editor.changeView(block.id, openView.id) { view -> view.copy(filters = view.filters.filter { it.id != filter.id }) }
-                }
+                FilterChip(label = filter.chipText, isEnabled = isEnabled, onRemove = { onRemove(filter.id) })
             }
         }
     }
@@ -458,7 +410,7 @@ internal fun WatchlistFilterChips(
 
 /** One filter chip with a small cross. */
 @Composable
-private fun WatchlistFilterChip(label: String, isEnabled: Boolean, onRemove: () -> Unit) {
+private fun FilterChip(label: String, isEnabled: Boolean, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
             .clip(SmallRoundedCornerShape)
@@ -478,61 +430,5 @@ private fun WatchlistFilterChip(label: String, isEnabled: Boolean, onRemove: () 
     }
 }
 
-/** The chip's short sentence for the filter, or just the field's name until the filter is filled in. */
-@Composable
-private fun WatchlistFilter.chipLabel(): String {
-    if (!isUsable()) return field.displayName()
-    val pickedText = picks.map { pickLabelOf(field, it) }.joinToString(", ")
-    val chosenNumber = number ?: 0.0
-    val chosenCount = chosenNumber.toInt()
-    return when (condition) {
-        WatchlistFilterCondition.IS -> stringResource(Res.string.movie_watchlist_chip_only, pickedText)
-        WatchlistFilterCondition.IS_ANY_OF, WatchlistFilterCondition.HAS_ANY_OF -> pickedText
-        WatchlistFilterCondition.HAS_NONE_OF -> stringResource(Res.string.movie_watchlist_chip_not, pickedText)
-        WatchlistFilterCondition.BEFORE ->
-            if (field == WatchlistFilterField.DATE_ADDED) {
-                stringResource(Res.string.movie_watchlist_chip_added_before, dateChipText(date))
-            } else {
-                stringResource(Res.string.movie_watchlist_chip_before, yearOrDateText(date, isRangeEnd = false))
-            }
-        WatchlistFilterCondition.AFTER -> stringResource(Res.string.movie_watchlist_chip_added_after, dateChipText(date))
-        WatchlistFilterCondition.ON_OR_AFTER -> stringResource(Res.string.movie_watchlist_chip_or_later, yearOrDateText(date, isRangeEnd = false))
-        WatchlistFilterCondition.BETWEEN -> stringResource(
-            Res.string.movie_watchlist_chip_between,
-            yearOrDateText(date, isRangeEnd = false),
-            yearOrDateText(endDate, isRangeEnd = true)
-        )
-        WatchlistFilterCondition.WITHIN_PAST_DAYS -> pluralStringResource(Res.plurals.movie_watchlist_chip_added_in_past_days, chosenCount, chosenCount)
-        WatchlistFilterCondition.WITHIN_PAST_YEARS -> pluralStringResource(Res.plurals.movie_watchlist_chip_past_years, chosenCount, chosenCount)
-        WatchlistFilterCondition.AT_LEAST ->
-            if (field == WatchlistFilterField.YOUR_RATING) {
-                stringResource(Res.string.movie_watchlist_chip_stars_and_up, starsTextOf((chosenNumber * 2).toInt()))
-            } else {
-                stringResource(Res.string.movie_watchlist_chip_tmdb_at_least, numberText(chosenNumber))
-            }
-        WatchlistFilterCondition.AT_MOST ->
-            if (field == WatchlistFilterField.YOUR_RATING) {
-                stringResource(Res.string.movie_watchlist_chip_up_to_stars, starsTextOf((chosenNumber * 2).toInt()))
-            } else {
-                stringResource(Res.string.movie_watchlist_chip_tmdb_up_to, numberText(chosenNumber))
-            }
-        WatchlistFilterCondition.NOT_RATED_YET -> stringResource(Res.string.movie_watchlist_chip_not_rated_yet)
-        WatchlistFilterCondition.SHORTER_THAN -> stringResource(Res.string.movie_watchlist_chip_under, minutesText(chosenCount))
-        WatchlistFilterCondition.LONGER_THAN -> stringResource(Res.string.movie_watchlist_chip_over, minutesText(chosenCount))
-        WatchlistFilterCondition.STILL_AIRING -> stringResource(Res.string.movie_watchlist_chip_still_airing)
-        WatchlistFilterCondition.ENDED -> stringResource(Res.string.movie_watchlist_chip_ended)
-    }
-}
-
-/** The date as release dates are shown, or empty when there is none. */
-private fun dateChipText(date: LocalDate?): String = date?.let(::releaseDateText).orEmpty()
-
-/** Just the year when the date is the start (Jan 1) or end (Dec 31) of a whole year, else the full date. */
-private fun yearOrDateText(date: LocalDate?, isRangeEnd: Boolean): String {
-    if (date == null) return ""
-    val isWholeYearEdge = if (isRangeEnd) date.month == Month.DECEMBER && date.day == 31 else date.month == Month.JANUARY && date.day == 1
-    return if (isWholeYearEdge) date.year.toString() else releaseDateText(date)
-}
-
-/** The number in the current language with up to two decimals. */
-private fun numberText(number: Double): String = decimalText(number, minimumFractionDigits = 0, maximumFractionDigits = 2)
+/** The names of the picked options, separated by commas. */
+private fun ShownFilter.pickedNames(): String = pickedNamesOf(picks, values)

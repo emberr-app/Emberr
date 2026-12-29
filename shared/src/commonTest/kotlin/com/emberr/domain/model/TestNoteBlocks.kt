@@ -4,6 +4,7 @@ package com.emberr.domain.model
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
+/** Holds the sample blocks. */
 object TestNoteBlocks {
 
     val everyInlineStyle = InlineSpan(
@@ -16,6 +17,7 @@ object TestNoteBlocks {
         highlight = true
     )
 
+    /** Returns one block of every type. */
     fun oneOfEveryBlockType(): List<NoteBlock> = listOf(
         TextBlock(
             id = "text-1",
@@ -338,6 +340,80 @@ object TestNoteBlocks {
             ),
             indentationLevel = 1,
             updatedAt = 121L
+        ),
+        BookBlock(
+            id = "book-1",
+            details = BookDetails(
+                openLibraryId = "OL20893680W",
+                title = "Piranesi",
+                authors = listOf("Susanna Clarke"),
+                firstPublishYear = 2020,
+                pageCount = 272,
+                genres = listOf("Fantasy"),
+                description = "A man lives alone in an endless house.",
+                isDescriptionLoaded = true,
+                openLibraryRating = 4.3,
+                coverUrl = "https://example.com/cover.jpg",
+                coverFilePath = "/media/cover.jpg",
+                subtitle = "A novel",
+                seriesName = "The House",
+                seriesNumber = "1",
+                openLibraryRatingCount = 71,
+                mainAuthorId = "OL1387961A",
+                mainAuthor = BookAuthor(
+                    name = "Susanna Clarke",
+                    biography = "An English author.",
+                    birthYear = 1959,
+                    deathYear = 2059,
+                    photoUrl = "https://example.com/author.jpg",
+                    photoFilePath = "/media/author.jpg"
+                )
+            ),
+            readingStatus = ReadingStatus.FINISHED,
+            ratingHalfStars = 8,
+            readingStateChangedAt = 1_700_000_100_000L,
+            addedAt = 1_700_000_000_000L,
+            indentationLevel = 1,
+            isPinned = true,
+            updatedAt = 124L
+        ),
+        ReadingListBlock(
+            id = "reading-list-1",
+            readingListNoteId = "reading-list-note-1",
+            title = "To read",
+            views = listOf(
+                ReadingListViewSettings(
+                    id = "reading-list-view-1",
+                    name = "Board",
+                    layout = WatchlistView.BOARD,
+                    sortKey = ReadingListSortKey.AUTHOR,
+                    sortsDescending = true,
+                    filters = listOf(
+                        ReadingListFilter(
+                            id = "reading-list-filter-1",
+                            field = ReadingListFilterField.STATUS,
+                            condition = WatchlistFilterCondition.IS_ANY_OF,
+                            picks = listOf(ReadingStatus.READING.name)
+                        ),
+                        ReadingListFilter(
+                            id = "reading-list-filter-2",
+                            field = ReadingListFilterField.DATE_ADDED,
+                            condition = WatchlistFilterCondition.BETWEEN,
+                            date = LocalDate(2026, 1, 1),
+                            endDate = LocalDate(2026, 12, 31)
+                        ),
+                        ReadingListFilter(
+                            id = "reading-list-filter-3",
+                            field = ReadingListFilterField.PAGES,
+                            condition = WatchlistFilterCondition.SHORTER_THAN,
+                            number = 300.0
+                        )
+                    ),
+                    loadLimit = 10
+                )
+            ),
+            indentationLevel = 1,
+            updatedAt = 125L
         ),
         CredentialsBlock(
             id = "credentials-1",

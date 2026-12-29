@@ -24,6 +24,7 @@ import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.ReadingState
 import com.emberr.domain.model.WatchState
 import com.emberr.domain.model.PropertyBlock
 import kotlinx.coroutines.CoroutineScope
@@ -106,7 +107,14 @@ interface NoteRepository {
     fun refreshNoteContentCache(noteId: String, content: NoteContent)
     suspend fun refreshProjectionsForNote(metadata: NoteMetadataEntity, blocks: List<NoteBlock>)
     suspend fun findNewestWatchState(spaceId: String, titleKey: String): WatchState?
+    /** Gives the other copies of a movie or show in this space the new status and rating, unless theirs changed later. */
     suspend fun shareWatchStateWithOtherNotes(spaceId: String, titleKey: String, state: WatchState, blockIdsAlreadyChanged: Set<String>)
+
+    /** Returns the newest status and rating of a book among the notes of a space, or null when no note shows it. */
+    suspend fun findNewestReadingState(spaceId: String, openLibraryId: String): ReadingState?
+
+    /** Gives the other copies of a book in this space the new status and rating, unless theirs changed later. */
+    suspend fun shareReadingStateWithOtherNotes(spaceId: String, openLibraryId: String, state: ReadingState, blockIdsAlreadyChanged: Set<String>)
     suspend fun deleteNote(noteId: String, filePath: String)
     suspend fun deleteAllContentInSpace(spaceId: String)
 
@@ -239,7 +247,9 @@ interface NoteRepository {
 
     suspend fun copyEmbeddedCanvasesIn(content: NoteContent): NoteContent
     suspend fun copyDatabasesIn(content: NoteContent): NoteContent
-    suspend fun copyWatchlistsIn(content: NoteContent): NoteContent
+
+    /** Gives the watchlists and reading lists in this content their own copies of their titles. */
+    suspend fun copyListsIn(content: NoteContent): NoteContent
 
     fun observeNoteMetadata(noteId: String): Flow<NoteMetadataEntity?>
 

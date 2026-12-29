@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.emberr.domain.model.BookBlock
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
@@ -26,6 +27,7 @@ import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.ReadingListBlock
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
@@ -51,6 +53,8 @@ import com.emberr.presentation.shared.editor.formatting.TextFormatContextMenu
 import com.emberr.presentation.shared.editor.blockViews.SolidDividerBlockView
 import com.emberr.presentation.shared.editor.blockViews.callout.EmptyCalloutBoxLine
 import com.emberr.presentation.shared.editor.blockViews.ThreeDotDividerBlockView
+import com.emberr.presentation.shared.editor.blockViews.book.BookBlockView
+import com.emberr.presentation.shared.editor.blockViews.book.ReadingListBlockView
 
 /** Shows the view for a block that is not edited as text. */
 @Composable
@@ -157,9 +161,26 @@ internal fun NonTextBlockContent(
             focusRequestNonce = focusRequest?.takeIf { it.id == block.id }?.nonce,
             runAfterKeyboardCloses = afterKeyboardCloses
         )
+        is BookBlock -> BookBlockView(
+            block = block,
+            editor = actions.bookBlockEditor,
+            inSelectionMode = inSelectionMode,
+            onToggleSelection = { actions.onToggleSelection(block.id) },
+            onDelete = { actions.onDeleteBlock(block.id) },
+            focusRequestNonce = focusRequest?.takeIf { it.id == block.id }?.nonce,
+            runAfterKeyboardCloses = afterKeyboardCloses
+        )
         is WatchlistBlock -> WatchlistBlockView(
             block = block,
             editor = actions.watchlistBlockEditor,
+            inSelectionMode = inSelectionMode,
+            onToggleSelection = { actions.onToggleSelection(block.id) },
+            onDelete = { actions.onDeleteBlock(block.id) },
+            runAfterKeyboardCloses = afterKeyboardCloses
+        )
+        is ReadingListBlock -> ReadingListBlockView(
+            block = block,
+            editor = actions.readingListBlockEditor,
             inSelectionMode = inSelectionMode,
             onToggleSelection = { actions.onToggleSelection(block.id) },
             onDelete = { actions.onDeleteBlock(block.id) },

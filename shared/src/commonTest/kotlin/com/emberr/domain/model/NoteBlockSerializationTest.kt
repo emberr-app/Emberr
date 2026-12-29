@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/** Compares saved type names with a fixed list, since renaming one would make old notes unreadable. */
 class NoteBlockSerializationTest {
 
     private val repositoryJson = Json {
@@ -36,6 +37,8 @@ class NoteBlockSerializationTest {
         "DatabaseBlock" to "database",
         "MovieBlock" to "movie",
         "WatchlistBlock" to "watchlist",
+        "BookBlock" to "book",
+        "ReadingListBlock" to "reading_list",
         "CredentialsBlock" to "credentials",
         "PersonDetailBlock" to "person_detail",
         "SolidDividerBlock" to "solid_divider",

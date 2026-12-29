@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">Zakładka internetowa</string>
     <string name="editor_block_movie_or_show">Film lub serial</string>
     <string name="editor_block_watchlist">Do obejrzenia</string>
+    <string name="editor_block_book">Książka</string>
+    <string name="editor_block_reading_list">Do przeczytania</string>
     <string name="editor_block_link_to_note">Link do notatki</string>
     <string name="editor_block_link_to_canvas">Link do płótna</string>
     <string name="editor_block_link_to_database">Link do bazy danych</string>
@@ -294,6 +296,8 @@
     <string name="editor_deleted_database">usunięto bazę danych</string>
     <string name="editor_deleted_movie">usunięto film</string>
     <string name="editor_deleted_watchlist">usunięto listę do obejrzenia</string>
+    <string name="editor_deleted_book">usunięto książkę</string>
+    <string name="editor_deleted_reading_list">usunięto listę do przeczytania</string>
     <string name="editor_deleted_credentials">usunięto dane logowania</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="one">usunięto %1$d blok</item>

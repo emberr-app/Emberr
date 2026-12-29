@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_want_to_read">Ingin dibaca</string>
+    <string name="book_status_reading">Sedang dibaca</string>
+    <string name="book_status_finished">Selesai dibaca</string>
+    <plurals name="book_page_count">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <string name="book_search_placeholder">Cari judul, penulis, atau ISBN</string>
+    <string name="book_add_book">Tambah buku</string>
+    <string name="book_search_hint">Pencarian di Open Library bisa memakan waktu beberapa detik.</string>
+    <string name="book_no_books_match">Tidak ada buku yang cocok dengan "%1$s". Periksa ejaan atau tambahkan nama penulisnya.</string>
+    <string name="book_couldnt_search">Tidak dapat mencari saat ini. Tambahkan nama penulisnya atau coba lagi sebentar lagi.</string>
+    <string name="book_couldnt_load_details_toast">tidak dapat memuat semua info buku ini, coba lagi nanti</string>
+    <string name="book_change_book">Ganti buku</string>
+    <string name="book_open_library_rating">Rating Open Library</string>
+    <string name="book_rating_out_of_five">%1$s dari 5</string>
+    <string name="book_view_on_open_library">Lihat di Open Library</string>
+    <string name="book_genre_science_fiction">Fiksi ilmiah</string>
+    <string name="book_genre_fantasy">Fantasi</string>
+    <string name="book_genre_mystery">Misteri</string>
+    <string name="book_genre_thriller">Thriller</string>
+    <string name="book_genre_horror">Horor</string>
+    <string name="book_genre_romance">Romansa</string>
+    <string name="book_genre_historical_fiction">Fiksi sejarah</string>
+    <string name="book_genre_classics">Klasik</string>
+    <string name="book_genre_comics">Komik</string>
+    <string name="book_genre_poetry">Puisi</string>
+    <string name="book_genre_drama">Drama</string>
+    <string name="book_genre_short_stories">Cerita pendek</string>
+    <string name="book_genre_young_adult">Remaja</string>
+    <string name="book_genre_children">Anak-anak</string>
+    <string name="book_genre_biography">Biografi</string>
+    <string name="book_genre_self_help">Pengembangan diri</string>
+    <string name="book_genre_business">Bisnis</string>
+    <string name="book_genre_psychology">Psikologi</string>
+    <string name="book_genre_philosophy">Filsafat</string>
+    <string name="book_genre_religion">Agama</string>
+    <string name="book_genre_science">Sains</string>
+    <string name="book_genre_technology">Teknologi</string>
+    <string name="book_genre_art">Seni</string>
+    <string name="book_genre_cooking">Memasak</string>
+    <string name="book_genre_travel">Perjalanan</string>
+    <string name="book_genre_history">Sejarah</string>
+    <string name="book_list_search_placeholder">Cari di daftar bacaan ini</string>
+    <string name="book_list_no_books_match_search">Tidak ada buku yang cocok dengan "%1$s"</string>
+    <string name="book_list_no_books_match_filters">Tidak ada buku yang cocok dengan filter ini</string>
+    <string name="book_list_no_books_yet">Belum ada buku</string>
+    <string name="book_list_empty_hint">Cari buku untuk memulai daftar bacaan Anda</string>
+    <string name="book_list_drop_books_here">Letakkan buku di sini</string>
+    <string name="book_list_delete">Hapus daftar bacaan</string>
+    <string name="book_list_nothing_to_pick_yet">Belum ada yang bisa dipilih</string>
+    <string name="book_remove_from_list">Hapus dari daftar bacaan</string>
+    <string name="book_author">Penulis</string>
+    <string name="book_pages">Halaman</string>
+    <string name="book_sort_title">Judul</string>
+    <string name="book_number_of_pages">Jumlah halaman</string>
+    <string name="book_unit_pages">halaman</string>
+    <plurals name="book_count">
+        <item quantity="other">%1$d buku</item>
+    </plurals>
+    <string name="book_series_with_number">%1$s, buku %2$s</string>
+    <string name="book_author_born">Lahir %1$s</string>
+    <plurals name="book_rating_count">
+        <item quantity="other">%1$d rating</item>
+    </plurals>
+    <string name="book_in_this_series">Dalam seri ini</string>
+    <string name="book_more_by_author">Karya lain penulis ini</string>
+    <string name="book_number_in_series">Buku %1$s</string>
+    <string name="book_add_to_reading_list">Tambahkan ke daftar bacaan</string>
+    <string name="book_in_reading_list">Di daftar bacaan</string>
+    <string name="book_fact_first_published">Pertama terbit</string>
+    <string name="book_fact_series">Seri</string>
+    <string name="book_no_other_books">Tidak ada buku lain</string>
+    <string name="book_by_author">Oleh %1$s</string>
+</resources>

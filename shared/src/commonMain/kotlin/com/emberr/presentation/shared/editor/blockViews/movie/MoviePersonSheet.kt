@@ -1,3 +1,4 @@
+// The sheet about one actor: photo, facts, links and roles.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.clickable
@@ -43,6 +44,7 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
 import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.editor.blockViews.titleList.detailsColors
 
 private val PersonSheetDesktopWidth = 560.dp
 private val PersonSheetSidePadding = 20.dp
@@ -60,7 +62,7 @@ private const val SKELETON_PERSON_ROLES = 6
 @Composable
 internal fun MoviePersonSheet(member: MovieCastMember, personId: Long, onDismiss: () -> Unit) {
     val titleSource = koinInject<MovieTitleSource>()
-    val livePerson = rememberLiveTmdbLoad(personId) { titleSource.loadPerson(personId) }
+    val livePerson = rememberLiveLoad(personId) { titleSource.loadPerson(personId) }
     var titleToPreview by remember { mutableStateOf<MovieTitleToPreview?>(null) }
     val person = livePerson.loadedValue
     val colors = detailsColors()
@@ -79,7 +81,7 @@ internal fun MoviePersonSheet(member: MovieCastMember, personId: Long, onDismiss
             verticalArrangement = Arrangement.spacedBy(PersonSectionGap)
         ) {
             MoviePersonHeader(member = member, person = person, livePerson = livePerson)
-            if (livePerson.load == LiveTmdbLoad.Loading) {
+            if (livePerson.load == LiveLoad.Loading) {
                 MoviePersonBodySkeleton()
             }
             if (person != null) {
@@ -121,7 +123,7 @@ internal fun MoviePersonSheet(member: MovieCastMember, personId: Long, onDismiss
 }
 
 @Composable
-private fun MoviePersonHeader(member: MovieCastMember, person: MoviePerson?, livePerson: LiveTmdbLoadState<MoviePerson>) {
+private fun MoviePersonHeader(member: MovieCastMember, person: MoviePerson?, livePerson: LiveLoadState<MoviePerson>) {
     val photoWidth = if (isDesktopPlatform) PersonPhotoWidthDesktop else PersonPhotoWidthPhone
     val colors = detailsColors()
     Row(
@@ -130,10 +132,10 @@ private fun MoviePersonHeader(member: MovieCastMember, person: MoviePerson?, liv
     ) {
         MoviePersonPhoto(member = member, colors = colors, modifier = Modifier.width(photoWidth))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (livePerson.load == LiveTmdbLoad.Loading) {
+            if (livePerson.load == LiveLoad.Loading) {
                 MoviePersonFactsSkeleton()
             } else if (person == null) {
-                LiveTmdbLoadMessage(
+                LiveLoadMessage(
                     state = livePerson,
                     textColor = colors.text,
                     chipBackground = colors.chipBackground

@@ -2,6 +2,7 @@
 package com.emberr.presentation.home.note
 
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.book.BookTitleSource
 import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.people.PeopleRepository
@@ -11,7 +12,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.database.withDatabasesAsTables
 import com.emberr.domain.model.*
 import com.emberr.domain.movie.MovieTitleSource
-import com.emberr.domain.movie.withWatchlistsExpanded
+import com.emberr.domain.movie.withWatchlistsAndReadingListsExpanded
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
@@ -72,13 +73,14 @@ class NoteEditorViewModel(
     appScope: CoroutineScope,
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
+    bookTitleSource: BookTitleSource,
     peopleRepository: PeopleRepository,
     newItemDefaultsRepository: NewItemDefaultsRepository,
     private val canvasRepository: CanvasRepository,
     private val noteDuplicator: NoteDuplicator,
     private val noteDestinationLister: NoteDestinationLister,
     preloadedNote: PreloadedNote? = null
-) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository, newItemDefaultsRepository) {
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, bookTitleSource, peopleRepository, newItemDefaultsRepository) {
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -615,7 +617,9 @@ class NoteEditorViewModel(
         return "$title\n\n$body"
     }
 
-    suspend fun blocksForExport(): List<NoteBlock> = _blocks.value.withDatabasesAsTables(repository).withWatchlistsExpanded(repository)
+    /** Returns the open note with its tables, watchlists and reading lists written out as plain blocks. */
+    suspend fun blocksForExport(): List<NoteBlock> =
+        _blocks.value.withDatabasesAsTables(repository).withWatchlistsAndReadingListsExpanded(repository)
 
     suspend fun generateMarkdownExport(): String = markdownOf(blocksForExport(), attachments = emptyList(), canvasFiles = emptyList())
 

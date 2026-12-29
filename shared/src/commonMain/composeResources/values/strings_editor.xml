@@ -20,6 +20,8 @@
     <string name="editor_block_web_bookmark">Web Bookmark</string>
     <string name="editor_block_movie_or_show">Movie or Show</string>
     <string name="editor_block_watchlist">Watchlist</string>
+    <string name="editor_block_book">Book</string>
+    <string name="editor_block_reading_list">Reading list</string>
     <string name="editor_block_link_to_note">Link to Note</string>
     <string name="editor_block_link_to_canvas">Link to Canvas</string>
     <string name="editor_block_link_to_database">Link to Database</string>
@@ -292,6 +294,8 @@
     <string name="editor_deleted_database">deleted database</string>
     <string name="editor_deleted_movie">deleted movie</string>
     <string name="editor_deleted_watchlist">deleted watchlist</string>
+    <string name="editor_deleted_book">deleted book</string>
+    <string name="editor_deleted_reading_list">deleted reading list</string>
     <string name="editor_deleted_credentials">deleted credentials</string>
     <plurals name="editor_deleted_blocks">
         <item quantity="one">deleted %1$d block</item>

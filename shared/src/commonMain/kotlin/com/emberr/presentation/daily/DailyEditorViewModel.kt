@@ -13,6 +13,7 @@ import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.domain.model.*
+import com.emberr.domain.book.BookTitleSource
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
@@ -73,9 +74,10 @@ class DailyEditorViewModel(
     appScope: CoroutineScope,
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
+    bookTitleSource: BookTitleSource,
     peopleRepository: PeopleRepository,
     newItemDefaultsRepository: NewItemDefaultsRepository
-) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository, newItemDefaultsRepository) {
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, bookTitleSource, peopleRepository, newItemDefaultsRepository) {
 
     // Date state
     private val _currentDateString = MutableStateFlow<String?>(null)
@@ -813,17 +815,21 @@ data class DailyTimelineDay(
     val blocks: List<NoteBlock>
 )
 
+/** Returns true for blocks the timeline leaves out, such as lists and media without a file. */
 private fun isBlockHiddenFromTimeline(block: NoteBlock): Boolean = when (block) {
     is BookmarkBlock -> block.url.isBlank()
     is ImageBlock -> block.localFilePath.isNullOrBlank()
     is DocumentBlock -> block.localFilePath.isNullOrBlank()
     is VoiceBlock -> block.localFilePath.isNullOrBlank()
     is MovieBlock -> block.details == null
+    is BookBlock -> block.details == null
     is WatchlistBlock -> true
+    is ReadingListBlock -> true
     is CredentialsBlock -> block.hasNothingFilledIn()
     else -> false
 }
 
+/** Returns true when the block alone gives a day nothing worth showing. */
 private fun isBlockEmptyForTimeline(block: NoteBlock): Boolean = when (block) {
     is TextBlock -> block.text.isBlank()
     is HeadingBlock -> block.text.isBlank()
@@ -841,6 +847,7 @@ private fun isBlockEmptyForTimeline(block: NoteBlock): Boolean = when (block) {
     is TableBlock -> block.rows.all { row -> row.all { cell -> cell.isBlank() } }
     is PropertyBlock -> block.valueAsText().isBlank() && block.personNoteIds.isEmpty()
     is MovieBlock -> block.details == null
+    is BookBlock -> block.details == null
     is CredentialsBlock -> block.hasNothingFilledIn()
     is SolidDividerBlock -> true
     is ThreeDotDividerBlock -> true

@@ -1,4 +1,4 @@
-// The watchlist gallery view: a grid of tall poster tickets.
+// The gallery view of a watchlist or reading list: a grid of tall cards.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -11,53 +11,51 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.domain.model.MovieBlock
-import com.emberr.domain.model.MovieDetails
-import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.editor.blockViews.movie.ticket.GalleryTicketCard
+import com.emberr.domain.model.NoteBlock
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleCardSelection
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleListKind
+import com.emberr.presentation.shared.editor.blockViews.titleList.TitleSelection
+import com.emberr.presentation.shared.editor.blockViews.titleList.forTitle
+import com.emberr.presentation.shared.editor.blockViews.titleList.titleSelectionMouseClicks
 
-private val GalleryCellMinWidthDesktop = 150.dp
-private val GalleryCellMinWidthPhone = 110.dp
 private val GalleryColumnGap = 16.dp
 private val GalleryRowGap = 20.dp
 
+/** Shows the titles in as many columns as fit. */
 @Composable
-internal fun WatchlistGallery(
-    titles: List<MovieBlock>,
-    movieEditor: MovieBlockEditor,
+internal fun <T : NoteBlock, Status : Enum<Status>> TitleListGallery(
+    titles: List<T>,
+    kind: TitleListKind<T, Status>,
     inSelectionMode: Boolean,
     onToggleSelection: () -> Unit,
-    titleSelection: WatchlistSelection
+    titleSelection: TitleSelection
 ) {
     val titleIdsInShownOrder = titles.map { it.id }
     MovieAdaptiveGrid(
         items = titles,
-        minimumCellWidth = if (isDesktopPlatform) GalleryCellMinWidthDesktop else GalleryCellMinWidthPhone,
+        minimumCellWidth = kind.galleryCellMinWidth,
         columnGap = GalleryColumnGap,
         rowGap = GalleryRowGap,
         itemKey = { title -> title.id }
     ) { title, cellWidth ->
-        title.details?.let { details ->
-            WatchlistGalleryCell(
-                title = title,
-                details = details,
-                width = cellWidth,
-                movieEditor = movieEditor,
-                inSelectionMode = inSelectionMode,
-                onToggleSelection = onToggleSelection,
-                selection = if (inSelectionMode) null else titleSelection.forTitle(title.id, titleIdsInShownOrder)
-            )
-        }
+        TitleListGalleryCell(
+            title = title,
+            width = cellWidth,
+            kind = kind,
+            inSelectionMode = inSelectionMode,
+            onToggleSelection = onToggleSelection,
+            selection = if (inSelectionMode) null else titleSelection.forTitle(title.id, titleIdsInShownOrder)
+        )
     }
 }
 
+/** Shows one card; clicking it opens its details, or selects it while selecting. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WatchlistGalleryCell(
-    title: MovieBlock,
-    details: MovieDetails,
+private fun <T : NoteBlock, Status : Enum<Status>> TitleListGalleryCell(
+    title: T,
     width: Dp,
-    movieEditor: MovieBlockEditor,
+    kind: TitleListKind<T, Status>,
     inSelectionMode: Boolean,
     onToggleSelection: () -> Unit,
     selection: TitleCardSelection?
@@ -65,12 +63,7 @@ private fun WatchlistGalleryCell(
     var isDetailsOpen by remember(title.id) { mutableStateOf(false) }
 
     if (isDetailsOpen) {
-        MovieDetailsDialog(
-            block = title,
-            details = details,
-            editor = movieEditor,
-            onDismiss = { isDetailsOpen = false }
-        )
+        kind.Details(title = title, onDismiss = { isDetailsOpen = false })
     }
 
     val clickModifier = Modifier
@@ -86,16 +79,15 @@ private fun WatchlistGalleryCell(
             onLongClick = selection?.let { { if (it.isSelecting) it.onToggle() else it.onStartSelecting() } }
         )
 
-    GalleryTicketCard(
-        block = title,
-        details = details,
+    kind.GalleryCard(
+        title = title,
         width = width,
         selection = selection,
         onStatusClick = {
             when {
                 inSelectionMode -> onToggleSelection()
                 selection?.isSelecting == true -> selection.onToggle()
-                else -> movieEditor.moveToNextWatchStatus(title)
+                else -> kind.moveToNextStatus(title)
             }
         },
         clickModifier = clickModifier

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_status_want_to_read">읽고 싶음</string>
+    <string name="book_status_reading">읽는 중</string>
+    <string name="book_status_finished">다 읽음</string>
+    <plurals name="book_page_count">
+        <item quantity="other">%1$d쪽</item>
+    </plurals>
+    <string name="book_search_placeholder">제목, 저자 또는 ISBN 검색</string>
+    <string name="book_add_book">책 추가</string>
+    <string name="book_search_hint">Open Library 검색에는 몇 초 걸릴 수 있어요.</string>
+    <string name="book_no_books_match">"%1$s"와(과) 일치하는 책이 없어요. 철자를 확인하거나 저자 이름을 추가해 보세요.</string>
+    <string name="book_couldnt_search">지금은 검색할 수 없어요. 저자 이름을 추가하거나 잠시 후 다시 시도하세요.</string>
+    <string name="book_couldnt_load_details_toast">이 책의 정보를 모두 불러올 수 없음, 나중에 다시 시도하세요</string>
+    <string name="book_change_book">책 변경</string>
+    <string name="book_open_library_rating">Open Library 평점</string>
+    <string name="book_rating_out_of_five">5점 만점에 %1$s점</string>
+    <string name="book_view_on_open_library">Open Library에서 보기</string>
+    <string name="book_genre_science_fiction">SF</string>
+    <string name="book_genre_fantasy">판타지</string>
+    <string name="book_genre_mystery">미스터리</string>
+    <string name="book_genre_thriller">스릴러</string>
+    <string name="book_genre_horror">공포</string>
+    <string name="book_genre_romance">로맨스</string>
+    <string name="book_genre_historical_fiction">역사 소설</string>
+    <string name="book_genre_classics">고전</string>
+    <string name="book_genre_comics">만화</string>
+    <string name="book_genre_poetry">시</string>
+    <string name="book_genre_drama">희곡</string>
+    <string name="book_genre_short_stories">단편 소설</string>
+    <string name="book_genre_young_adult">청소년</string>
+    <string name="book_genre_children">어린이</string>
+    <string name="book_genre_biography">전기</string>
+    <string name="book_genre_self_help">자기계발</string>
+    <string name="book_genre_business">비즈니스</string>
+    <string name="book_genre_psychology">심리학</string>
+    <string name="book_genre_philosophy">철학</string>
+    <string name="book_genre_religion">종교</string>
+    <string name="book_genre_science">과학</string>
+    <string name="book_genre_technology">기술</string>
+    <string name="book_genre_art">예술</string>
+    <string name="book_genre_cooking">요리</string>
+    <string name="book_genre_travel">여행</string>
+    <string name="book_genre_history">역사</string>
+    <string name="book_list_search_placeholder">이 독서 목록 검색</string>
+    <string name="book_list_no_books_match_search">"%1$s"와(과) 일치하는 책 없음</string>
+    <string name="book_list_no_books_match_filters">이 필터와 일치하는 책 없음</string>
+    <string name="book_list_no_books_yet">아직 책이 없어요</string>
+    <string name="book_list_empty_hint">책을 검색해 독서 목록을 시작하세요</string>
+    <string name="book_list_drop_books_here">여기에 책을 놓으세요</string>
+    <string name="book_list_delete">독서 목록 삭제</string>
+    <string name="book_list_nothing_to_pick_yet">아직 고를 항목이 없어요</string>
+    <string name="book_remove_from_list">독서 목록에서 제거</string>
+    <string name="book_author">저자</string>
+    <string name="book_pages">쪽수</string>
+    <string name="book_sort_title">제목</string>
+    <string name="book_number_of_pages">쪽수</string>
+    <string name="book_unit_pages">쪽</string>
+    <plurals name="book_count">
+        <item quantity="other">책 %1$d권</item>
+    </plurals>
+    <string name="book_series_with_number">%1$s %2$s권</string>
+    <string name="book_author_born">%1$s년 출생</string>
+    <plurals name="book_rating_count">
+        <item quantity="other">평가 %1$d개</item>
+    </plurals>
+    <string name="book_in_this_series">이 시리즈의 책</string>
+    <string name="book_more_by_author">이 저자의 다른 책</string>
+    <string name="book_number_in_series">%1$s권</string>
+    <string name="book_add_to_reading_list">독서 목록에 추가</string>
+    <string name="book_in_reading_list">독서 목록에 있음</string>
+    <string name="book_fact_first_published">초판</string>
+    <string name="book_fact_series">시리즈</string>
+    <string name="book_no_other_books">다른 책을 찾지 못했어요</string>
+    <string name="book_by_author">저자: %1$s</string>
+</resources>
