@@ -41,6 +41,7 @@ import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
+import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
@@ -58,6 +59,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -117,6 +119,19 @@ class NoteEditorViewModelTest {
         renameNoteOutsideEditor("Renamed from home")
 
         withTimeout(5_000) { viewModel.noteTitle.first { it == "Renamed from home" } }
+    }
+
+    /** A sync that finishes between two key presses must not put the saved title back over the one being typed. */
+    @Test
+    fun aSyncWhileTheTitleIsBeingTypedKeepsTheTypedTitle() = runBlocking {
+        val viewModel = openedNote()
+        viewModel.updateTitle("7 - Th")
+
+        SyncEventBus.emitSyncCompleted("note-1")
+        viewModel.updateTitle("7 - The")
+
+        val replacedTitle = withTimeoutOrNull(500) { viewModel.noteTitle.first { it != "7 - The" } }
+        assertNull(replacedTitle)
     }
 
     @Test

@@ -235,7 +235,7 @@ class NoteEditorViewModel(
     private fun adoptMetadataChangedOutsideEditor(storedMetadata: NoteMetadataEntity) {
         val knownMetadata = currentMetadata ?: return
         if (storedMetadata.noteId != knownMetadata.noteId) return
-        if (storedMetadata.updatedAt <= knownMetadata.updatedAt) return
+        if (storedMetadata.updatedAt < knownMetadata.updatedAt) return
 
         if (_noteTitle.value == knownMetadata.title) _noteTitle.value = storedMetadata.title
         if (_noteIcon.value == knownMetadata.icon) _noteIcon.value = storedMetadata.icon
@@ -249,22 +249,11 @@ class NoteEditorViewModel(
         currentMetadata = storedMetadata
     }
 
-    /** Reads the open note again from the database after it changed elsewhere. */
+    /** Reads the open note again from the database after it changed elsewhere, keeping details typed here and not saved yet. */
     private suspend fun reloadNoteFromDisk(noteId: String) {
         if (currentMetadata?.noteId != noteId) return
         val updatedMeta = withContext(Dispatchers.IO) { repository.getNoteById(noteId) }
-        if (updatedMeta != null) {
-            currentMetadata = updatedMeta
-            _noteTitle.value = updatedMeta.title
-            _noteIcon.value = updatedMeta.icon
-            _isFavorite.value = updatedMeta.isFavorite
-            _canBeFavorited.value = updatedMeta.canBeFavorited()
-            _canBeDuplicated.value = updatedMeta.canBeDuplicated()
-            _coverImagePath.value = updatedMeta.coverImagePath
-            _showWordCount.value = updatedMeta.showWordCount
-            _noteUpdatedAt.value = updatedMeta.updatedAt
-            _isTemplate.value = updatedMeta.isTemplate
-        }
+        if (updatedMeta != null) adoptMetadataChangedOutsideEditor(updatedMeta)
 
         val content = withContext(Dispatchers.IO) { repository.getNoteContent(noteId) }
         val newBlocks = preserveNewerLocalBlocks(content?.blocks ?: emptyList())
