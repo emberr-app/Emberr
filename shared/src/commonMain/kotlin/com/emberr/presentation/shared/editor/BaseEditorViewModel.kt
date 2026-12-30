@@ -534,14 +534,17 @@ abstract class BaseEditorViewModel(
 
     protected var isAiIndexDirty = false
 
+    /** Saves one second after the last edit; the next save is stored before the old one is cancelled, so a waiting refresh always sees it. */
     open fun scheduleAutosave() {
         isAiIndexDirty = true
 
-        autosaveJob?.cancel()
+        val replacedAutosaveJob = autosaveJob
+        // Waits for a pause in typing, then saves
         autosaveJob = viewModelScope.launch {
             delay(1000L.milliseconds)
             performSave()
         }
+        replacedAutosaveJob?.cancel()
     }
 
     suspend fun flushPendingSave() {
