@@ -20,6 +20,8 @@ import com.emberr.domain.cloud.keys.CloudMediaCrypto
 import com.emberr.domain.cloud.keys.CloudRecoveryWords
 import com.emberr.domain.cloud.sync.CloudCalendarEventSync
 import com.emberr.domain.cloud.sync.CloudChatSync
+import com.emberr.domain.cloud.sync.CloudCredentialKeyRecords
+import com.emberr.domain.cloud.sync.CloudCredentialKeySync
 import com.emberr.domain.cloud.sync.CloudListSync
 import com.emberr.domain.cloud.sync.CloudLocalChanges
 import com.emberr.domain.cloud.sync.CloudMediaFileTransfer
@@ -958,6 +960,16 @@ val sharedModule = module {
             calendarEventRepository = get()
         )
     }
+    single { CloudCredentialKeyRecords(settingsManager = get(), credentialVault = get()) }
+    single {
+        CloudCredentialKeySync(
+            apiClient = get(),
+            itemKeyManager = get(),
+            cloudItemDao = get(),
+            credentialVault = get(),
+            keyRecords = get()
+        )
+    }
     single { CloudMediaFileTransfer(apiClient = get(), blobTransfer = get(), mediaCrypto = get()) }
     single {
         CloudMediaSync(
@@ -990,7 +1002,8 @@ val sharedModule = module {
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
             pluginSettingsRepository = get(),
-            newItemDefaultsRepository = get()
+            newItemDefaultsRepository = get(),
+            credentialKeyRecords = get()
         )
     }
     single {
@@ -1016,6 +1029,7 @@ val sharedModule = module {
             listSync = get(),
             chatSync = get(),
             eventSync = get(),
+            credentialKeySync = get(),
             mediaSync = get(),
             localChanges = get(),
             selfHostConnectionState = get(),

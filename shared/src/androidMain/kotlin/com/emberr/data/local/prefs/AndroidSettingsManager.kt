@@ -269,6 +269,16 @@ class AndroidSettingsManager(
         sharedPreferences.edit { putString(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, address) }
     }
 
+    /** Reads the record of credential key ids from SharedPreferences. */
+    override fun getCloudCredentialKeyIdsRecord(): String? {
+        return sharedPreferences.getString(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS, null)
+    }
+
+    /** Writes the record of credential key ids to SharedPreferences. */
+    override fun saveCloudCredentialKeyIdsRecord(record: String) {
+        sharedPreferences.edit { putString(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS, record) }
+    }
+
     override fun getSyncAuthToken(): String {
         return secretStore.readSecret(SyncConstants.KEY_SYNC_AUTH_TOKEN) ?: ""
     }

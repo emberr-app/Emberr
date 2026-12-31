@@ -1,8 +1,10 @@
+// The kinds of items Emberr Cloud stores, and the locking of their keys and content.
 package com.emberr.domain.cloud.keys
 
 import com.emberr.domain.cloud.crypto.CloudCrypto
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 
+/** The item types by the exact names the server knows them by. */
 enum class CloudItemType {
     SPACE,
     FOLDER,
@@ -11,7 +13,8 @@ enum class CloudItemType {
     CHAT,
     SPACE_LISTS,
     ACCOUNT_LISTS,
-    EVENT
+    EVENT,
+    CREDENTIAL_KEYS
 }
 
 class CloudItemKeyManager(private val cloudCrypto: CloudCrypto) {
