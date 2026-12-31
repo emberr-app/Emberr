@@ -16,11 +16,8 @@ import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.cloud.api.CloudApiClient
-import com.emberr.domain.cloud.api.CloudApiErrorCode
-import com.emberr.domain.cloud.api.CloudApiException
 import com.emberr.domain.cloud.api.CloudBlobTransfer
 import com.emberr.domain.cloud.api.CloudRemoteItem
-import com.emberr.domain.cloud.api.CloudUploadUrl
 import com.emberr.domain.cloud.api.CloudWriteResult
 import com.emberr.domain.cloud.api.toBase64
 import com.emberr.domain.cloud.crypto.CloudDecryptionException
@@ -28,6 +25,9 @@ import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 import com.emberr.domain.cloud.keys.CloudDailyNoteIds
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudItemType
+import com.emberr.domain.cloud.sync.batch.CloudNoteBatchSender
+import com.emberr.domain.cloud.sync.batch.CloudNoteBatchTransfer
+import com.emberr.domain.cloud.sync.batch.EncryptedNoteToSend
 import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
@@ -35,13 +35,11 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.merge.NoteMergeHelper
 import com.emberr.domain.selfhost.sync.PreparedSyncOperations
-import com.emberr.domain.selfhost.translation.NOTE_PAYLOAD_SCHEMA_VERSION
 import com.emberr.domain.selfhost.translation.NoteJsonCompiler
 import com.emberr.domain.selfhost.translation.NoteJsonParser
 import com.emberr.domain.selfhost.translation.NotePayloadSyncException
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.sync.merge.basesByBlockId
-import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
 import com.emberr.domain.sync.merge.rememberOtherSideBlocks
 import com.emberr.domain.sync.withNewerDetailsFrom
 import com.emberr.domain.util.sync.SyncEventBus
@@ -49,6 +47,7 @@ import kotlinx.serialization.json.Json
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+/** What one pass over the notes shares between its steps. */
 private class NotePass(
     val sessionToken: String,
     val streams: List<CloudStream>,
@@ -57,18 +56,15 @@ private class NotePass(
     val streamsBySpaceId = streams.associateBy { it.appSpaceId }
     val accountStream = streams.first { it.isAccountStream }
     val foldersById = HashMap<String, FolderEntity?>()
+    val noteIdsCountedAsLeftOut = HashSet<String>()
     var localDailyNotesByItemId: Map<String, NoteMetadataEntity>? = null
 }
 
-private class NoteKeyToSend(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
-
-private class SavedNoteKey(val stream: CloudStream, val lockedKey: CloudEncryptedBytes, val parentId: String)
-
 private class NoteToIndex(val metadata: NoteMetadataEntity, val content: NoteContent)
 
+/** A note's own text and details as they were when it was read, ready to encrypt. */
 private class NoteToSend(
     val note: NoteMetadataEntity,
-    val stream: CloudStream,
     val itemType: CloudItemType,
     val itemId: String,
     val keyParentId: String,
@@ -76,6 +72,7 @@ private class NoteToSend(
     val noteJson: String
 )
 
+/** Merges pulled notes into this device and sends the ones that changed here. */
 class CloudNoteSync(
     private val apiClient: CloudApiClient,
     private val blobTransfer: CloudBlobTransfer,
@@ -94,6 +91,13 @@ class CloudNoteSync(
 
     private val blockJson = Json { ignoreUnknownKeys = true }
     private val streamRecords = CloudStreamRecords(itemKeyManager, cloudItemDao)
+    private val noteKeys = CloudNoteKeys(itemKeyManager, streamRecords)
+    private val noteBatchSender = CloudNoteBatchSender(
+        noteBatchTransfer = CloudNoteBatchTransfer(apiClient, blobTransfer),
+        streamRecords = streamRecords,
+        noteDao = noteDao,
+        blockMergeBaseDao = blockMergeBaseDao
+    )
 
     internal suspend fun applyPulledNotes(
         sessionToken: String,
@@ -114,6 +118,7 @@ class CloudNoteSync(
         }
     }
 
+    /** Sends every changed or moved note in batches, parents before their children, then the deletions. */
     internal suspend fun pushNotes(sessionToken: String, streams: List<CloudStream>, counts: SyncPassCounts) {
         val pass = NotePass(sessionToken, streams, counts)
         val localNotesById = noteDao.getAllNotesForBackup().associateBy { it.noteId }
@@ -124,11 +129,11 @@ class CloudNoteSync(
                 if (note != null && rowNoLongerMatchesNote(pass, stream, row, note)) noteIdsToPush += note.noteId
             }
         }
-        parentsBeforeChildren(
+        groupByParentLevel(
             items = noteIdsToPush.mapNotNull(localNotesById::get),
             idOf = { it.noteId },
             parentIdOf = ::noteKeyParentCandidateOf
-        ).forEach { note -> pushNoteUnlessBroken(pass, note.noteId) }
+        ).forEach { notesOfLevel -> pushLevel(pass, notesOfLevel) }
         pushLocalDeletions(pass)
     }
 
@@ -342,21 +347,31 @@ class CloudNoteSync(
             (folderRow != null || folder.updatedAt > 0L)
     }
 
-    private fun keyParentHasKey(stream: CloudStream, keyParentId: String): Boolean {
-        if (keyParentId == stream.appSpaceId) return true
-        val parentRow = stream.rowsByItemId[keyParentId] ?: return false
-        return !parentRow.isDeleted && parentRow.encryptedKey != null
+    /** Sends one level of notes: first those staying in their space, then those moving spaces, one at a time. */
+    private suspend fun pushLevel(pass: NotePass, notes: List<NoteMetadataEntity>) {
+        val (movingNotes, stayingNotes) = notes.partition { note -> liveRowsInOtherStreams(pass, note).isNotEmpty() }
+        stayingNotes.groupBy { note -> note.spaceId }.forEach { (spaceId, notesInSpace) ->
+            val stream = pass.streamsBySpaceId[spaceId]
+            if (stream != null) sendNotes(pass, stream, notesInSpace.map { note -> note.noteId })
+        }
+        movingNotes.forEach { note -> moveAndSendNote(pass, note.noteId) }
     }
 
-    private suspend fun pushNoteUnlessBroken(pass: NotePass, noteId: String) {
+    /** Removes a note from its old space's Cloud copy and sends it alone, so full storage can leave at most one note missing there. */
+    private suspend fun moveAndSendNote(pass: NotePass, noteId: String) {
         if (pass.counts.uploadsRefusedReason != null) return
         try {
-            if (moveNoteOutOfOtherStreams(pass, noteId)) commitNote(pass, noteId)
+            if (!moveNoteOutOfOtherStreams(pass, noteId)) return
         } catch (_: NotePayloadSyncException) {
             pass.counts.notSentCount++
+            return
         }
+        val note = noteDao.getNoteById(noteId) ?: return
+        val stream = pass.streamsBySpaceId[note.spaceId] ?: return
+        sendNotes(pass, stream, listOf(noteId))
     }
 
+    /** Deletes the note's Cloud copies in spaces it left, and says whether none is left there. */
     private suspend fun moveNoteOutOfOtherStreams(pass: NotePass, noteId: String): Boolean {
         repeat(MAX_COMMIT_TRIES_PER_ITEM) {
             val note = noteDao.getNoteById(noteId) ?: return false
@@ -378,6 +393,7 @@ class CloudNoteSync(
         return liveRowsInOtherStreams(pass, note).isEmpty()
     }
 
+    /** The note's undeleted Cloud copies in spaces other than its own. */
     private fun liveRowsInOtherStreams(pass: NotePass, note: NoteMetadataEntity): List<Pair<CloudStream, CloudItemEntity>> {
         if (note.isDaily) return emptyList()
         return pass.streams.filter { it.appSpaceId != note.spaceId }.mapNotNull { stream ->
@@ -387,17 +403,20 @@ class CloudNoteSync(
         }
     }
 
-    private suspend fun compileNoteToSend(pass: NotePass, noteId: String): NoteToSend? {
+    /** Reads a note that needs sending to this stream; one whose key parent has no saved key is counted as not sent. */
+    private suspend fun compileNoteToSend(pass: NotePass, stream: CloudStream, noteId: String): NoteToSend? {
         val note = noteDao.getNoteById(noteId) ?: return null
-        val stream = pass.streamsBySpaceId[note.spaceId] ?: return null
+        if (note.spaceId != stream.appSpaceId) return null
         if (note.isDaily && !stream.isAccountStream) return null
         val itemType = if (note.isDaily) CloudItemType.DAILY else CloudItemType.NOTE
-        val itemId = if (note.isDaily) dailyItemIdOf(pass, note.dateString ?: return null) else note.noteId
+        val itemId = itemIdOf(pass, note) ?: return null
         val row = stream.rowsByItemId[itemId]
         val keyParentId = keyParentIdOf(pass, stream, note)
-        val needsPush = row == null || row.isDeleted || row.localId != note.noteId ||
-            row.parentId != keyParentId || note.updatedAt > note.cloudSyncedAt
-        if (!needsPush || !keyParentHasKey(stream, keyParentId)) return null
+        if (!noteNeedsSending(note, row, keyParentId)) return null
+        if (!noteKeys.keyParentHasKey(stream, keyParentId)) {
+            countAsLeftOutOnce(pass, noteId)
+            return null
+        }
 
         val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(noteId)
         val noteJson = NoteJsonCompiler.compileNoteToJson(
@@ -405,115 +424,70 @@ class CloudNoteSync(
             blocks = blocks,
             canvas = canvasRepository.loadCanvasIncludingDeleted(noteId)
         )
-        return NoteToSend(note, stream, itemType, itemId, keyParentId, blocks, noteJson)
+        return NoteToSend(note, itemType, itemId, keyParentId, blocks, noteJson)
     }
 
-    private suspend fun commitNote(pass: NotePass, noteId: String) {
-        repeat(MAX_COMMIT_TRIES_PER_ITEM) {
-            val noteToSend = withLocalDataLock { compileNoteToSend(pass, noteId) } ?: return
-            val note = noteToSend.note
-            val stream = noteToSend.stream
-            val itemType = noteToSend.itemType
-            val itemId = noteToSend.itemId
-            val keyParentId = noteToSend.keyParentId
-            val row = stream.rowsByItemId[itemId]
-
-            val noteKey = noteKeyToSend(pass, stream, itemId, keyParentId)
-            val encryptedNote = itemKeyManager.encryptContent(noteToSend.noteJson.encodeToByteArray(), noteKey.openKey, itemType, itemId)
-            val sizeBytes = encryptedNote.cipherText.size.toLong()
-            val uploadUrl = requestUploadUrlUnlessTooLarge(pass, stream, itemId, sizeBytes) ?: return
-            blobTransfer.upload(uploadUrl.uploadUrl, encryptedNote.cipherText)
-            val result = pass.counts.writeUnlessUploadsRefused {
-                apiClient.commitBlobItem(
-                    sessionToken = pass.sessionToken,
-                    spaceRef = stream.spaceRef,
-                    itemId = itemId,
-                    baseRevision = row?.revision ?: 0L,
-                    itemType = itemType,
-                    payloadVersion = NOTE_PAYLOAD_SCHEMA_VERSION,
-                    parentId = keyParentId,
-                    lockedKey = noteKey.lockedKey,
-                    objectKey = uploadUrl.objectKey,
-                    blobNonce = encryptedNote.nonce,
-                    sizeBytes = sizeBytes
-                )
-            } ?: return
-            when (result) {
-                is CloudWriteResult.Saved -> {
-                    stream.openKeys[itemId] = noteKey.openKey
-                    streamRecords.saveRow(
-                        stream,
-                        CloudItemEntity(
-                            spaceRef = stream.spaceRef,
-                            itemId = itemId,
-                            itemType = itemType.name,
-                            localId = noteId,
-                            parentId = keyParentId,
-                            encryptedKey = noteKey.lockedKey.cipherText.toBase64(),
-                            encryptedKeyNonce = noteKey.lockedKey.nonce.toBase64(),
-                            revision = result.revision,
-                            syncedUpdatedAt = note.updatedAt,
-                            isDeleted = false
-                        )
-                    )
-                    withLocalDataLock {
-                        noteDao.updateCloudSyncedAt(noteId, note.updatedAt)
-                        blockMergeBaseDao.rememberBlocksBothSidesHave(noteId, noteToSend.blocks)
-                    }
-                    pass.counts.sentCount++
-                    return
-                }
-                is CloudWriteResult.Conflict ->
-                    takeInConflictingNote(pass, stream, itemId, itemType, result.currentItem)
-            }
-        }
+    /** The note's id in the Cloud, or null for a daily note without a date. */
+    private suspend fun itemIdOf(pass: NotePass, note: NoteMetadataEntity): String? {
+        if (!note.isDaily) return note.noteId
+        val dateString = note.dateString ?: return null
+        return dailyItemIdOf(pass, dateString)
     }
 
-    private suspend fun noteKeyToSend(pass: NotePass, stream: CloudStream, itemId: String, keyParentId: String): NoteKeyToSend {
-        val keyParentKey = streamRecords.openKeyOf(stream, keyParentId)
-        val savedKey = savedNoteKeyOf(stream, itemId) ?: pass.streams.firstNotNullOfOrNull { savedNoteKeyOf(it, itemId) }
-        if (savedKey == null) {
-            val newNoteKey = itemKeyManager.newItemKey()
-            return NoteKeyToSend(
-                openKey = newNoteKey,
-                lockedKey = itemKeyManager.lockChildKey(newNoteKey, itemId, keyParentKey, keyParentId)
-            )
-        }
-        val lockedKey = if (savedKey.stream === stream && savedKey.parentId == keyParentId) {
-            savedKey.lockedKey
-        } else {
-            itemKeyManager.relockChildKeyForMove(
-                lockedChildKey = savedKey.lockedKey,
-                childId = itemId,
-                oldParentKey = streamRecords.openKeyOf(savedKey.stream, savedKey.parentId),
-                oldParentId = savedKey.parentId,
-                newParentKey = keyParentKey,
-                newParentId = keyParentId
-            )
-        }
-        return NoteKeyToSend(openKey = streamRecords.openKeyOf(savedKey.stream, itemId), lockedKey = lockedKey)
+    /** Whether the Cloud lacks the note, holds an older copy, or has it under another parent or local note. */
+    private fun noteNeedsSending(note: NoteMetadataEntity, row: CloudItemEntity?, keyParentId: String): Boolean =
+        row == null || row.isDeleted || row.localId != note.noteId ||
+            row.parentId != keyParentId || note.updatedAt > note.cloudSyncedAt
+
+    /** Counts a note as not sent, but only the first time it is left out in this pass. */
+    private fun countAsLeftOutOnce(pass: NotePass, noteId: String) {
+        val isFirstTime = pass.noteIdsCountedAsLeftOut.add(noteId)
+        if (isFirstTime) pass.counts.notSentCount++
     }
 
-    private fun savedNoteKeyOf(stream: CloudStream, itemId: String): SavedNoteKey? {
-        val row = stream.rowsByItemId[itemId] ?: return null
-        val lockedKey = row.lockedKeyOrNull() ?: return null
-        val parentId = row.parentId ?: return null
-        return SavedNoteKey(stream, lockedKey, parentId)
-    }
-
-    private suspend fun requestUploadUrlUnlessTooLarge(
-        pass: NotePass,
-        stream: CloudStream,
-        itemId: String,
-        sizeBytes: Long
-    ): CloudUploadUrl? =
+    /** Reads a note under the local data lock; one that can't be turned into JSON is counted and left out. */
+    private suspend fun readNoteOrCountAsNotSent(pass: NotePass, stream: CloudStream, noteId: String): NoteToSend? =
         try {
-            pass.counts.writeUnlessUploadsRefused { apiClient.requestUploadUrl(pass.sessionToken, stream.spaceRef, itemId, sizeBytes) }
-        } catch (error: CloudApiException) {
-            if (error.code != CloudApiErrorCode.REQUEST_TOO_LARGE) throw error
+            withLocalDataLock { compileNoteToSend(pass, stream, noteId) }
+        } catch (_: NotePayloadSyncException) {
             pass.counts.notSentCount++
             null
         }
+
+    /** Reads a note and encrypts it after the local data lock is released; returns null when there is nothing to send. */
+    private suspend fun prepareNote(pass: NotePass, stream: CloudStream, noteId: String): EncryptedNoteToSend? {
+        val noteToSend = readNoteOrCountAsNotSent(pass, stream, noteId) ?: return null
+        val noteKey = noteKeys.noteKeyToSend(pass.streams, stream, noteToSend.itemId, noteToSend.keyParentId)
+        return EncryptedNoteToSend(
+            itemId = noteToSend.itemId,
+            itemType = noteToSend.itemType,
+            note = noteToSend.note,
+            blocks = noteToSend.blocks,
+            keyParentId = noteToSend.keyParentId,
+            noteKey = noteKey,
+            baseRevision = stream.rowsByItemId[noteToSend.itemId]?.revision ?: 0L,
+            encryptedNote = itemKeyManager.encryptContent(
+                content = noteToSend.noteJson.encodeToByteArray(),
+                itemKey = noteKey.openKey,
+                itemType = noteToSend.itemType,
+                itemId = noteToSend.itemId
+            )
+        )
+    }
+
+    /** Sends notes of one space in batches; their key parents must already be saved. */
+    private suspend fun sendNotes(pass: NotePass, stream: CloudStream, noteIds: List<String>) {
+        noteBatchSender.sendNotes(
+            sessionToken = pass.sessionToken,
+            stream = stream,
+            noteIds = noteIds,
+            counts = pass.counts,
+            prepareNote = { noteId -> prepareNote(pass, stream, noteId) },
+            takeInConflict = { sentNote, currentItem ->
+                takeInConflictingNote(pass, stream, sentNote.itemId, sentNote.itemType, currentItem)
+            }
+        )
+    }
 
     private suspend fun pushLocalDeletions(pass: NotePass) {
         val liveNoteRowsByLocalId = pass.streams
@@ -576,6 +550,7 @@ class CloudNoteSync(
         }
     }
 
+    /** Merges the Cloud's current note into the local one; with no Cloud copy, the next try sends it as a new item. */
     private suspend fun takeInConflictingNote(
         pass: NotePass,
         stream: CloudStream,
@@ -584,7 +559,7 @@ class CloudNoteSync(
         currentItem: CloudRemoteItem?
     ) {
         if (currentItem == null) {
-            stream.rowsByItemId[itemId]?.let { row -> stream.rowsByItemId[itemId] = row.copy(revision = 0L) }
+            stream.forgetRevisionOf(itemId)
             return
         }
         checkThisAppCanRead(currentItem)

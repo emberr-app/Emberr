@@ -356,6 +356,7 @@ class CloudListSync(
         return occurrenceChangesByStream
     }
 
+    /** Merges the Cloud's current list into the local one; with no Cloud copy, the next try sends it as a new item. */
     private suspend fun takeInConflictingList(
         pass: ListPass,
         stream: CloudStream,
@@ -364,7 +365,7 @@ class CloudListSync(
         counts: SyncPassCounts
     ) {
         if (currentItem == null) {
-            stream.rowsByItemId[itemId]?.let { row -> stream.rowsByItemId[itemId] = row.copy(revision = 0L) }
+            stream.forgetRevisionOf(itemId)
             return
         }
         checkThisAppCanRead(currentItem)

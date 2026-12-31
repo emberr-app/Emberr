@@ -1,3 +1,4 @@
+// Checks the exact JSON the app sends to Emberr Cloud and how it reads the answers.
 package com.emberr.domain.cloud.api
 
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
@@ -18,6 +19,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -255,6 +257,57 @@ class CloudApiClientTest {
         val conflictWithoutItem = conflictWithoutItemClient.deleteItem("session-token", 7, "note-1", baseRevision = 11)
 
         assertNull(assertIs<CloudWriteResult.Conflict>(conflictWithoutItem).currentItem)
+    }
+
+    /** The field names must match the server's, and every item sent must get a result, even one the answer leaves out. */
+    @Test
+    fun batchesSendTheServerFieldNamesAndReadOneResultPerItem() = runTest {
+        val pathsSent = mutableListOf<String>()
+        val bodiesSent = mutableListOf<JsonObject>()
+        val client = clientAnswering { request ->
+            pathsSent += request.url.encodedPath
+            bodiesSent += Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
+            val answer = if (request.url.encodedPath.endsWith("/upload-urls")) {
+                """{"results":[{"itemId":"note-1","objectKey":"items/7/note-1/ABC","uploadUrl":"http://storage.test/ABC","expiresAt":9},""" +
+                    """{"itemId":"note-2","code":"STORAGE_LIMIT_EXCEEDED","message":"full"}]}"""
+            } else {
+                """{"results":[{"itemId":"note-1","revision":12},{"itemId":"event-1","code":"CONFLICT","message":"changed"}]}"""
+            }
+            respond(answer, HttpStatusCode.OK, jsonHeaders)
+        }
+        val lockedKey = CloudEncryptedBytes(ByteArray(48) { 2 }, ByteArray(24) { 3 })
+        val inlineContent = CloudCommitContent.Inline(CloudEncryptedBytes(ByteArray(40) { 5 }, ByteArray(24) { 6 }))
+        val blobContent = CloudCommitContent.Blob("items/7/note-1/ABC", nonce = ByteArray(24) { 4 }, sizeBytes = 2048L)
+
+        val urls = client.requestUploadUrls(
+            sessionToken = "session-token",
+            spaceRef = 7,
+            uploads = listOf(CloudUploadToRequest("note-1", 2048L), CloudUploadToRequest("note-2", 1L))
+        )
+        val commits = client.commitItems(
+            sessionToken = "session-token",
+            spaceRef = 7,
+            items = listOf(
+                CloudItemToCommit("note-1", 11L, CloudItemType.NOTE, 1, "folder-1", lockedKey, blobContent),
+                CloudItemToCommit("event-1", 3L, CloudItemType.EVENT, 1, "account", lockedKey, inlineContent),
+                CloudItemToCommit("left-out", 0L, CloudItemType.EVENT, 1, "account", lockedKey, inlineContent)
+            )
+        )
+
+        assertEquals(listOf("/v1/spaces/7/upload-urls", "/v1/spaces/7/items"), pathsSent)
+        assertEquals("""{"items":[{"itemId":"note-1","sizeBytes":2048},{"itemId":"note-2","sizeBytes":1}]}""", bodiesSent[0].toString())
+        val sharedFields = setOf("itemId", "baseRevision", "itemType", "payloadVersion", "parentId", "encryptedKey", "encryptedKeyNonce")
+        val (noteSent, eventSent) = bodiesSent[1].getValue("items").jsonArray.map { item -> item.jsonObject }
+        assertEquals(sharedFields + setOf("objectKey", "blobNonce", "sizeBytes"), noteSent.keys)
+        assertEquals(sharedFields + setOf("inlinePayload", "inlinePayloadNonce"), eventSent.keys)
+        assertEquals("http://storage.test/ABC", assertIs<CloudBatchUploadUrlResult.HandedOut>(urls["note-1"]).uploadUrl.uploadUrl)
+        assertEquals(
+            CloudApiErrorCode.STORAGE_LIMIT_EXCEEDED,
+            assertIs<CloudBatchUploadUrlResult.Refused>(urls["note-2"]).error.code
+        )
+        assertEquals(12L, assertIs<CloudBatchCommitResult.Saved>(commits["note-1"]).revision)
+        assertNull(assertIs<CloudBatchCommitResult.Conflict>(commits["event-1"]).currentItem)
+        assertEquals(CloudApiErrorCode.UNKNOWN, assertIs<CloudBatchCommitResult.Refused>(commits["left-out"]).error.code)
     }
 
     @Test

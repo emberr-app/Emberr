@@ -1,3 +1,4 @@
+// The app-side models of what Emberr Cloud requests carry and answer.
 package com.emberr.domain.cloud.api
 
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
@@ -140,4 +141,48 @@ sealed class CloudWriteResult {
     class Saved(val revision: Long) : CloudWriteResult()
 
     class Conflict(val currentItem: CloudRemoteItem?) : CloudWriteResult()
+}
+
+/** One upload link to ask for in a batch. */
+class CloudUploadToRequest(val itemId: String, val sizeBytes: Long)
+
+/** What the server answered for one upload link of a batch. */
+sealed class CloudBatchUploadUrlResult {
+    /** The link the item's file can be uploaded to. */
+    class HandedOut(val uploadUrl: CloudUploadUrl) : CloudBatchUploadUrlResult()
+
+    /** Why this item got no link. */
+    class Refused(val error: CloudApiException) : CloudBatchUploadUrlResult()
+}
+
+/** An item's encrypted content: inside the request, or a file already uploaded through a link. */
+sealed class CloudCommitContent {
+    /** Small content sent inside the request itself. */
+    class Inline(val encryptedPayload: CloudEncryptedBytes) : CloudCommitContent()
+
+    /** Content in an uploaded file, found by its object key. */
+    class Blob(val objectKey: String, val nonce: ByteArray, val sizeBytes: Long) : CloudCommitContent()
+}
+
+/** One item to save in a batch, with the revision this device last saw. */
+class CloudItemToCommit(
+    val itemId: String,
+    val baseRevision: Long,
+    val itemType: CloudItemType,
+    val payloadVersion: Int,
+    val parentId: String?,
+    val lockedKey: CloudEncryptedBytes?,
+    val content: CloudCommitContent
+)
+
+/** What the server answered for one item of a batch commit. */
+sealed class CloudBatchCommitResult {
+    /** The item is saved under this revision. */
+    class Saved(val revision: Long) : CloudBatchCommitResult()
+
+    /** The Cloud copy changed since this device saw it; the current item is null when there is no copy. */
+    class Conflict(val currentItem: CloudRemoteItem?) : CloudBatchCommitResult()
+
+    /** Why the item was not saved, such as full storage. */
+    class Refused(val error: CloudApiException) : CloudBatchCommitResult()
 }

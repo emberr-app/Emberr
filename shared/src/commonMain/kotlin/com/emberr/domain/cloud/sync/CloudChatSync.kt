@@ -1,3 +1,4 @@
+// Sends and receives AI chats for Emberr Cloud.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.ChatSessionDao
@@ -194,6 +195,7 @@ class CloudChatSync(
             null
         }
 
+    /** Merges the Cloud's current chat into the local one; with no Cloud copy, the next try sends it as a new item. */
     private suspend fun takeInConflictingChat(
         stream: CloudStream,
         sessionId: String,
@@ -201,7 +203,7 @@ class CloudChatSync(
         counts: SyncPassCounts
     ) {
         if (currentItem == null) {
-            stream.rowsByItemId[sessionId]?.let { row -> stream.rowsByItemId[sessionId] = row.copy(revision = 0L) }
+            stream.forgetRevisionOf(sessionId)
             return
         }
         checkThisAppCanRead(currentItem)

@@ -50,6 +50,7 @@ private class LockedAnswer<T>(val value: T)
 internal suspend fun <T> withLocalDataLock(block: suspend () -> T): T =
     (withSyncCoordinatorWaitingAtMost(LOCAL_DATA_LOCK_MAX_WAIT) { LockedAnswer(block()) } ?: throw CloudLocalDataBusyException()).value
 
+/** One space's change stream, with the item records and opened keys known in this pass. */
 internal class CloudStream(
     val appSpaceId: String,
     val spaceRef: Long,
@@ -59,8 +60,15 @@ internal class CloudStream(
 ) {
     val isAccountStream: Boolean
         get() = appSpaceId == ACCOUNT_SPACE_ID
+
+    /** Makes the next try send the item as a new one, for when the Cloud holds no copy of it. */
+    fun forgetRevisionOf(itemId: String) {
+        val row = rowsByItemId[itemId]
+        if (row != null) rowsByItemId[itemId] = row.copy(revision = 0L)
+    }
 }
 
+/** What one sync pass received, sent and could not send, and why the server refuses uploads if it does. */
 internal class SyncPassCounts {
     var receivedCount = 0
     var sentCount = 0
@@ -68,6 +76,7 @@ internal class SyncPassCounts {
     var spacesChanged = false
     var uploadsRefusedReason: CloudUploadsRefusedReason? = null
 
+    /** Runs a write and returns its answer, or null once full storage or an ended trial stops all uploads. */
     suspend fun <Answer : Any> writeUnlessUploadsRefused(write: suspend () -> Answer): Answer? {
         if (uploadsRefusedReason != null) return null
         return try {
@@ -76,6 +85,17 @@ internal class SyncPassCounts {
             uploadsRefusedReason = uploadsRefusedReasonOf(error) ?: throw error
             null
         }
+    }
+
+    /** Records full storage, an ended trial or an item that is too large; returns false for any other error. */
+    fun recordExpectedRefusal(error: CloudApiException): Boolean {
+        val refusedReason = uploadsRefusedReasonOf(error)
+        when {
+            refusedReason != null -> uploadsRefusedReason = uploadsRefusedReason ?: refusedReason
+            error.code == CloudApiErrorCode.REQUEST_TOO_LARGE -> notSentCount++
+            else -> return false
+        }
+        return true
     }
 
     fun passResult(): CloudSyncResult =
@@ -96,6 +116,7 @@ internal fun checkThisAppCanRead(item: CloudRemoteItem) {
     }
 }
 
+/** An item's key, both opened and locked by its parent's key. */
 internal class StreamItemKey(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
 
 internal fun rowForPulledItem(
@@ -119,21 +140,23 @@ internal fun rowForPulledItem(
     )
 }
 
-/** The record of an item this device has just sent, whose key is locked by the stream's own key. */
+/** The record of an item this device has just sent; unless told otherwise, its key is locked by the stream's own key. */
 internal fun rowForSentItem(
     stream: CloudStream,
     itemId: String,
     itemType: CloudItemType,
     lockedKey: CloudEncryptedBytes,
     revision: Long,
-    syncedUpdatedAt: Long
+    syncedUpdatedAt: Long,
+    localId: String = itemId,
+    parentId: String = stream.appSpaceId
 ): CloudItemEntity =
     CloudItemEntity(
         spaceRef = stream.spaceRef,
         itemId = itemId,
         itemType = itemType.name,
-        localId = itemId,
-        parentId = stream.appSpaceId,
+        localId = localId,
+        parentId = parentId,
         encryptedKey = lockedKey.cipherText.toBase64(),
         encryptedKeyNonce = lockedKey.nonce.toBase64(),
         revision = revision,

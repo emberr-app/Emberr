@@ -48,6 +48,7 @@ internal fun HttpClientConfig<*>.configureForEmberrCloud() {
     }
 }
 
+/** Sends requests to the Emberr Cloud server and turns its answers into app models. */
 class CloudApiClient(
     private val httpClient: HttpClient,
     private val serverAddress: () -> String,
@@ -265,6 +266,36 @@ class CloudApiClient(
         )
     }
 
+    /** Asks for up to 100 upload links in one request and returns one result for every item asked for. */
+    suspend fun requestUploadUrls(
+        sessionToken: String,
+        spaceRef: Long,
+        uploads: List<CloudUploadToRequest>
+    ): Map<String, CloudBatchUploadUrlResult> {
+        val response = send(HttpMethod.Post, "spaces", spaceRef.toString(), "upload-urls", sessionToken = sessionToken) {
+            jsonBody(BatchUploadUrlsRequest(uploads.map { upload -> BatchUploadUrlJson(upload.itemId, upload.sizeBytes) }))
+        }
+        val resultsByItemId = response.readAnswer<BatchUploadUrlsResponse>().results.associateBy { it.itemId }
+        return uploads.associate { upload ->
+            upload.itemId to resultsByItemId[upload.itemId].toUploadUrlResult(response.status.value)
+        }
+    }
+
+    /** Saves up to 100 items of one space in one request and returns one result for every item sent. */
+    suspend fun commitItems(
+        sessionToken: String,
+        spaceRef: Long,
+        items: List<CloudItemToCommit>
+    ): Map<String, CloudBatchCommitResult> {
+        val response = send(HttpMethod.Post, "spaces", spaceRef.toString(), "items", sessionToken = sessionToken) {
+            jsonBody(CommitItemsRequest(items.map { item -> item.toJson() }))
+        }
+        val resultsByItemId = response.readAnswer<CommitItemsResponse>().results.associateBy { it.itemId }
+        return response.decodeBase64Fields {
+            items.associate { item -> item.itemId to resultsByItemId[item.itemId].toCommitResult(response.status.value) }
+        }
+    }
+
     suspend fun commitInlineItem(
         sessionToken: String,
         spaceRef: Long,
@@ -438,10 +469,10 @@ class CloudApiClient(
             throw CloudServerUnreachableException()
         }
 
+    /** Reads the error code from a refused answer. */
     private suspend fun HttpResponse.toCloudApiException(): CloudApiException {
         val errorCode = try {
-            val serverCode = cloudApiJson.decodeFromString<ErrorResponse>(bodyAsText()).code
-            CloudApiErrorCode.entries.firstOrNull { it.name == serverCode } ?: CloudApiErrorCode.UNKNOWN
+            cloudApiErrorCodeOf(cloudApiJson.decodeFromString<ErrorResponse>(bodyAsText()).code)
         } catch (_: SerializationException) {
             CloudApiErrorCode.UNKNOWN
         }

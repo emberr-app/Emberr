@@ -1,3 +1,4 @@
+// The exact JSON shapes of Emberr Cloud requests and answers, and their conversion to app models.
 package com.emberr.domain.cloud.api
 
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
@@ -217,6 +218,62 @@ internal class CommitBlobItemRequest(
     val sizeBytes: Long
 )
 
+/** The body that asks for the upload links of a batch. */
+@Serializable
+internal class BatchUploadUrlsRequest(val items: List<BatchUploadUrlJson>)
+
+/** One item of a batch that needs an upload link. */
+@Serializable
+internal class BatchUploadUrlJson(val itemId: String, val sizeBytes: Long)
+
+/** The answer with one link or refusal per item. */
+@Serializable
+internal class BatchUploadUrlsResponse(val results: List<BatchUploadUrlResultJson>)
+
+/** An upload link, or the code that says why this item got none. */
+@Serializable
+internal class BatchUploadUrlResultJson(
+    val itemId: String,
+    val objectKey: String? = null,
+    val uploadUrl: String? = null,
+    val expiresAt: Long? = null,
+    val code: String? = null
+)
+
+/** The body that saves a batch of items. */
+@Serializable
+internal class CommitItemsRequest(val items: List<BatchCommitItemJson>)
+
+/** One item of a batch, with either the inline payload fields or the blob fields filled in. */
+@Serializable
+internal data class BatchCommitItemJson(
+    val itemId: String,
+    val baseRevision: Long,
+    val itemType: String,
+    val payloadVersion: Int,
+    val parentId: String? = null,
+    val encryptedKey: String? = null,
+    val encryptedKeyNonce: String? = null,
+    val inlinePayload: String? = null,
+    val inlinePayloadNonce: String? = null,
+    val objectKey: String? = null,
+    val blobNonce: String? = null,
+    val sizeBytes: Long? = null
+)
+
+/** The answer with one saved revision or refusal per item. */
+@Serializable
+internal class CommitItemsResponse(val results: List<BatchCommitResultJson>)
+
+/** An item's new revision, or the code that says why it was refused, with the current item for a conflict. */
+@Serializable
+internal class BatchCommitResultJson(
+    val itemId: String,
+    val revision: Long? = null,
+    val code: String? = null,
+    val item: ItemJson? = null
+)
+
 @Serializable
 internal class DeleteItemRequest(val baseRevision: Long)
 
@@ -334,6 +391,53 @@ internal fun ItemJson.toCloudRemoteItem() = CloudRemoteItem(
     deleted = deleted,
     updatedAtMicroseconds = updatedAt
 )
+
+/** Fills in the inline or the blob fields, whichever the item's content needs. */
+internal fun CloudItemToCommit.toJson(): BatchCommitItemJson {
+    val itemWithoutContent = BatchCommitItemJson(
+        itemId = itemId,
+        baseRevision = baseRevision,
+        itemType = itemType.name,
+        payloadVersion = payloadVersion,
+        parentId = parentId,
+        encryptedKey = lockedKey?.cipherText?.toBase64(),
+        encryptedKeyNonce = lockedKey?.nonce?.toBase64()
+    )
+    return when (content) {
+        is CloudCommitContent.Inline -> itemWithoutContent.copy(
+            inlinePayload = content.encryptedPayload.cipherText.toBase64(),
+            inlinePayloadNonce = content.encryptedPayload.nonce.toBase64()
+        )
+        is CloudCommitContent.Blob -> itemWithoutContent.copy(
+            objectKey = content.objectKey,
+            blobNonce = content.nonce.toBase64(),
+            sizeBytes = content.sizeBytes
+        )
+    }
+}
+
+/** Reads one link of a batch; an item the server left out or half answered counts as refused. */
+internal fun BatchUploadUrlResultJson?.toUploadUrlResult(httpStatus: Int): CloudBatchUploadUrlResult {
+    if (this == null || objectKey == null || uploadUrl == null || expiresAt == null) {
+        return CloudBatchUploadUrlResult.Refused(CloudApiException(cloudApiErrorCodeOf(this?.code), httpStatus))
+    }
+    return CloudBatchUploadUrlResult.HandedOut(CloudUploadUrl(objectKey, uploadUrl, expiresAt))
+}
+
+/** Reads one commit of a batch; an item the server left out counts as refused. */
+internal fun BatchCommitResultJson?.toCommitResult(httpStatus: Int): CloudBatchCommitResult {
+    val savedRevision = this?.revision
+    val errorCode = cloudApiErrorCodeOf(this?.code)
+    return when {
+        savedRevision != null -> CloudBatchCommitResult.Saved(savedRevision)
+        errorCode == CloudApiErrorCode.CONFLICT -> CloudBatchCommitResult.Conflict(this?.item?.toCloudRemoteItem())
+        else -> CloudBatchCommitResult.Refused(CloudApiException(errorCode, httpStatus))
+    }
+}
+
+/** The app's error code for a server code; one this app doesn't know is UNKNOWN. */
+internal fun cloudApiErrorCodeOf(serverCode: String?): CloudApiErrorCode =
+    CloudApiErrorCode.entries.firstOrNull { it.name == serverCode } ?: CloudApiErrorCode.UNKNOWN
 
 internal fun MediaLockJson.toCloudRemoteMediaLock() = CloudRemoteMediaLock(
     mediaId = mediaId,

@@ -1,3 +1,4 @@
+// The decisions of Emberr Cloud sync that need no database or network: order, newer copies and what must be sent.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
@@ -19,6 +20,7 @@ fun localEditIsNewerThanTombstone(localUpdatedAtMillis: Long, tombstoneUpdatedAt
 fun tombstoneTimeInMillis(tombstoneUpdatedAtMicroseconds: Long): Long =
     tombstoneUpdatedAtMicroseconds / MICROSECONDS_PER_MILLISECOND
 
+/** Orders items so that every parent in the list comes before its children, even when parents form a loop. */
 fun <Item> parentsBeforeChildren(
     items: List<Item>,
     idOf: (Item) -> String,
@@ -27,6 +29,7 @@ fun <Item> parentsBeforeChildren(
     val itemsById = items.associateBy(idOf)
     val ordered = LinkedHashMap<String, Item>()
 
+    /** Adds the item once, after its parents; a parent already on this path is skipped. */
     fun addAfterItsParents(item: Item, idsOnThisPath: MutableSet<String>) {
         val id = idOf(item)
         if (id in ordered || !idsOnThisPath.add(id)) return
@@ -36,6 +39,24 @@ fun <Item> parentsBeforeChildren(
 
     items.forEach { item -> addAfterItsParents(item, mutableSetOf()) }
     return ordered.values.toList()
+}
+
+/** Groups items by depth, so that every parent in the list is in an earlier group than its children. */
+internal fun <Item> groupByParentLevel(
+    items: List<Item>,
+    idOf: (Item) -> String,
+    parentIdOf: (Item) -> String?
+): List<List<Item>> {
+    val levelById = HashMap<String, Int>()
+    val levels = mutableListOf<MutableList<Item>>()
+    parentsBeforeChildren(items, idOf, parentIdOf).forEach { item ->
+        val parentLevel = parentIdOf(item)?.let(levelById::get)
+        val level = if (parentLevel == null) 0 else parentLevel + 1
+        levelById[idOf(item)] = level
+        if (level == levels.size) levels += mutableListOf<Item>()
+        levels[level] += item
+    }
+    return levels
 }
 
 fun streamSpaceIdOf(note: NoteMetadataEntity): String =
