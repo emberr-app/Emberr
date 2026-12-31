@@ -40,7 +40,8 @@ class CloudLocalChanges(
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
     private val pluginSettingsRepository: PluginSettingsRepository,
-    private val newItemDefaultsRepository: NewItemDefaultsRepository
+    private val newItemDefaultsRepository: NewItemDefaultsRepository,
+    private val credentialKeyRecords: CloudCredentialKeyRecords
 ) {
 
     /** Whether anything on this device changed after the Cloud copy it last sent. */
@@ -105,6 +106,9 @@ class CloudLocalChanges(
             isNewerThanRow(ACCOUNT_SPACE_ID, payload.event.eventId, payload.newestUpdatedAt())
         }
         if (eventChanged) return true
+
+        val keyringRow = rowsBySpaceId[ACCOUNT_SPACE_ID]?.get(CREDENTIAL_KEYS_ITEM_ID)
+        if (credentialKeyRecords.hasUnsentKeys(keyringRow)) return true
 
         return localDeletesAreWaiting(rowsBySpaceId.values.flatMap { it.values })
     }

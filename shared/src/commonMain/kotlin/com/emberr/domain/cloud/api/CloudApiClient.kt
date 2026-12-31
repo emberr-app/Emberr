@@ -1,3 +1,4 @@
+// Sends every request the app makes to the Emberr Cloud server and turns the answers into app models.
 package com.emberr.domain.cloud.api
 
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
@@ -231,9 +232,11 @@ class CloudApiClient(
         return response.decodeBase64Fields { answer.spaces.map { it.toCloudRemoteSpace() } }
     }
 
-    suspend fun fetchChanges(sessionToken: String, spaceRef: Long, since: Long): CloudChanges {
+    /** One page of a space's changes after a revision, oldest first; without a limit the server picks the page size. */
+    suspend fun fetchChanges(sessionToken: String, spaceRef: Long, since: Long, limit: Int? = null): CloudChanges {
         val response = send(HttpMethod.Get, "spaces", spaceRef.toString(), "changes", sessionToken = sessionToken) {
             parameter("since", since)
+            if (limit != null) parameter("limit", limit)
         }
         val answer = response.readAnswer<ChangesResponse>()
         if (answer.resyncRequired) return CloudChanges.ResyncRequired(latest = answer.latest)

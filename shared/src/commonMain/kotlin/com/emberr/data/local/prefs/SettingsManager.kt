@@ -81,6 +81,11 @@ interface SettingsManager {
     fun getCloudServerAddress(): String
     fun saveCloudServerAddress(address: String)
 
+    /** The record of which credential key ids Emberr Cloud has; it never holds key values. */
+    fun getCloudCredentialKeyIdsRecord(): String?
+    /** Replaces the record of which credential key ids Emberr Cloud has. */
+    fun saveCloudCredentialKeyIdsRecord(record: String)
+
     fun getSyncAuthToken(): String
     fun saveSyncAuthToken(token: String)
 

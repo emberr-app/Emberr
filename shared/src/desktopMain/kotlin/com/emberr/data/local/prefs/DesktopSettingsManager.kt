@@ -234,6 +234,12 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
 
     override fun saveCloudServerAddress(address: String) = prefs.put(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, address)
 
+    /** Reads the record of credential key ids from the preferences file. */
+    override fun getCloudCredentialKeyIdsRecord(): String? = prefs.getOrNull(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS)
+
+    /** Writes the record of credential key ids to the preferences file. */
+    override fun saveCloudCredentialKeyIdsRecord(record: String) = prefs.put(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS, record)
+
     private fun saveSecureString(account: String, secret: String) {
         secretStore.writeSecret(SecretNamespace.AppSettings, account, secret)
     }

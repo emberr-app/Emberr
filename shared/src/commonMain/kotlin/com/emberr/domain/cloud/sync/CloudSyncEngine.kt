@@ -1,3 +1,4 @@
+// Runs a full Emberr Cloud sync: pulls and applies what changed, then sends this device's changes.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.CloudItemDao
@@ -71,6 +72,7 @@ private data class MediaLockPlace(val mediaId: String, val noteId: String)
 
 private class FolderKeyToSend(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
 
+/** Decides when a sync pass may run, runs it one at a time, and reports how it went. */
 class CloudSyncEngine(
     private val apiClient: CloudApiClient,
     private val accountStorage: CloudAccountStorage,
@@ -89,6 +91,7 @@ class CloudSyncEngine(
     private val listSync: CloudListSync,
     private val chatSync: CloudChatSync,
     private val eventSync: CloudCalendarEventSync,
+    private val credentialKeySync: CloudCredentialKeySync,
     private val mediaSync: CloudMediaSync,
     private val localChanges: CloudLocalChanges,
     private val selfHostConnectionState: SelfHostConnectionState,
@@ -101,6 +104,11 @@ class CloudSyncEngine(
     private val streamRecords = CloudStreamRecords(itemKeyManager, cloudItemDao)
     private val cloudCopyRemoval = CloudCopyRemovalCheck(
         latestSubscription = { accountRepository.accountDetails.value?.subscription },
+        forgetCloudSyncRecords = forgetCloudSyncRecords
+    )
+    private val missingSpacesRecovery = CloudMissingSpacesRecovery(
+        cloudSpaceDao = cloudSpaceDao,
+        refreshAndFindRemovedCloudCopy = ::refreshAndFindRemovedCloudCopy,
         forgetCloudSyncRecords = forgetCloudSyncRecords
     )
 
@@ -127,31 +135,40 @@ class CloudSyncEngine(
 
     suspend fun syncNow(): CloudSyncResult = runPass(waitForRunningPass = false)
 
+    /** Runs a pass when sync is allowed, recovers once from missing spaces, and starts the media pass after it. */
     private suspend fun runPass(waitForRunningPass: Boolean): CloudSyncResult = withContext(Dispatchers.IO) {
         if (anotherSyncMethodIsOn()) return@withContext rememberResult(CloudSyncResult.AnotherSyncMethodIsOn)
         cloudCopyRemovedResultOrNull()?.let { removed -> return@withContext rememberResult(removed) }
         if (!syncNetworkRule.isOnAllowedNetwork()) return@withContext rememberResult(CloudSyncResult.WaitingForAllowedNetwork)
+        val result = when (val outcome = missingSpacesRecovery.runPassAndRecoverOnce { runPassWithLock(waitForRunningPass) }) {
+            is CloudPassOutcome.AnotherPassIsRunning -> return@withContext CloudSyncResult.Busy
+            is CloudPassOutcome.Finished -> resultAfterCheckingTheSubscription(outcome.result, passError = null)
+            is CloudPassOutcome.Stopped -> resultAfterCheckingTheSubscription(resultForFailedPass(outcome.error), outcome.error)
+        }
+        rememberResult(result)
+        startMediaPassUnlessRunning()
+        result
+    }
+
+    /** Runs one pass while holding the pass lock, which is free again when this returns. */
+    private suspend fun runPassWithLock(waitForRunningPass: Boolean): CloudPassOutcome {
         if (waitForRunningPass) {
             CloudSyncPassLock.mutex.lock()
         } else if (!CloudSyncPassLock.mutex.tryLock()) {
-            return@withContext CloudSyncResult.Busy
+            return CloudPassOutcome.AnotherPassIsRunning
         }
-        val passOutcome = try {
+        return try {
             mutableStatus.update { it.copy(isSyncing = true) }
             noteRepository.waitUntilDailyNotesAreInAccount()
-            Result.success(syncWhilePassLockHeld())
+            CloudPassOutcome.Finished(syncWhilePassLockHeld())
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            Result.failure(error)
+            CloudPassOutcome.Stopped(error)
         } finally {
             CloudSyncPassLock.mutex.unlock()
             mutableStatus.update { it.copy(isSyncing = false) }
         }
-        val passResult = passOutcome.getOrElse { error -> resultForFailedPass(error) }
-        val result = rememberResult(resultAfterCheckingTheSubscription(passResult, passOutcome.exceptionOrNull()))
-        startMediaPassUnlessRunning()
-        result
     }
 
     private suspend fun cloudCopyRemovedResultOrNull(): CloudSyncResult.CloudCopyRemoved? {
@@ -159,11 +176,17 @@ class CloudSyncEngine(
         return cloudCopyRemoval.forgetRecordsIfCloudCopyRemoved()
     }
 
+    /** Swaps the result for CloudCopyRemoved when a refusal or a space not found came from an ended trial. */
     private suspend fun resultAfterCheckingTheSubscription(passResult: CloudSyncResult, passError: Throwable?): CloudSyncResult {
         val spaceWasNotFound = passError is CloudApiException && passError.code == CloudApiErrorCode.NOT_FOUND
         if (passResult !is CloudSyncResult.UploadsRefused && !spaceWasNotFound) return passResult
+        return refreshAndFindRemovedCloudCopy() ?: passResult
+    }
+
+    /** Asks the server for the subscription; when the cloud copy is gone, forgets the sync records and says since when. */
+    private suspend fun refreshAndFindRemovedCloudCopy(): CloudSyncResult.CloudCopyRemoved? {
         accountRepository.refreshAccountDetails()
-        return cloudCopyRemoval.forgetRecordsIfCloudCopyRemoved() ?: passResult
+        return cloudCopyRemoval.forgetRecordsIfCloudCopyRemoved()
     }
 
     suspend fun waitForRunningMediaPass() {
@@ -251,13 +274,14 @@ class CloudSyncEngine(
     private fun anotherSyncMethodIsOn(): Boolean =
         selfHostConnectionState.isConnected.value || syncPairingState.isPaired.value
 
+    /** Whether the server or this device has changes, or the server lost a space this device still has saved. */
     private suspend fun thereIsWorkToSync(): Boolean {
         val sessionToken = accountStorage.getSessionToken() ?: return false
-        val latestRevisionsBySpaceId = apiClient.fetchSyncState(sessionToken)
-            .associate { remoteSpace -> remoteSpace.clientSpaceId to remoteSpace.latestRevision }
+        val spacesOnServer = apiClient.fetchSyncState(sessionToken)
         val savedSpaces = cloudSpaceDao.getAllSpaces()
+        if (spaceRefsMissingOnServer(savedSpaces, spacesOnServer).isNotEmpty()) return true
         return cloudSyncHasWork(
-            latestRevisionsBySpaceId = latestRevisionsBySpaceId,
+            latestRevisionsBySpaceId = spacesOnServer.associate { it.clientSpaceId to it.latestRevision },
             lastRevisionsSeenBySpaceId = savedSpaces.associate { it.appSpaceId to it.lastRevisionSeen },
             localChangesAreWaiting = localChanges.areWaiting(savedSpaces)
         )
@@ -281,6 +305,7 @@ class CloudSyncEngine(
         return result
     }
 
+    /** Turns the error that stopped a pass into the result shown to the user, without the error's own text. */
     private suspend fun resultForFailedPass(error: Throwable): CloudSyncResult = when (error) {
         is CloudApiException -> when (error.code) {
             CloudApiErrorCode.INVALID_TOKEN -> try {
@@ -294,6 +319,8 @@ class CloudSyncEngine(
             CloudApiErrorCode.UPGRADE_REQUIRED -> CloudSyncResult.UpdateRequired
             else -> CloudSyncResult.Failed(CloudSyncProblem.CloudRefusedSync(error.code.toString()))
         }
+        is CloudSpacesMissingException ->
+            CloudSyncResult.Failed(CloudSyncProblem.CloudRefusedSync(CloudApiErrorCode.NOT_FOUND.toString()))
         is CloudServerUnreachableException -> CloudSyncResult.Failed(CloudSyncProblem.ServerUnreachable)
         is CloudBlobTransferException ->
             CloudSyncResult.Failed(CloudSyncProblem.StorageLinkRefused(error.httpStatus))
@@ -305,6 +332,7 @@ class CloudSyncEngine(
         else -> CloudSyncResult.Failed(CloudSyncProblem.SomethingWentWrong)
     }
 
+    /** One whole pass: pulls every stream, applies it, then sends; credential keys go before any note. */
     private suspend fun syncWhilePassLockHeld(): CloudSyncResult {
         val sessionToken = accountStorage.getSessionToken() ?: return CloudSyncResult.NotSignedIn
         val masterKey = accountStorage.getMasterKey() ?: return CloudSyncResult.NotSignedIn
@@ -327,6 +355,7 @@ class CloudSyncEngine(
         }
         itemsNotYetAppliedByStream.forEach { (stream, items) -> applyPulledSpaceAndFolders(stream, items, counts) }
         moveActiveSpaceIfSpacesChanged(counts)
+        credentialKeySync.syncKeys(sessionToken, itemsNotYetAppliedByStream, counts)
         noteSync.applyPulledNotes(sessionToken, streams, itemsNotYetAppliedByStream, counts)
         val listPass = listSync.applyPulledLists(itemsNotYetAppliedByStream, counts)
         chatSync.applyPulledChats(itemsNotYetAppliedByStream, counts)
@@ -380,6 +409,7 @@ class CloudSyncEngine(
         counts.spacesChanged = false
     }
 
+    /** Registers spaces Cloud lacks and saves ones new to this device; stops when a saved space is gone from the server. */
     private suspend fun registerAndOpenStreams(sessionToken: String, masterKey: ByteArray, counts: SyncPassCounts): List<CloudStream> {
         val registeredSpaceIds = cloudSpaceDao.getAllSpaces().map { it.appSpaceId }.toMutableSet()
         val spaceIdsToRegister = spaceDao.getAllSpacesOnce().map { it.spaceId }.filter { it != ACCOUNT_SPACE_ID } + ACCOUNT_SPACE_ID
@@ -388,7 +418,10 @@ class CloudSyncEngine(
             registeredSpaceIds += appSpaceId
         }
 
-        apiClient.fetchSyncState(sessionToken).forEach { remoteSpace ->
+        val spacesOnServer = apiClient.fetchSyncState(sessionToken)
+        val missingSpaceRefs = spaceRefsMissingOnServer(cloudSpaceDao.getAllSpaces(), spacesOnServer)
+        if (missingSpaceRefs.isNotEmpty()) throw CloudSpacesMissingException(missingSpaceRefs)
+        spacesOnServer.forEach { remoteSpace ->
             if (remoteSpace.kind == null) throw CloudUpdateRequiredException()
             if (remoteSpace.clientSpaceId !in registeredSpaceIds) {
                 cloudSpaceDao.upsertSpace(

@@ -1,3 +1,4 @@
+// The change streams of one sync pass: their item records, keys, counts and readable payload versions.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.CloudItemDao
@@ -19,6 +20,7 @@ internal const val SPACE_AND_FOLDER_PAYLOAD_VERSION = 1
 internal const val LISTS_PAYLOAD_VERSION = 2
 internal const val CHAT_PAYLOAD_VERSION = 1
 internal const val EVENT_PAYLOAD_VERSION = 1
+internal const val CREDENTIAL_KEYS_PAYLOAD_VERSION = 1
 internal const val MAX_COMMIT_TRIES_PER_ITEM = 3
 
 private val LOCAL_DATA_LOCK_MAX_WAIT = 10.seconds
@@ -31,7 +33,8 @@ private val highestPayloadVersionThisAppReads = mapOf(
     CloudItemType.CHAT to CHAT_PAYLOAD_VERSION,
     CloudItemType.SPACE_LISTS to LISTS_PAYLOAD_VERSION,
     CloudItemType.ACCOUNT_LISTS to LISTS_PAYLOAD_VERSION,
-    CloudItemType.EVENT to EVENT_PAYLOAD_VERSION
+    CloudItemType.EVENT to EVENT_PAYLOAD_VERSION,
+    CloudItemType.CREDENTIAL_KEYS to CREDENTIAL_KEYS_PAYLOAD_VERSION
 )
 
 internal class CloudUpdateRequiredException : Exception("Emberr Cloud holds data this version of the app cannot read")
@@ -115,6 +118,28 @@ internal fun rowForPulledItem(
         isDeleted = item.deleted
     )
 }
+
+/** The record of an item this device has just sent, whose key is locked by the stream's own key. */
+internal fun rowForSentItem(
+    stream: CloudStream,
+    itemId: String,
+    itemType: CloudItemType,
+    lockedKey: CloudEncryptedBytes,
+    revision: Long,
+    syncedUpdatedAt: Long
+): CloudItemEntity =
+    CloudItemEntity(
+        spaceRef = stream.spaceRef,
+        itemId = itemId,
+        itemType = itemType.name,
+        localId = itemId,
+        parentId = stream.appSpaceId,
+        encryptedKey = lockedKey.cipherText.toBase64(),
+        encryptedKeyNonce = lockedKey.nonce.toBase64(),
+        revision = revision,
+        syncedUpdatedAt = syncedUpdatedAt,
+        isDeleted = false
+    )
 
 internal fun CloudItemEntity.lockedKeyOrNull(): CloudEncryptedBytes? {
     val cipherText = encryptedKey ?: return null
