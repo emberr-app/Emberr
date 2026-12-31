@@ -683,7 +683,7 @@ class SyncRepositoryImpl(
                         }
                         RemoteChangeOutcome.APPLIED
                     } catch (e: SerializationException) {
-                        LanSyncLog.e("applyRemoteChanges: could not read change for ${envelope.entityId}, keeping it to retry after an app update: ${e.message}", e)
+                        LanSyncLog.e("applyRemoteChanges: could not read change for ${envelope.entityId}, keeping it to retry after an app update (${e::class.simpleName})")
                         RemoteChangeOutcome.CANNOT_BE_READ
                     } catch (e: Exception) {
                         LanSyncLog.e("applyRemoteChanges: failed to apply change for ${envelope.entityId}, keeping it to retry on the next sync: ${e.message}", e)
@@ -805,6 +805,7 @@ class SyncRepositoryImpl(
             }
     }
 
+    /** Reads the saved changes that are due for another try and deletes the ones that cannot be read. */
     private suspend fun loadChangesReadyToRetry(currentAppVersion: String): List<ChangeWaitingToRetry> =
         try {
             unappliedSyncChangeDao.getChangesReadyToRetry(
@@ -818,7 +819,7 @@ class SyncRepositoryImpl(
                             if (waitingChange.failedOnAppVersion == currentAppVersion) waitingChange.failedAttempts else 0
                     )
                 } catch (e: SerializationException) {
-                    LanSyncLog.e("applyRemoteChanges: dropping unreadable waiting change for ${waitingChange.entityId}", e)
+                    LanSyncLog.e("applyRemoteChanges: dropping unreadable waiting change for ${waitingChange.entityId} (${e::class.simpleName})")
                     unappliedSyncChangeDao.deleteChange(waitingChange.entityType, waitingChange.entityId)
                     null
                 }

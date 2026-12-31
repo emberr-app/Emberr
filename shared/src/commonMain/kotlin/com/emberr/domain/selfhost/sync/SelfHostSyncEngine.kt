@@ -114,6 +114,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import okio.ByteString.Companion.encodeUtf8
@@ -1382,11 +1383,7 @@ class SelfHostSyncEngine(
         }
     }
 
-    // API provider configs are few (one per ExternalAiProvider entry) and small, so they sync as a
-    // single whole-file JSON blob, merged provider-by-provider by "last-write-wins" on updatedAt -
-    // the same approach as folders/categories above. Deletions use a dedicated tombstone table
-    // (rather than an in-place isDeleted flag) since the config itself lives in encrypted key/value
-    // storage, not a Room table we can just flag a row on.
+    /** Merges AI provider configs and their deletions with the single file on the server; the newest change per provider wins. */
     private suspend fun reconcileApiConfigs() {
         try {
             val localConfigsByProvider = ExternalAiProvider.entries.associateWith { aiSettingsRepository.getProviderConfig(it) }
@@ -1452,11 +1449,14 @@ class SelfHostSyncEngine(
             SelfHostSyncLog.d("ApiConfigSync: remote api_configs.json changed concurrently, will retry next cycle")
         } catch (cause: CancellationException) {
             throw cause
+        } catch (cause: SerializationException) {
+            SelfHostSyncLog.e("ApiConfigSync: failed to sync api configs, the JSON could not be read (${cause::class.simpleName})")
         } catch (cause: Exception) {
             SelfHostSyncLog.e("ApiConfigSync: failed to sync api configs: ${cause.message}", cause)
         }
     }
 
+    /** Saves credential keys missing on this device and uploads the ones missing on the server. */
     private suspend fun reconcileCredentialKeys() {
         try {
             val localKeys = credentialVault.allReadableKeys()
@@ -1497,6 +1497,8 @@ class SelfHostSyncEngine(
             SelfHostSyncLog.d("CredentialKeySync: remote credential_keys.json changed concurrently, will retry next cycle")
         } catch (cause: CancellationException) {
             throw cause
+        } catch (cause: SerializationException) {
+            SelfHostSyncLog.e("CredentialKeySync: failed to sync credential keys, the JSON could not be read (${cause::class.simpleName})")
         } catch (cause: Exception) {
             SelfHostSyncLog.e("CredentialKeySync: failed to sync credential keys: ${cause.message}", cause)
         }
