@@ -128,6 +128,12 @@ The reminders and duration new events and to-dos start with are rows in `new_ite
 
 LAN sends one `NEW_ITEM_DEFAULT` envelope per changed row. Self-host uses `new_item_defaults.json`. Cloud puts the rows in the account lists item as `newItemDefaults`. Restoring a backup doesn't bring them back.
 
+## Credential keys
+
+The keys that unlock credentials cards merge by key id and are only ever added. No sync deletes or replaces a key on a device, and what gets sent is decided by key ids, never by a key's time.
+
+LAN sends one `CREDENTIAL_KEY` envelope per key. Self-host uses `credential_keys.json`. Cloud uses one inline `CREDENTIAL_KEYS` item in the account stream (`CREDENTIAL_KEYS_PAYLOAD_VERSION` 1), synced before any note. Cloud always sends its own list plus the keys it lacks, so a device that cannot read its keys never shortens the list. Backups carry the keys, and restoring one adds them.
+
 ## When the merge runs
 
 | Situation | What happens |
