@@ -16,6 +16,7 @@ private val FILES_HOLDING_THE_CLOUD_ACCOUNT = setOf("settings.properties", "secr
 private val SETTINGS_KEPT_WITH_THE_CLOUD_ACCOUNT = setOf(
     SyncConstants.KEY_CLOUD_SERVER_ADDRESS,
     SyncConstants.KEY_CLOUD_UNLOCKED,
+    SyncConstants.KEY_CLOUD_SHOWN_EMAIL,
     SyncConstants.KEY_ONBOARDING_COMPLETED
 )
 

@@ -20,8 +20,6 @@
     <string name="daily_next">Próximo</string>
     <string name="daily_open_calendar">Abrir calendário</string>
     <string name="daily_calendar">Calendário</string>
-    <string name="daily_settings">Configurações</string>
-    <string name="daily_more_settings">Mais configurações</string>
     <string name="daily_click_to_write_your_thoughts">Clique para escrever seus pensamentos</string>
     <string name="daily_tap_to_write_your_thoughts">Toque para escrever seus pensamentos</string>
 </resources>

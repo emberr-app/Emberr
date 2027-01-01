@@ -20,8 +20,6 @@
     <string name="daily_next">Sonraki</string>
     <string name="daily_open_calendar">Takvimi aç</string>
     <string name="daily_calendar">Takvim</string>
-    <string name="daily_settings">Ayarlar</string>
-    <string name="daily_more_settings">Diğer ayarlar</string>
     <string name="daily_click_to_write_your_thoughts">Düşüncelerinizi yazmak için tıklayın</string>
     <string name="daily_tap_to_write_your_thoughts">Düşüncelerinizi yazmak için dokunun</string>
 </resources>

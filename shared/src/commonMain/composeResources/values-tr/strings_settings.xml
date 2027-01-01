@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Kendi sunucunuz yalnızca seçtiğiniz ağ üzerinden eşitler.</string>
     <string name="settings_sync_with">Eşitleme yöntemi</string>
     <string name="settings_sync_with_footnote">Aynı anda yalnızca biri açık olabilir. Emberr geçiş yapmadan önce sorar.</string>
+    <string name="settings_sync_with_cloud_footnote">Geçiş yapınca bu cihazda oturumunuz kapanır.</string>
     <string name="settings_switch_sync_title">%1$s yöntemine geçilsin mi?</string>
     <string name="settings_switch_sync_failed">Geçiş yapılamadı. Tekrar deneyin.</string>
     <string name="settings_group_network">Ağ</string>
     <string name="settings_group_advanced">Gelişmiş</string>
     <string name="settings_self_host_set_up">Sunucuyu kur</string>
     <string name="settings_self_host_server_settings">Sunucu ayarları</string>
-    <string name="settings_cloud_log_in">Giriş yap veya hesap oluştur</string>
 
     <string name="settings_lan_sync_paired_desktop">Eşlendi. Telefonunuz LAN üzerinden bağlandığında bu masaüstü otomatik olarak eşitlenir.</string>
     <string name="settings_sync_now">Şimdi eşitle</string>

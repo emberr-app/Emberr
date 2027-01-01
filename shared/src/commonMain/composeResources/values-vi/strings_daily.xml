@@ -20,8 +20,6 @@
     <string name="daily_next">Sau</string>
     <string name="daily_open_calendar">Mở lịch</string>
     <string name="daily_calendar">Lịch</string>
-    <string name="daily_settings">Cài đặt</string>
-    <string name="daily_more_settings">Cài đặt khác</string>
     <string name="daily_click_to_write_your_thoughts">Nhấp để viết suy nghĩ của bạn</string>
     <string name="daily_tap_to_write_your_thoughts">Nhấn để viết suy nghĩ của bạn</string>
 </resources>

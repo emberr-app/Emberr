@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">Sunucu adresi</string>
     <string name="cloud_server_address_invalid">http:// veya https:// ile başlayan bir adres girin, örneğin http://localhost:8080.</string>
     <string name="cloud_server_address_saved">Sunucu adresi kaydedildi</string>
 
-    <string name="cloud_welcome_hint">Notlarınızı uçtan uca şifrelemeyle cihazlarınız arasında eşitleyin. Onları yalnızca sizin cihazlarınız okuyabilir.</string>
+    <string name="cloud_not_now">Şimdi değil</string>
+    <string name="cloud_welcome_lead">Uçtan uca şifreli.</string>
+    <string name="cloud_welcome_headline">Notlarınız, her yerde.</string>
+    <string name="cloud_sign_up_lead">Hesap oluşturun.</string>
+    <string name="cloud_email_headline">E-posta adresiniz nedir?</string>
+    <string name="cloud_code_sent_to">Kod %1$s adresine gönderildi</string>
+    <string name="cloud_password_headline">Bir şifre seçin.</string>
+    <string name="cloud_save_words_lead">Şifrenizi unutursanız geri dönmenin tek yolu.</string>
+    <string name="cloud_save_words_headline">Bu 24 kelimeyi kaydedin.</string>
+    <string name="cloud_log_in_lead">Tekrar hoş geldiniz.</string>
+    <string name="cloud_log_in_headline">Giriş yapın.</string>
+    <string name="cloud_reset_lead">Size e-postayla bir kod göndereceğiz.</string>
+    <string name="cloud_reset_headline">Şifrenizi sıfırlayın.</string>
+    <string name="cloud_enter_words_headline">24 kelimenizi girin.</string>
+    <string name="cloud_new_password_lead">Neredeyse bitti.</string>
+    <string name="cloud_new_password_headline">Yeni bir şifre belirleyin.</string>
+    <string name="cloud_log_in_or_sign_up">Giriş yap veya kaydol</string>
+    <string name="cloud_storage">Depolama</string>
+    <string name="cloud_up_to_date">Güncel</string>
+    <string name="cloud_other_devices">Diğer cihazlar</string>
+
     <string name="cloud_create_account">Hesap oluştur</string>
     <string name="cloud_log_in">Giriş yap</string>
     <string name="cloud_send_code">Kod gönder</string>
     <string name="cloud_send_new_code">Yeni kod gönder</string>
     <string name="cloud_continue">Devam</string>
     <string name="cloud_done">Bitti</string>
-    <string name="cloud_password_not_stored_hint">Bu şifreyi saklamıyoruz; unutursanız notlarınızın şifresini çözemeyiz.</string>
     <string name="cloud_recovery_words">Kurtarma kelimeleri</string>
-    <string name="cloud_recovery_words_explanation">Şifrenizi unutursanız hesabınıza geri dönmenin tek yolu bu 24 kelimedir. Bunları saklamıyoruz, bu yüzden güvenli bir yere kaydedin.</string>
-    <string name="cloud_recovery_words_warning">Şifreniz ve bu kelimeler olmadan bulut notlarınız kurtarılamaz.</string>
-    <string name="cloud_recovery_words_saved_checkbox">Bu kelimeleri güvenli bir yere kaydettim</string>
+    <string name="cloud_recovery_words_saved_checkbox">Bu kelimeleri kaydettim</string>
     <string name="cloud_copy_words">Kelimeleri kopyala</string>
     <string name="cloud_recovery_words_copied">Kurtarma kelimeleri kopyalandı</string>
     <string name="cloud_forgot_password">Şifremi unuttum</string>
-    <string name="cloud_recovery_email_hint">Hesabınızın e-posta adresini girin. Size bir kod göndereceğiz.</string>
-    <string name="cloud_recovery_other_device_hint">Başka bir cihazda oturum açık mı? Şifrenizi orada değiştirin.</string>
-    <string name="cloud_recovery_words_entry_hint">Hesabınızı oluştururken kaydettiğiniz 24 kurtarma kelimesini girin.</string>
     <string name="cloud_recovery_words_placeholder">24 kurtarma kelimeniz</string>
-    <string name="cloud_set_new_password">Yeni şifre belirleyin</string>
-    <string name="cloud_new_password_hint">Notlarınızı şifrelemek için kullanabileceğimiz yeni bir şifre girin.</string>
     <string name="cloud_reset_password">Şifreyi sıfırla</string>
     <string name="cloud_sign_out_other_devices_title">Diğer cihazlarda oturumu kapat</string>
     <string name="cloud_sign_out_other_devices_message">Birinin şifrenizi bildiğinden şüpheleniyorsanız, hesabınızı kullanan diğer tüm cihazların oturumunu kapatabilirsiniz.</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">Oturumu kapatma</string>
 
     <string name="cloud_account">Hesap</string>
-    <string name="cloud_signed_in_as">Oturum açan: %1$s</string>
     <string name="cloud_loading_storage_used">Kullanılan alan yükleniyor...</string>
     <string name="cloud_sync">Eşitleme</string>
     <string name="cloud_syncing">Eşitleniyor...</string>
-    <string name="cloud_last_synced">Son eşitleme: %1$s</string>
     <string name="cloud_sync_explanation">Alanları, klasörleri, notları, listeleri, sohbetleri ve medyayı gönderir ve alır.</string>
     <string name="cloud_sync_now">Şimdi eşitle</string>
     <string name="cloud_media">Medya</string>
     <string name="cloud_media_last_checked">Medya son kontrol: %1$s</string>
     <string name="cloud_devices">Cihazlar</string>
     <string name="cloud_loading_devices">Cihazlar yükleniyor...</string>
-    <string name="cloud_tap_device_to_sign_out">Oturumunu kapatmak için bir cihaza dokunun.</string>
+    <string name="cloud_tap_device_to_sign_out">Oturumu kapatmak için dokunun.</string>
     <string name="cloud_sign_out_of_this_device">Bu cihazda oturumu kapat</string>
-    <string name="cloud_manage_account">Hesabı yönet</string>
     <string name="cloud_change_password">Şifreyi değiştir</string>
     <string name="cloud_change_email">E-postayı değiştir</string>
     <string name="cloud_recovery_words_lock_description">Kurtarma kelimelerinizi görmek için kimliğinizi doğrulayın</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">Şifre gücü: Zayıf</string>
     <string name="cloud_password_strength_moderate">Şifre gücü: Orta</string>
     <string name="cloud_password_strength_strong">Şifre gücü: Güçlü</string>
-    <string name="cloud_code_sent">%1$s adresine bir kod gönderdik. Gelen kutunuzu (ve istenmeyen klasörünü) kontrol edin.</string>
     <string name="cloud_new_code_sent">%1$s adresine yeni bir kod gönderdik.</string>
     <string name="cloud_please_wait">Lütfen bekleyin...</string>
 

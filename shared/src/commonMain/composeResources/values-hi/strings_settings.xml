@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">अपना सर्वर सिर्फ़ आपके चुने नेटवर्क पर सिंक करता है।</string>
     <string name="settings_sync_with">सिंक का तरीका</string>
     <string name="settings_sync_with_footnote">एक समय में सिर्फ़ एक चालू रह सकता है। बदलने से पहले Emberr आपसे पूछता है।</string>
+    <string name="settings_sync_with_cloud_footnote">बदलने पर आप इस डिवाइस से साइन आउट हो जाएँगे।</string>
     <string name="settings_switch_sync_title">%1$s पर स्विच करें?</string>
     <string name="settings_switch_sync_failed">बदला नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="settings_group_network">नेटवर्क</string>
     <string name="settings_group_advanced">एडवांस्ड</string>
     <string name="settings_self_host_set_up">सर्वर सेट अप करें</string>
     <string name="settings_self_host_server_settings">सर्वर सेटिंग</string>
-    <string name="settings_cloud_log_in">लॉग इन करें या अकाउंट बनाएँ</string>
 
     <string name="settings_lan_sync_paired_desktop">पेयर हो गया। जब भी आपका फ़ोन LAN पर जुड़ता है, यह डेस्कटॉप अपने-आप सिंक हो जाता है।</string>
     <string name="settings_sync_now">अभी सिंक करें</string>

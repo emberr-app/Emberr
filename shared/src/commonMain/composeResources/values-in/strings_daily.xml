@@ -20,8 +20,6 @@
     <string name="daily_next">Berikutnya</string>
     <string name="daily_open_calendar">Buka kalender</string>
     <string name="daily_calendar">Kalender</string>
-    <string name="daily_settings">Setelan</string>
-    <string name="daily_more_settings">Setelan lainnya</string>
     <string name="daily_click_to_write_your_thoughts">Klik untuk menulis pikiran Anda</string>
     <string name="daily_tap_to_write_your_thoughts">Ketuk untuk menulis pikiran Anda</string>
 </resources>

@@ -22,6 +22,7 @@ import com.emberr.presentation.EXPANDED_BOTTOM_BAR_PILL_HEIGHT
 import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.settings.plugins.titleResource
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.cloud_account
 import emberr.shared.generated.resources.settings_ai_features
 import emberr.shared.generated.resources.settings_app_lock
 import emberr.shared.generated.resources.settings_auto_hide_title_bar
@@ -33,7 +34,6 @@ import emberr.shared.generated.resources.settings_credential_storage
 import emberr.shared.generated.resources.settings_custom_title_bar
 import emberr.shared.generated.resources.settings_daily_notes
 import emberr.shared.generated.resources.settings_daily_quote
-import emberr.shared.generated.resources.settings_emberr_cloud
 import emberr.shared.generated.resources.settings_export_backup
 import emberr.shared.generated.resources.settings_first_day_of_week
 import emberr.shared.generated.resources.settings_font_size
@@ -66,6 +66,7 @@ import emberr.shared.generated.resources.settings_update_check_now
 import emberr.shared.generated.resources.router2
 import emberr.shared.generated.resources.server
 import emberr.shared.generated.resources.settings_update_check_on_launch
+import emberr.shared.generated.resources.user2
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -88,6 +89,8 @@ internal sealed interface SettingsSearchTarget {
     data class Section(val section: SettingsSection) : SettingsSearchTarget
     /** A row on the first settings screen. */
     data class HomeRow(val row: SettingsHomeRow) : SettingsSearchTarget
+    /** The account page. */
+    data object Account : SettingsSearchTarget
 }
 
 /** One row in the list of search results. */
@@ -160,11 +163,9 @@ private val appUpdateSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.GENERAL, Res.string.settings_update_check_now, Res.string.settings_update_check_on_launch)
 }
 
-private val cloudSearchEntries = listOf(SettingsSearchEntry(Res.string.settings_emberr_cloud, SettingsSection.SYNC))
-
 /** Finds the pages, settings and rows whose name contains the typed text. */
 @Composable
-internal fun settingsSearchResults(query: String, isCloudAvailable: Boolean): List<SettingsSearchResult> {
+internal fun settingsSearchResults(query: String, isAccountAvailable: Boolean): List<SettingsSearchResult> {
     val donateSections = if (showsDonatePage()) listOf(SettingsSection.DONATE) else emptyList()
     val sectionResults = (settingsSectionGroups.flatten() + donateSections).map { section ->
         SettingsSearchResult(
@@ -175,8 +176,7 @@ internal fun settingsSearchResults(query: String, isCloudAvailable: Boolean): Li
         )
     }
     val updateEntries = if (showsAppUpdateSettings()) appUpdateSearchEntries else emptyList()
-    val cloudEntries = if (isCloudAvailable) cloudSearchEntries else emptyList()
-    val settingResults = (settingsSearchEntries + cloudEntries + updateEntries).map { entry ->
+    val settingResults = (settingsSearchEntries + updateEntries).map { entry ->
         SettingsSearchResult(
             title = stringResource(entry.titleResource),
             icon = entry.icon,
@@ -192,8 +192,15 @@ internal fun settingsSearchResults(query: String, isCloudAvailable: Boolean): Li
             target = SettingsSearchTarget.HomeRow(row)
         )
     }
+    val accountResult = SettingsSearchResult(
+        title = stringResource(Res.string.cloud_account),
+        icon = Res.drawable.user2,
+        trailingLabel = null,
+        target = SettingsSearchTarget.Account
+    )
+    val accountResults = if (isAccountAvailable) listOf(accountResult) else emptyList()
     val trimmedQuery = query.trim()
-    return (sectionResults + settingResults + homeRowResults)
+    return (accountResults + sectionResults + settingResults + homeRowResults)
         .filter { result -> trimmedQuery.isNotEmpty() && result.title.contains(trimmedQuery, ignoreCase = true) }
         .distinctBy { result -> result.title to result.target }
 }

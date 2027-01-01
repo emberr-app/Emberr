@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">サーバーアドレス</string>
     <string name="cloud_server_address_invalid">http://またはhttps://で始まるアドレスを入力してください（例: http://localhost:8080）。</string>
     <string name="cloud_server_address_saved">サーバーアドレスを保存しました</string>
 
-    <string name="cloud_welcome_hint">エンドツーエンド暗号化でデバイス間のメモを同期します。メモを読めるのはご自身のデバイスだけです。</string>
+    <string name="cloud_not_now">あとで</string>
+    <string name="cloud_welcome_lead">エンドツーエンドで暗号化。</string>
+    <string name="cloud_welcome_headline">ノートを、どこでも。</string>
+    <string name="cloud_sign_up_lead">アカウントを作成。</string>
+    <string name="cloud_email_headline">メールアドレスは？</string>
+    <string name="cloud_code_sent_to">%1$sにコードを送信しました</string>
+    <string name="cloud_password_headline">パスワードを決めましょう。</string>
+    <string name="cloud_save_words_lead">パスワードを忘れたときに戻る唯一の方法です。</string>
+    <string name="cloud_save_words_headline">この24個の単語を保管。</string>
+    <string name="cloud_log_in_lead">おかえりなさい。</string>
+    <string name="cloud_log_in_headline">ログイン。</string>
+    <string name="cloud_reset_lead">コードをメールでお送りします。</string>
+    <string name="cloud_reset_headline">パスワードをリセット。</string>
+    <string name="cloud_enter_words_headline">24個の単語を入力。</string>
+    <string name="cloud_new_password_lead">あと少しです。</string>
+    <string name="cloud_new_password_headline">新しいパスワードを設定。</string>
+    <string name="cloud_log_in_or_sign_up">ログインまたは新規登録</string>
+    <string name="cloud_storage">ストレージ</string>
+    <string name="cloud_up_to_date">最新の状態です</string>
+    <string name="cloud_other_devices">他のデバイス</string>
+
     <string name="cloud_create_account">アカウントを作成</string>
     <string name="cloud_log_in">ログイン</string>
     <string name="cloud_send_code">コードを送信</string>
     <string name="cloud_send_new_code">新しいコードを送信</string>
     <string name="cloud_continue">続ける</string>
     <string name="cloud_done">完了</string>
-    <string name="cloud_password_not_stored_hint">このパスワードは保存されません。忘れた場合、メモを復号できなくなります。</string>
     <string name="cloud_recovery_words">復元用の単語</string>
-    <string name="cloud_recovery_words_explanation">パスワードを忘れた場合、アカウントに戻る唯一の方法はこの24個の単語です。単語は保存されないため、安全な場所に保管してください。</string>
-    <string name="cloud_recovery_words_warning">パスワードとこれらの単語がないと、クラウドのメモは復元できません。</string>
-    <string name="cloud_recovery_words_saved_checkbox">これらの単語を安全な場所に保管しました</string>
+    <string name="cloud_recovery_words_saved_checkbox">これらの単語を保管しました</string>
     <string name="cloud_copy_words">単語をコピー</string>
     <string name="cloud_recovery_words_copied">復元用の単語をコピーしました</string>
     <string name="cloud_forgot_password">パスワードを忘れた場合</string>
-    <string name="cloud_recovery_email_hint">アカウントのメールアドレスを入力してください。コードをお送りします。</string>
-    <string name="cloud_recovery_other_device_hint">別のデバイスでサインインしていますか？そのデバイスでパスワードを変更してください。</string>
-    <string name="cloud_recovery_words_entry_hint">アカウント作成時に保管した24個の復元用の単語を入力してください。</string>
     <string name="cloud_recovery_words_placeholder">24個の復元用の単語</string>
-    <string name="cloud_set_new_password">新しいパスワードを設定</string>
-    <string name="cloud_new_password_hint">メモの暗号化に使う新しいパスワードを入力してください。</string>
     <string name="cloud_reset_password">パスワードをリセット</string>
     <string name="cloud_sign_out_other_devices_title">他のデバイスからサインアウト</string>
     <string name="cloud_sign_out_other_devices_message">パスワードを誰かに知られた可能性がある場合は、このアカウントを使っている他のすべてのデバイスを強制的にサインアウトできます。</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">サインアウトしない</string>
 
     <string name="cloud_account">アカウント</string>
-    <string name="cloud_signed_in_as">%1$sでサインイン中</string>
     <string name="cloud_loading_storage_used">使用容量を読み込み中...</string>
     <string name="cloud_sync">同期</string>
     <string name="cloud_syncing">同期中...</string>
-    <string name="cloud_last_synced">最終同期: %1$s</string>
     <string name="cloud_sync_explanation">スペース、フォルダ、メモ、リスト、チャット、メディアを送受信します。</string>
     <string name="cloud_sync_now">今すぐ同期</string>
     <string name="cloud_media">メディア</string>
     <string name="cloud_media_last_checked">メディアの最終確認: %1$s</string>
     <string name="cloud_devices">デバイス</string>
     <string name="cloud_loading_devices">デバイスを読み込み中...</string>
-    <string name="cloud_tap_device_to_sign_out">デバイスをタップするとサインアウトできます。</string>
+    <string name="cloud_tap_device_to_sign_out">タップするとサインアウトします。</string>
     <string name="cloud_sign_out_of_this_device">このデバイスからサインアウト</string>
-    <string name="cloud_manage_account">アカウントを管理</string>
     <string name="cloud_change_password">パスワードを変更</string>
     <string name="cloud_change_email">メールアドレスを変更</string>
     <string name="cloud_recovery_words_lock_description">復元用の単語を表示するには認証してください</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">パスワードの強度: 弱</string>
     <string name="cloud_password_strength_moderate">パスワードの強度: 中</string>
     <string name="cloud_password_strength_strong">パスワードの強度: 強</string>
-    <string name="cloud_code_sent">%1$sにコードを送信しました。受信トレイ（と迷惑メール）を確認してください。</string>
     <string name="cloud_new_code_sent">%1$sに新しいコードを送信しました。</string>
     <string name="cloud_please_wait">お待ちください...</string>
 

@@ -132,6 +132,7 @@ object SyncConstants {
     const val KEY_SELF_HOST_SYNC_NETWORK = "self_host_sync_network"
     const val KEY_CLOUD_SERVER_ADDRESS = "cloud_server_address"
     const val KEY_CLOUD_UNLOCKED = "cloud_unlocked"
+    const val KEY_CLOUD_SHOWN_EMAIL = "cloud_shown_email"
     const val KEY_CLOUD_CREDENTIAL_KEY_IDS = "cloud_credential_key_ids"
     const val KEY_SYNC_AUTH_TOKEN = "sync_auth_token"
     const val KEY_SYNC_IP_ADDRESS = "sync_ip_address"

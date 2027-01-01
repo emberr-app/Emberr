@@ -1,3 +1,4 @@
+// The Data settings: backups, moving data in and out, and clearing it.
 package com.emberr.presentation.settings.data
 
 import androidx.compose.animation.AnimatedVisibility
@@ -11,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.settings.sync.cloud.PasswordField
+import com.emberr.presentation.account.PasswordField
 import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
@@ -49,6 +50,7 @@ private val BackupFrequencyLabels = mapOf(
     "Weekly" to Res.string.settings_backup_frequency_weekly
 )
 
+/** Shows the backup, import, export and storage rows. */
 @Composable
 internal fun DataSettingsSection(
     autoBackupEnabled: Boolean,
@@ -124,6 +126,7 @@ internal fun DataSettingsSection(
     }
 }
 
+/** Shows the row that clears all data. */
 @Composable
 internal fun DangerZoneSettingsSection(onClearAllData: () -> Unit) {
     SettingsGroup(title = stringResource(Res.string.settings_group_danger_zone)) {
@@ -135,6 +138,7 @@ internal fun DangerZoneSettingsSection(onClearAllData: () -> Unit) {
     }
 }
 
+/** Asks for the password before erasing the synced data on the server. */
 @Composable
 internal fun EraseCloudDataDialog(
     isErasing: Boolean,
@@ -198,9 +202,11 @@ internal fun EraseCloudDataDialog(
     }
 }
 
+/** The saved English weekday in the current language. */
 internal fun backupDayLabel(savedDay: String): String =
     DayOfWeek.entries.firstOrNull { it.name.equals(savedDay, ignoreCase = true) }?.let(::weekdayName) ?: savedDay
 
+/** The saved backup time in the chosen clock style. */
 private fun backupTimeLabel(backupTime: String, usesTwentyFourHourClock: Boolean): String {
     val hour = backupTime.substringBefore(":").toIntOrNull()
     val minute = backupTime.substringAfter(":").toIntOrNull()

@@ -5,10 +5,10 @@
     <string name="settings_search_no_results">Nenhuma definição encontrada</string>
     <string name="settings_sync_network_hint">O servidor próprio só sincroniza pela rede que escolheres.</string>
     <string name="settings_sync_with_footnote">Só uma pode estar ativa de cada vez. O Emberr pergunta antes de mudar.</string>
+    <string name="settings_sync_with_cloud_footnote">Ao mudar, a tua sessão termina neste dispositivo.</string>
     <string name="settings_switch_sync_title">Mudar para %1$s?</string>
     <string name="settings_switch_sync_failed">Não foi possível mudar. Tenta novamente.</string>
     <string name="settings_self_host_server_settings">Definições do servidor</string>
-    <string name="settings_cloud_log_in">Iniciar sessão ou criar conta</string>
     <string name="settings_lan_sync_paired_desktop">Vinculado. Este computador sincroniza automaticamente sempre que o teu telemóvel se liga pela LAN.</string>
     <string name="settings_unpair_from_mobile_device">Desvincular do telemóvel</string>
     <string name="settings_sync_port_hint">Só tem efeito depois de reiniciar o Emberr. Altera-a se outro programa neste computador já estiver a usar a porta atual.</string>

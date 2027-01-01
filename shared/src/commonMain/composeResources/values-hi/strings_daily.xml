@@ -20,8 +20,6 @@
     <string name="daily_next">अगला</string>
     <string name="daily_open_calendar">कैलेंडर खोलें</string>
     <string name="daily_calendar">कैलेंडर</string>
-    <string name="daily_settings">सेटिंग</string>
-    <string name="daily_more_settings">और सेटिंग</string>
     <string name="daily_click_to_write_your_thoughts">अपने विचार लिखने के लिए क्लिक करें</string>
     <string name="daily_tap_to_write_your_thoughts">अपने विचार लिखने के लिए टैप करें</string>
 </resources>

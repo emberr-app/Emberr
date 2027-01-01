@@ -20,8 +20,6 @@
     <string name="daily_next">Наступний</string>
     <string name="daily_open_calendar">Відкрити календар</string>
     <string name="daily_calendar">Календар</string>
-    <string name="daily_settings">Налаштування</string>
-    <string name="daily_more_settings">Більше налаштувань</string>
     <string name="daily_click_to_write_your_thoughts">Натисніть, щоб записати свої думки</string>
     <string name="daily_tap_to_write_your_thoughts">Торкніться, щоб записати свої думки</string>
 </resources>

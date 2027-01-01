@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">自托管只会通过你选择的网络同步。</string>
     <string name="settings_sync_with">同步方式</string>
     <string name="settings_sync_with_footnote">同一时间只能开启一种。切换前 Emberr 会先询问你。</string>
+    <string name="settings_sync_with_cloud_footnote">切换后，你会在此设备上退出登录。</string>
     <string name="settings_switch_sync_title">切换到%1$s？</string>
     <string name="settings_switch_sync_failed">无法切换。请重试。</string>
     <string name="settings_group_network">网络</string>
     <string name="settings_group_advanced">高级</string>
     <string name="settings_self_host_set_up">设置服务器</string>
     <string name="settings_self_host_server_settings">服务器设置</string>
-    <string name="settings_cloud_log_in">登录或创建账户</string>
 
     <string name="settings_lan_sync_paired_desktop">已配对。每当手机通过局域网连接时，这台电脑都会自动同步。</string>
     <string name="settings_sync_now">立即同步</string>

@@ -1,28 +1,23 @@
-// Holds what the Emberr Cloud account screens show and runs the account actions behind them.
-package com.emberr.presentation.settings.sync.cloud
+// Runs the account actions behind the account screens and keeps what the screens show up to date.
+package com.emberr.presentation.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.cloud.account.CloudAccountRepository
-import com.emberr.domain.cloud.account.CloudPasswordStrength
 import com.emberr.domain.cloud.account.CloudPendingRecovery
 import com.emberr.domain.cloud.account.CloudSignInState
 import com.emberr.domain.cloud.account.estimateCloudPasswordStrength
-import com.emberr.domain.cloud.api.CloudAccountDetails
 import com.emberr.domain.cloud.api.CloudSession
 import com.emberr.domain.cloud.api.normalizedCloudServerAddress
-import com.emberr.domain.cloud.sync.CloudMediaPassDetails
 import com.emberr.domain.cloud.sync.CloudSyncEngine
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
 import com.emberr.domain.cloud.sync.CloudSyncStatus
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
 import com.emberr.domain.selfhost.sync.SelfHostSyncNetwork
-import com.emberr.domain.selfhost.sync.SelfHostSyncProgress
 import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.sync.SyncPairingState
 import com.emberr.domain.util.system.eraseAllAppData
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.showNativeToast
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.cloud_account_deleted_notes_not_cleared
@@ -43,166 +38,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-
-/** The pages of the Emberr Cloud account screens. */
-enum class CloudAccountStep {
-    LOADING,
-    WELCOME,
-    SIGN_UP_EMAIL,
-    SIGN_UP_DETAILS,
-    SIGN_UP_RECOVERY_WORDS,
-    LOG_IN,
-    RECOVERY_EMAIL,
-    RECOVERY_WORDS,
-    RECOVERY_NEW_PASSWORD,
-    SIGNED_IN,
-    CHANGE_PASSWORD,
-    CHANGE_PASSWORD_CODE,
-    CHANGE_EMAIL,
-    CHANGE_EMAIL_CODE,
-    RECOVERY_WORDS_PASSWORD,
-    SHOW_RECOVERY_WORDS,
-    DELETE_ACCOUNT
-}
-
-/** Everything the Emberr Cloud account screens show. */
-data class CloudAccountScreenState(
-    val step: CloudAccountStep = CloudAccountStep.LOADING,
-    val serverAddressInput: String = "",
-    val serverAddressError: StringResource? = null,
-    val email: String = "",
-    val code: String = "",
-    val password: String = "",
-    val passwordAgain: String = "",
-    val passwordStrength: CloudPasswordStrength = CloudPasswordStrength.WEAK,
-    val passwordStrengthCheckedFor: String = "",
-    val recoveryWordsInput: String = "",
-    val newRecoveryWords: String = "",
-    val hasSavedRecoveryWords: Boolean = false,
-    val signedInEmail: String = "",
-    val accountDetails: CloudAccountDetails? = null,
-    val accountDetailsError: String? = null,
-    val sessions: List<CloudSession>? = null,
-    val sessionsError: String? = null,
-    val logOutOtherDevices: Boolean = true,
-    val recoveryWordsToShow: String = "",
-    val clearNotesOnThisDevice: Boolean = false,
-    val isWorking: Boolean = false,
-    val errorMessage: String? = null,
-    val newCodeSentMessage: String? = null,
-    val syncStatus: CloudSyncStatus = CloudSyncStatus(),
-    val syncNetwork: SelfHostSyncNetwork = SelfHostSyncNetwork.WIFI_AND_MOBILE_DATA,
-    val mediaSyncProgress: SelfHostSyncProgress? = null,
-    val mediaPassDetails: CloudMediaPassDetails? = null,
-    val otherSyncMethodMessage: String? = null
-) {
-    val syncProblemMessage: CloudText?
-        get() = syncStatus.lastProblem?.let { problem -> cloudSyncResultMessage(problem, syncNetwork, accountDetails) }
-
-    val planText: CloudText?
-        get() = accountDetails?.subscription?.let { subscription ->
-            cloudPlanText(subscription, Clock.System.now(), TimeZone.currentSystemDefault())
-        }
-
-    val canStartSignIn: Boolean
-        get() = !isWorking && otherSyncMethodMessage == null
-
-    val isServerAddressShown: Boolean
-        get() = isDebugBuild && step !in stepsWithoutServerAddress
-
-    val canGoBack: Boolean
-        get() = previousStepOf(step) != null
-
-    val canSendCode: Boolean
-        get() = email.isNotBlank() && !isWorking
-
-    val isPasswordStrengthKnown: Boolean
-        get() = password.isNotEmpty() && passwordStrengthCheckedFor == password
-
-    val doPasswordsMatch: Boolean
-        get() = password.isNotEmpty() && password == passwordAgain
-
-    val canCreateAccount: Boolean
-        get() = code.length == EMAIL_CODE_LENGTH && isNewPasswordAccepted && !isWorking
-
-    val canLogIn: Boolean
-        get() = email.isNotBlank() && password.isNotEmpty() && !isWorking
-
-    val canCheckRecoveryWords: Boolean
-        get() = code.length == EMAIL_CODE_LENGTH && recoveryWordsInput.isNotBlank() && !isWorking
-
-    val canSetNewPassword: Boolean
-        get() = isNewPasswordAccepted && !isWorking
-
-    val canFinishSignUp: Boolean
-        get() = hasSavedRecoveryWords && !isWorking
-
-    val canChangePassword: Boolean
-        get() = code.length == EMAIL_CODE_LENGTH && isNewPasswordAccepted && !isWorking
-
-    val canChangeEmail: Boolean
-        get() = code.length == EMAIL_CODE_LENGTH && !isWorking
-
-    val canCheckPassword: Boolean
-        get() = password.isNotEmpty() && !isWorking
-
-    val canDeleteAccount: Boolean
-        get() = code.length == EMAIL_CODE_LENGTH && password.isNotEmpty() && !isWorking
-
-    private val isNewPasswordAccepted: Boolean
-        get() = doPasswordsMatch && isPasswordStrengthKnown && passwordStrength != CloudPasswordStrength.WEAK
-}
-
-private const val EMAIL_CODE_LENGTH = 6
-
-private val stepsThatPickANewPassword = setOf(
-    CloudAccountStep.SIGN_UP_DETAILS,
-    CloudAccountStep.RECOVERY_NEW_PASSWORD,
-    CloudAccountStep.CHANGE_PASSWORD_CODE
-)
-
-private val stepsThatSendAPasswordChange = setOf(
-    CloudAccountStep.RECOVERY_NEW_PASSWORD,
-    CloudAccountStep.CHANGE_PASSWORD_CODE
-)
-
-private val signedInSteps = setOf(
-    CloudAccountStep.SIGNED_IN,
-    CloudAccountStep.CHANGE_PASSWORD,
-    CloudAccountStep.CHANGE_PASSWORD_CODE,
-    CloudAccountStep.CHANGE_EMAIL,
-    CloudAccountStep.CHANGE_EMAIL_CODE,
-    CloudAccountStep.RECOVERY_WORDS_PASSWORD,
-    CloudAccountStep.SHOW_RECOVERY_WORDS,
-    CloudAccountStep.DELETE_ACCOUNT
-)
-
-private val stepsWithoutServerAddress = signedInSteps + CloudAccountStep.LOADING + CloudAccountStep.SIGN_UP_RECOVERY_WORDS
-
-private fun previousStepOf(step: CloudAccountStep): CloudAccountStep? = when (step) {
-    CloudAccountStep.SIGN_UP_EMAIL -> CloudAccountStep.WELCOME
-    CloudAccountStep.SIGN_UP_DETAILS -> CloudAccountStep.SIGN_UP_EMAIL
-    CloudAccountStep.LOG_IN -> CloudAccountStep.WELCOME
-    CloudAccountStep.RECOVERY_EMAIL -> CloudAccountStep.LOG_IN
-    CloudAccountStep.RECOVERY_WORDS -> CloudAccountStep.RECOVERY_EMAIL
-    CloudAccountStep.RECOVERY_NEW_PASSWORD -> CloudAccountStep.RECOVERY_WORDS
-    CloudAccountStep.CHANGE_PASSWORD,
-    CloudAccountStep.CHANGE_EMAIL,
-    CloudAccountStep.RECOVERY_WORDS_PASSWORD,
-    CloudAccountStep.SHOW_RECOVERY_WORDS,
-    CloudAccountStep.DELETE_ACCOUNT -> CloudAccountStep.SIGNED_IN
-    CloudAccountStep.CHANGE_PASSWORD_CODE -> CloudAccountStep.CHANGE_PASSWORD
-    CloudAccountStep.CHANGE_EMAIL_CODE -> CloudAccountStep.CHANGE_EMAIL
-    CloudAccountStep.LOADING,
-    CloudAccountStep.WELCOME,
-    CloudAccountStep.SIGN_UP_RECOVERY_WORDS,
-    CloudAccountStep.SIGNED_IN -> null
-}
 
 /** Tells whether a note or media pass ended between the two statuses. */
 private fun aSyncFinished(previous: CloudSyncStatus, current: CloudSyncStatus): Boolean {
@@ -243,7 +80,7 @@ class CloudAccountViewModel(
         viewModelScope.launch {
             var previousSyncStatus: CloudSyncStatus? = null
             cloudSyncEngine.status.collect { syncStatus ->
-                _screenState.update { it.copy(syncStatus = syncStatus, syncNetwork = syncNetworkRule.chosenNetwork()) }
+                _screenState.update { it.copy(syncStatus = syncStatus) }
                 val finishedSince = previousSyncStatus?.let { previous -> aSyncFinished(previous, syncStatus) } == true
                 if (isScreenShown && finishedSince) {
                     // Updates the used storage without holding up the next status.
@@ -251,6 +88,10 @@ class CloudAccountViewModel(
                 }
                 previousSyncStatus = syncStatus
             }
+        }
+        // Shows the network picked for sync.
+        viewModelScope.launch {
+            syncNetworkRule.chosenNetworkState.collect { network -> _screenState.update { it.copy(syncNetwork = network) } }
         }
         // Shows the latest account details.
         viewModelScope.launch {
@@ -283,10 +124,12 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Keeps the typed server address and clears its error. */
     fun onServerAddressChanged(input: String) {
         _screenState.update { it.copy(serverAddressInput = input, serverAddressError = null) }
     }
 
+    /** Saves the typed server address when it is a valid one. */
     fun saveServerAddress() {
         if (_screenState.value.isWorking) return
         val address = normalizedCloudServerAddress(_screenState.value.serverAddressInput)
@@ -302,73 +145,89 @@ class CloudAccountViewModel(
         viewModelScope.launch { showNativeToast(getString(Res.string.cloud_server_address_saved)) }
     }
 
+    /** Keeps the typed email. */
     fun onEmailChanged(email: String) {
         _screenState.update { it.copy(email = email, errorMessage = null) }
     }
 
+    /** Keeps the digits of the typed email code. */
     fun onCodeChanged(input: String) {
         _screenState.update { it.copy(code = input.filter(Char::isDigit).take(EMAIL_CODE_LENGTH), errorMessage = null) }
     }
 
+    /** Keeps the typed password and rates it where a new one is picked. */
     fun onPasswordChanged(password: String) {
         _screenState.update { it.copy(password = password, errorMessage = null) }
         if (_screenState.value.step in stepsThatPickANewPassword) checkPasswordStrength(password)
     }
 
+    /** Keeps the repeated password. */
     fun onPasswordAgainChanged(passwordAgain: String) {
         _screenState.update { it.copy(passwordAgain = passwordAgain, errorMessage = null) }
     }
 
+    /** Keeps the typed recovery words. */
     fun onRecoveryWordsChanged(words: String) {
         _screenState.update { it.copy(recoveryWordsInput = words, errorMessage = null) }
     }
 
+    /** Keeps whether the user ticked that the recovery words are saved. */
     fun onSavedRecoveryWordsChanged(hasSaved: Boolean) {
         _screenState.update { it.copy(hasSavedRecoveryWords = hasSaved) }
     }
 
+    /** Keeps whether a password change signs out the other devices. */
     fun onLogOutOtherDevicesChanged(logOutOtherDevices: Boolean) {
         _screenState.update { it.copy(logOutOtherDevices = logOutOtherDevices) }
     }
 
+    /** Keeps whether deleting the account also clears this device. */
     fun onClearNotesOnThisDeviceChanged(clearNotes: Boolean) {
         _screenState.update { it.copy(clearNotesOnThisDevice = clearNotes) }
     }
 
+    /** Opens the first sign-up step. */
     fun startSignUp() = openStep(CloudAccountStep.SIGN_UP_EMAIL)
 
+    /** Opens the login step. */
     fun startLogIn() = openStep(CloudAccountStep.LOG_IN)
 
+    /** Opens the first step of a forgotten password. */
     fun startRecovery() = openStep(CloudAccountStep.RECOVERY_EMAIL)
 
+    /** Opens the page with the sync status. */
+    fun openSyncPage() = openSignedInStep(CloudAccountStep.SYNC)
+
+    /** Opens the page with the signed-in devices. */
+    fun openDevicesPage() = openSignedInStep(CloudAccountStep.DEVICES)
+
+    /** Opens the page with the password, email and recovery words. */
+    fun openSecurityPage() = openSignedInStep(CloudAccountStep.SECURITY)
+
+    /** Opens the first step of a password change. */
     fun startChangePassword() = openSignedInStep(CloudAccountStep.CHANGE_PASSWORD)
 
+    /** Opens the first step of an email change. */
     fun startChangeEmail() = openSignedInStep(CloudAccountStep.CHANGE_EMAIL)
 
+    /** Asks for the password before showing the recovery words, for devices without a screen lock. */
     fun askPasswordForRecoveryWords() = openSignedInStep(CloudAccountStep.RECOVERY_WORDS_PASSWORD)
 
+    /** Goes one step back and clears what was typed on the step it leaves. */
     fun goBack() {
         val current = _screenState.value
         if (current.isWorking) return
         val previousStep = previousStepOf(current.step) ?: return
-        if (previousStep == CloudAccountStep.SIGNED_IN) {
-            returnToSignedIn()
+        if (previousStep in accountPages) {
+            showAccountPage(previousStep)
             return
         }
         if (current.step == CloudAccountStep.RECOVERY_NEW_PASSWORD) pendingRecovery = null
-        _screenState.update {
-            it.copy(
-                step = previousStep,
-                code = "",
-                password = if (previousStep == CloudAccountStep.LOG_IN) it.password else "",
-                passwordAgain = "",
-                recoveryWordsInput = "",
-                errorMessage = null,
-                newCodeSentMessage = null
-            )
-        }
+        val passwordToKeep = if (previousStep == CloudAccountStep.LOG_IN) current.password else ""
+        _screenState.update { it.withClearedInput().copy(step = previousStep, password = passwordToKeep) }
     }
 
+    /** Emails a sign-up code and opens the step that asks for it. */
     fun sendSignupCode() {
         if (!_screenState.value.canSendCode) return
         runAccountTask {
@@ -378,6 +237,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Creates the account and shows its recovery words. */
     fun createAccount() {
         if (!_screenState.value.canCreateAccount) return
         runAccountTask {
@@ -396,12 +256,14 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Opens the account once the recovery words are saved. */
     fun finishSignUp() {
         val current = _screenState.value
         if (!current.canFinishSignUp) return
         showSignedIn(current.email)
     }
 
+    /** Logs in with the typed email and password. */
     fun logIn() {
         if (!_screenState.value.canLogIn) return
         runAccountTask {
@@ -412,6 +274,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Emails a recovery code and opens the step that asks for it. */
     fun sendRecoveryCode() {
         if (!_screenState.value.canSendCode) return
         runAccountTask {
@@ -421,6 +284,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Checks the code with the recovery words and asks for a new password. */
     fun checkRecoveryWords() {
         if (!_screenState.value.canCheckRecoveryWords) return
         runAccountTask {
@@ -439,6 +303,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Saves the new password of a recovered account and signs in. */
     fun setNewPassword(logOutOtherDevices: Boolean) {
         if (!_screenState.value.canSetNewPassword) return
         val recovery = pendingRecovery ?: return
@@ -449,29 +314,40 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Starts on the account overview and refreshes it. */
     fun onScreenShown() {
         isScreenShown = true
         val current = _screenState.value
         if (current.isWorking || current.step !in signedInSteps) return
-        returnToSignedIn()
+        showAccountPage(CloudAccountStep.SIGNED_IN)
         loadAccountOverview()
     }
 
+    /** Stops the refreshes that only matter on screen. */
     fun onScreenHidden() {
         isScreenShown = false
     }
 
+    /** Starts a sync unless one is running. */
     fun syncNow() {
         if (_screenState.value.syncStatus.isSyncing) return
         cloudSyncScheduler.syncNow()
     }
 
+    /** Saves which network sync may use and reschedules the background sync with it. */
+    fun setSyncNetwork(network: SelfHostSyncNetwork) {
+        syncNetworkRule.chooseNetwork(network)
+        cloudSyncScheduler.rescheduleBackgroundSync()
+    }
+
+    /** Signs this device out of the account. */
     fun signOutThisDevice() {
         runAccountTask {
             signOutOnPurpose { cloudAccountRepository.signOutThisDevice() }
         }
     }
 
+    /** Signs out the picked device, then reloads the list. */
     fun signOutSession(session: CloudSession) {
         if (session.isCurrent) {
             signOutThisDevice()
@@ -486,6 +362,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Emails a code that confirms a password change. */
     fun sendPasswordChangeCode() {
         runAccountTask {
             cloudAccountRepository.sendPasswordChangeCode()
@@ -493,17 +370,19 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Saves the new password and returns to the security page. */
     fun changePassword() {
         if (!_screenState.value.canChangePassword) return
         runAccountTask {
             val current = _screenState.value
             cloudAccountRepository.changePassword(current.password, current.code, current.logOutOtherDevices)
             showNativeToast(getString(Res.string.cloud_password_changed))
-            returnToSignedIn()
+            showAccountPage(CloudAccountStep.SECURITY)
             if (current.logOutOtherDevices) loadSessions()
         }
     }
 
+    /** Emails a code to the new address. */
     fun sendChangeEmailCode() {
         if (!_screenState.value.canSendCode) return
         runAccountTask {
@@ -513,22 +392,25 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Saves the new email and returns to the security page. */
     fun changeEmail() {
         if (!_screenState.value.canChangeEmail) return
         runAccountTask {
             val current = _screenState.value
             cloudAccountRepository.changeEmail(current.email, current.code)
             showNativeToast(getString(Res.string.cloud_email_changed, current.email))
-            returnToSignedIn()
+            showAccountPage(CloudAccountStep.SECURITY)
         }
     }
 
+    /** Shows the recovery words after the screen lock was passed. */
     fun showRecoveryWords() {
         runAccountTask {
             showRecoveryWordsStep(cloudAccountRepository.readRecoveryWords())
         }
     }
 
+    /** Shows the recovery words when the typed password is right. */
     fun showRecoveryWordsAfterPasswordCheck() {
         if (!_screenState.value.canCheckPassword) return
         runAccountTask {
@@ -536,6 +418,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Emails a code that confirms deleting the account. */
     fun sendDeleteAccountCode() {
         runAccountTask {
             cloudAccountRepository.sendDeleteAccountCode()
@@ -543,6 +426,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Deletes the account, and the notes on this device when chosen. */
     fun deleteAccount() {
         if (!_screenState.value.canDeleteAccount) return
         runAccountTask {
@@ -555,46 +439,25 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Opens a signed-in step with empty fields, unless an action is running. */
     private fun openSignedInStep(step: CloudAccountStep) {
         if (_screenState.value.isWorking) return
-        _screenState.update {
-            it.copy(
-                step = step,
-                email = "",
-                code = "",
-                password = "",
-                passwordAgain = "",
-                logOutOtherDevices = true,
-                clearNotesOnThisDevice = false,
-                errorMessage = null,
-                newCodeSentMessage = null
-            )
-        }
+        showAccountPage(step)
     }
 
-    private fun returnToSignedIn() {
-        _screenState.update {
-            it.copy(
-                step = CloudAccountStep.SIGNED_IN,
-                email = "",
-                code = "",
-                password = "",
-                passwordAgain = "",
-                logOutOtherDevices = true,
-                recoveryWordsToShow = "",
-                clearNotesOnThisDevice = false,
-                errorMessage = null,
-                newCodeSentMessage = null
-            )
-        }
+    /** Shows one of the account pages with every field and message cleared. */
+    private fun showAccountPage(page: CloudAccountStep) {
+        _screenState.update { it.withClearedInput().copy(step = page, email = "") }
     }
 
+    /** Shows the given recovery words. */
     private fun showRecoveryWordsStep(words: String) {
         _screenState.update {
             it.copy(step = CloudAccountStep.SHOW_RECOVERY_WORDS, password = "", recoveryWordsToShow = words)
         }
     }
 
+    /** Runs a sign-out the user asked for, so it is not reported as a surprise. */
     private suspend fun signOutOnPurpose(signOut: suspend () -> Unit) {
         isSigningOutOnPurpose = true
         try {
@@ -605,6 +468,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Follows the signed-in email, and leaves the account pages after a sign-out. */
     private suspend fun onSignInStateChanged(signInState: CloudSignInState) {
         if (_screenState.value.step !in signedInSteps) return
         when (signInState) {
@@ -617,6 +481,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Loads the account details and the devices again. */
     private fun loadAccountOverview() {
         accountOverviewJob?.cancel()
         // Loads the account details, then the list of signed-in devices.
@@ -626,6 +491,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Loads the plan and the used storage. */
     private suspend fun loadAccountDetails() {
         if (cloudAccountRepository.signInState.value !is CloudSignInState.SignedIn) return
         try {
@@ -639,6 +505,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Loads the signed-in devices, the last used first. */
     private suspend fun loadSessions() {
         if (cloudAccountRepository.signInState.value !is CloudSignInState.SignedIn) return
         try {
@@ -652,24 +519,17 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Describes an error of a signed-in action. */
     private suspend fun signedInErrorMessage(error: Exception): String =
         cloudAccountErrorMessage(error, settingsManager.getCloudServerAddress(), isSignedIn = true)
 
+    /** Opens a signed-out step with empty fields, unless an action is running. */
     private fun openStep(step: CloudAccountStep) {
         if (_screenState.value.isWorking) return
-        _screenState.update {
-            it.copy(
-                step = step,
-                code = "",
-                password = "",
-                passwordAgain = "",
-                recoveryWordsInput = "",
-                errorMessage = null,
-                newCodeSentMessage = null
-            )
-        }
+        _screenState.update { it.withClearedInput().copy(step = step) }
     }
 
+    /** Opens the code step, or says that a new code was sent when already there. */
     private suspend fun showCodeSent(email: String, codeStep: CloudAccountStep) {
         val newCodeSentMessage = getString(Res.string.cloud_new_code_sent, email)
         _screenState.update {
@@ -681,41 +541,20 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Starts the account pages with a clean state. */
     private fun showSignedIn(email: String) {
         isSigningOutOnPurpose = false
-        _screenState.update {
-            CloudAccountScreenState(
-                step = CloudAccountStep.SIGNED_IN,
-                serverAddressInput = it.serverAddressInput,
-                signedInEmail = email,
-                isWorking = it.isWorking,
-                syncStatus = it.syncStatus,
-                accountDetails = it.accountDetails,
-                mediaSyncProgress = it.mediaSyncProgress,
-                mediaPassDetails = it.mediaPassDetails,
-                otherSyncMethodMessage = it.otherSyncMethodMessage
-            )
-        }
+        _screenState.update { it.startedOverOn(CloudAccountStep.SIGNED_IN).copy(signedInEmail = email) }
         loadAccountOverview()
     }
 
+    /** Starts the welcome step with a clean state. */
     private fun showSignedOut(errorMessage: String?) {
         accountOverviewJob?.cancel()
-        _screenState.update {
-            CloudAccountScreenState(
-                step = CloudAccountStep.WELCOME,
-                serverAddressInput = it.serverAddressInput,
-                isWorking = it.isWorking,
-                errorMessage = errorMessage,
-                syncStatus = it.syncStatus,
-                accountDetails = it.accountDetails,
-                mediaSyncProgress = it.mediaSyncProgress,
-                mediaPassDetails = it.mediaPassDetails,
-                otherSyncMethodMessage = it.otherSyncMethodMessage
-            )
-        }
+        _screenState.update { it.startedOverOn(CloudAccountStep.WELCOME).copy(errorMessage = errorMessage) }
     }
 
+    /** Shows the pages that match the saved sign-in. */
     private fun showSignInState() {
         when (val signInState = cloudAccountRepository.signInState.value) {
             is CloudSignInState.SignedIn -> showSignedIn(signInState.email)
@@ -723,6 +562,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Rates the typed password and drops the rating of older input. */
     private fun checkPasswordStrength(password: String) {
         passwordStrengthJob?.cancel()
         // Rates the typed password away from the main thread.
@@ -734,6 +574,7 @@ class CloudAccountViewModel(
         }
     }
 
+    /** Runs one account action at a time and shows its error. */
     private fun runAccountTask(task: suspend () -> Unit) {
         if (_screenState.value.isWorking) return
         val isSignedInTask = _screenState.value.step in signedInSteps

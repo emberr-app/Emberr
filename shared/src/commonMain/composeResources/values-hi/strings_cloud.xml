@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">सर्वर पता</string>
     <string name="cloud_server_address_invalid">ऐसा पता डालें जो http:// या https:// से शुरू हो, जैसे http://localhost:8080।</string>
     <string name="cloud_server_address_saved">सर्वर पता सेव हो गया</string>
 
-    <string name="cloud_welcome_hint">एंड-टू-एंड एन्क्रिप्शन के साथ अपने नोट डिवाइस के बीच सिंक करें। उन्हें सिर्फ़ आपके डिवाइस पढ़ सकते हैं।</string>
+    <string name="cloud_not_now">अभी नहीं</string>
+    <string name="cloud_welcome_lead">एंड-टू-एंड एन्क्रिप्टेड।</string>
+    <string name="cloud_welcome_headline">आपके नोट, हर जगह।</string>
+    <string name="cloud_sign_up_lead">अकाउंट बनाएँ।</string>
+    <string name="cloud_email_headline">आपका ईमेल क्या है?</string>
+    <string name="cloud_code_sent_to">%1$s पर कोड भेजा गया</string>
+    <string name="cloud_password_headline">पासवर्ड चुनें।</string>
+    <string name="cloud_save_words_lead">पासवर्ड भूलने पर वापस आने का यही एकमात्र तरीका है।</string>
+    <string name="cloud_save_words_headline">ये 24 शब्द सेव करें।</string>
+    <string name="cloud_log_in_lead">फिर से स्वागत है।</string>
+    <string name="cloud_log_in_headline">लॉग इन करें।</string>
+    <string name="cloud_reset_lead">हम आपको ईमेल से एक कोड भेजेंगे।</string>
+    <string name="cloud_reset_headline">पासवर्ड रीसेट करें।</string>
+    <string name="cloud_enter_words_headline">अपने 24 शब्द डालें।</string>
+    <string name="cloud_new_password_lead">बस थोड़ा और।</string>
+    <string name="cloud_new_password_headline">नया पासवर्ड सेट करें।</string>
+    <string name="cloud_log_in_or_sign_up">लॉग इन या साइन अप करें</string>
+    <string name="cloud_storage">स्टोरेज</string>
+    <string name="cloud_up_to_date">अप टू डेट</string>
+    <string name="cloud_other_devices">दूसरे डिवाइस</string>
+
     <string name="cloud_create_account">अकाउंट बनाएँ</string>
     <string name="cloud_log_in">लॉग इन करें</string>
     <string name="cloud_send_code">कोड भेजें</string>
     <string name="cloud_send_new_code">नया कोड भेजें</string>
     <string name="cloud_continue">जारी रखें</string>
     <string name="cloud_done">हो गया</string>
-    <string name="cloud_password_not_stored_hint">हम यह पासवर्ड सेव नहीं करते, इसलिए अगर आप इसे भूल गए तो हम आपके नोट डिक्रिप्ट नहीं कर पाएँगे।</string>
     <string name="cloud_recovery_words">रिकवरी शब्द</string>
-    <string name="cloud_recovery_words_explanation">अगर आप अपना पासवर्ड भूल जाएँ, तो ये 24 शब्द ही आपके अकाउंट में वापस आने का एकमात्र तरीका हैं। हम इन्हें सेव नहीं करते, इसलिए इन्हें किसी सुरक्षित जगह रखें।</string>
-    <string name="cloud_recovery_words_warning">आपके पासवर्ड और इन शब्दों के बिना आपके क्लाउड नोट वापस नहीं मिल सकते।</string>
-    <string name="cloud_recovery_words_saved_checkbox">मैंने ये शब्द किसी सुरक्षित जगह सेव कर लिए हैं</string>
+    <string name="cloud_recovery_words_saved_checkbox">मैंने ये शब्द सेव कर लिए हैं</string>
     <string name="cloud_copy_words">शब्द कॉपी करें</string>
     <string name="cloud_recovery_words_copied">रिकवरी शब्द कॉपी हो गए</string>
     <string name="cloud_forgot_password">पासवर्ड भूल गए</string>
-    <string name="cloud_recovery_email_hint">अपने अकाउंट का ईमेल डालें। हम आपको एक कोड भेजेंगे।</string>
-    <string name="cloud_recovery_other_device_hint">किसी दूसरे डिवाइस पर साइन इन हैं? वहाँ अपना पासवर्ड बदलें।</string>
-    <string name="cloud_recovery_words_entry_hint">वे 24 रिकवरी शब्द डालें जो आपने अकाउंट बनाते समय सेव किए थे।</string>
     <string name="cloud_recovery_words_placeholder">आपके 24 रिकवरी शब्द</string>
-    <string name="cloud_set_new_password">नया पासवर्ड सेट करें</string>
-    <string name="cloud_new_password_hint">एक नया पासवर्ड डालें जिससे हम आपके नोट एन्क्रिप्ट कर सकें।</string>
     <string name="cloud_reset_password">पासवर्ड रीसेट करें</string>
     <string name="cloud_sign_out_other_devices_title">दूसरे डिवाइस से साइन आउट करें</string>
     <string name="cloud_sign_out_other_devices_message">अगर आपको लगता है कि किसी को आपका पासवर्ड पता हो सकता है, तो आप आपके अकाउंट का इस्तेमाल कर रहे बाकी सभी डिवाइस को साइन आउट करा सकते हैं।</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">साइन आउट न करें</string>
 
     <string name="cloud_account">अकाउंट</string>
-    <string name="cloud_signed_in_as">%1$s के रूप में साइन इन है</string>
     <string name="cloud_loading_storage_used">इस्तेमाल हुई स्टोरेज लोड हो रही है...</string>
     <string name="cloud_sync">सिंक</string>
     <string name="cloud_syncing">सिंक हो रहा है...</string>
-    <string name="cloud_last_synced">पिछला सिंक %1$s</string>
     <string name="cloud_sync_explanation">स्पेस, फ़ोल्डर, नोट, सूचियाँ, चैट और मीडिया भेजता और लेता है।</string>
     <string name="cloud_sync_now">अभी सिंक करें</string>
     <string name="cloud_media">मीडिया</string>
     <string name="cloud_media_last_checked">मीडिया की पिछली जाँच %1$s</string>
     <string name="cloud_devices">डिवाइस</string>
     <string name="cloud_loading_devices">डिवाइस लोड हो रहे हैं...</string>
-    <string name="cloud_tap_device_to_sign_out">किसी डिवाइस को साइन आउट करने के लिए उस पर टैप करें।</string>
+    <string name="cloud_tap_device_to_sign_out">साइन आउट करने के लिए टैप करें।</string>
     <string name="cloud_sign_out_of_this_device">इस डिवाइस से साइन आउट करें</string>
-    <string name="cloud_manage_account">अकाउंट मैनेज करें</string>
     <string name="cloud_change_password">पासवर्ड बदलें</string>
     <string name="cloud_change_email">ईमेल बदलें</string>
     <string name="cloud_recovery_words_lock_description">अपने रिकवरी शब्द देखने के लिए कृपया पुष्टि करें</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">पासवर्ड की मज़बूती: कमज़ोर</string>
     <string name="cloud_password_strength_moderate">पासवर्ड की मज़बूती: ठीक-ठाक</string>
     <string name="cloud_password_strength_strong">पासवर्ड की मज़बूती: मज़बूत</string>
-    <string name="cloud_code_sent">हमने %1$s पर एक कोड भेजा है। अपना इनबॉक्स (और स्पैम) देखें।</string>
     <string name="cloud_new_code_sent">हमने %1$s पर एक नया कोड भेजा है।</string>
     <string name="cloud_please_wait">कृपया इंतज़ार करें...</string>
 

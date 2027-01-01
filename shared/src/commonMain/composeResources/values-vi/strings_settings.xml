@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Máy chủ riêng chỉ đồng bộ qua mạng bạn chọn.</string>
     <string name="settings_sync_with">Đồng bộ bằng</string>
     <string name="settings_sync_with_footnote">Mỗi lúc chỉ bật được một cách. Emberr sẽ hỏi trước khi chuyển.</string>
+    <string name="settings_sync_with_cloud_footnote">Chuyển đổi sẽ đăng xuất bạn khỏi thiết bị này.</string>
     <string name="settings_switch_sync_title">Chuyển sang %1$s?</string>
     <string name="settings_switch_sync_failed">Không thể chuyển. Hãy thử lại.</string>
     <string name="settings_group_network">Mạng</string>
     <string name="settings_group_advanced">Nâng cao</string>
     <string name="settings_self_host_set_up">Thiết lập máy chủ</string>
     <string name="settings_self_host_server_settings">Cài đặt máy chủ</string>
-    <string name="settings_cloud_log_in">Đăng nhập hoặc tạo tài khoản</string>
 
     <string name="settings_lan_sync_paired_desktop">Đã ghép nối. Máy tính này tự động đồng bộ mỗi khi điện thoại kết nối qua LAN.</string>
     <string name="settings_sync_now">Đồng bộ ngay</string>

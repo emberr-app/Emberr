@@ -27,13 +27,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.presentation.account.summary.AccountSummarySource
+import com.emberr.presentation.account.summary.accountMenuButtonItem
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.daily_calendar
 import emberr.shared.generated.resources.daily_click_to_write_your_thoughts
-import emberr.shared.generated.resources.daily_more_settings
 import emberr.shared.generated.resources.daily_open_calendar
 import emberr.shared.generated.resources.daily_open_timeline
-import emberr.shared.generated.resources.daily_settings
 import emberr.shared.generated.resources.daily_tap_to_write_your_thoughts
 import emberr.shared.generated.resources.daily_timeline
 import emberr.shared.generated.resources.daily_today
@@ -101,7 +101,6 @@ import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
-import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.history2
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.domain.util.time.shortWeekdayName
@@ -123,6 +122,7 @@ fun DailyScreen(
     onNavigateToInbox: () -> Unit = {},
     onNavigateToPeople: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToAccount: () -> Unit = {},
     onNavigateToProperties: () -> Unit = {},
     onNavigateToTrash: () -> Unit = {},
     showAddNoteDialog: Boolean = false,
@@ -172,6 +172,7 @@ fun DailyScreen(
     val isTimelineLoading by viewModel.isTimelineLoading.collectAsState()
 
     // User Settings
+    val accountSummary by koinInject<AccountSummarySource>().summary.collectAsState()
     var showSettingsMenu by remember { mutableStateOf(false) }
     val userSettingsMenuAnchor = rememberMobileMenuAnchor()
 
@@ -636,11 +637,9 @@ fun DailyScreen(
                                                 onClick = onNavigateToCalendar,
                                                 tooltip = stringResource(Res.string.daily_calendar)
                                             ),
-                                            TopBarIconButtonItem(
-                                                icon = painterResource(Res.drawable.ellipsis),
-                                                contentDescription = stringResource(Res.string.daily_settings),
+                                            accountMenuButtonItem(
+                                                account = accountSummary,
                                                 onClick = { showSettingsMenu = true },
-                                                tooltip = stringResource(Res.string.daily_more_settings),
                                                 modifier = Modifier.opensMobileMenuOnHold(userSettingsMenuAnchor) { showSettingsMenu = true }
                                             )
                                         )
@@ -649,7 +648,9 @@ fun DailyScreen(
                                     UserSettings(
                                         mobileMenuAnchor = userSettingsMenuAnchor,
                                         expanded = showSettingsMenu,
+                                        account = accountSummary,
                                         onDismiss = { showSettingsMenu = false },
+                                        onNavigateToAccount = onNavigateToAccount,
                                         onNavigateToPeople = onNavigateToPeople,
                                         onNavigateToSettings = onNavigateToSettings,
                                         onNavigateToProperties = onNavigateToProperties,

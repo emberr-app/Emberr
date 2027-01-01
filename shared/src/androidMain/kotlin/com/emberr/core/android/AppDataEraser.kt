@@ -47,16 +47,18 @@ fun eraseAppDataKeepingCloudAccountIfRequested(context: Context) {
     if (settingsWereCleared && otherSharedPreferencesWereDeleted && everythingElseWasDeleted) eraseRequestFile.delete()
 }
 
-/** Empties the settings but keeps the cloud server address, the cloud unlock and the finished onboarding. */
+/** Empties the settings but keeps the cloud server address, the cloud unlock, the shown email and the finished onboarding. */
 private fun clearSettingsNotKeptWithTheCloudAccount(context: Context) {
     val settings = context.getSharedPreferences(SETTINGS_STORE_FILE_NAME, Context.MODE_PRIVATE)
     val cloudServerAddress = settings.getString(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, null)
     val cloudWasUnlocked = settings.getBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, false)
+    val cloudShownEmail = settings.getString(SyncConstants.KEY_CLOUD_SHOWN_EMAIL, null)
     val onboardingWasCompleted = settings.getBoolean(SyncConstants.KEY_ONBOARDING_COMPLETED, false)
     settings.edit(commit = true) {
         clear()
         if (cloudServerAddress != null) putString(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, cloudServerAddress)
         if (cloudWasUnlocked) putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true)
+        if (cloudShownEmail != null) putString(SyncConstants.KEY_CLOUD_SHOWN_EMAIL, cloudShownEmail)
         if (onboardingWasCompleted) putBoolean(SyncConstants.KEY_ONBOARDING_COMPLETED, true)
     }
 }

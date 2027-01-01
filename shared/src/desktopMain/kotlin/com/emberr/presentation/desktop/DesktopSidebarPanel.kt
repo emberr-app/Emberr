@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.domain.model.NoteContent
+import com.emberr.presentation.settings.home.SettingsSubPage
+import com.emberr.presentation.account.summary.AccountSummarySource
+import com.emberr.presentation.account.summary.accountMenuButtonItem
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import com.emberr.presentation.shared.UserSettings
@@ -85,9 +88,9 @@ import emberr.shared.generated.resources.astroid
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.inbox
 import emberr.shared.generated.resources.inbox_title
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import emberr.shared.generated.resources.sidebar
-import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.history2
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.folder_plus
@@ -101,7 +104,6 @@ import emberr.shared.generated.resources.desktop_hide_sidebar
 import emberr.shared.generated.resources.home_calendar
 import emberr.shared.generated.resources.home_favorites
 import emberr.shared.generated.resources.home_folder_name_placeholder
-import emberr.shared.generated.resources.home_more_settings
 import emberr.shared.generated.resources.home_new_folder
 import emberr.shared.generated.resources.home_new_folder_tooltip
 import emberr.shared.generated.resources.home_new_note_tooltip
@@ -110,7 +112,6 @@ import emberr.shared.generated.resources.home_overview_attached
 import emberr.shared.generated.resources.home_overview_saved
 import emberr.shared.generated.resources.home_overview_tasks_left
 import emberr.shared.generated.resources.home_recents
-import emberr.shared.generated.resources.home_settings
 import emberr.shared.generated.resources.home_sort
 import emberr.shared.generated.resources.home_sort_notes
 import org.jetbrains.compose.resources.stringResource
@@ -232,11 +233,14 @@ internal fun DesktopSidebarPanel(
         homeViewModel.saveAsTemplate(title = "", content = NoteContent(blocks = emptyList())) { newId -> navigation.openNote(newId) }
     }
 
+    val accountSummary by koinInject<AccountSummarySource>().summary.collectAsState()
     val settingsMenuSlot = @Composable {
         UserSettings(
             mobileMenuAnchor = rememberMobileMenuAnchor(),
             expanded = showSettingsMenu,
+            account = accountSummary,
             onDismiss = { showSettingsMenu = false },
+            onNavigateToAccount = { navigation.openSettings(SettingsSubPage.EMBERR_CLOUD) },
             onNavigateToPeople = { showSettingsMenu = false; navigation.openPane(DetailPane.People) },
             onNavigateToSettings = { showSettingsMenu = false; navigation.openSettings() },
             onNavigateToProperties = { showSettingsMenu = false; navigation.openPane(DetailPane.Properties) },
@@ -403,12 +407,7 @@ internal fun DesktopSidebarPanel(
                                 onClick = { navigation.openPane(DetailPane.Calendar) },
                                 tooltip = stringResource(Res.string.home_calendar)
                             ),
-                            TopBarIconButtonItem(
-                                icon = painterResource(Res.drawable.ellipsis),
-                                contentDescription = stringResource(Res.string.home_settings),
-                                onClick = { showSettingsMenu = true },
-                                tooltip = stringResource(Res.string.home_more_settings)
-                            )
+                            accountMenuButtonItem(account = accountSummary, onClick = { showSettingsMenu = true })
                         )
                     )
                     settingsMenuSlot()

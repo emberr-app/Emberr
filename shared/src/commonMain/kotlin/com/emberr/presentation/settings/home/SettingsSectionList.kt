@@ -30,14 +30,30 @@ import com.emberr.presentation.settings.components.SettingsCardCornerRadius
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.components.settingsCardColor
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.cloud_account
+import emberr.shared.generated.resources.user2
 
 private val SidebarRowShape = RoundedCornerShape(SettingsCardCornerRadius)
 internal val SettingsSidebarGroupGap = 20.dp
 
+/** The settings sections in cards; the first card starts with the account where it is available. */
 @Composable
-internal fun SettingsSectionCards(onSectionClick: (SettingsSection) -> Unit) {
-    settingsSectionGroups.forEach { sections ->
+internal fun SettingsSectionCards(
+    isAccountAvailable: Boolean,
+    onAccountClick: () -> Unit,
+    onSectionClick: (SettingsSection) -> Unit
+) {
+    settingsSectionGroups.forEachIndexed { groupIndex, sections ->
         SettingsGroup(title = null) {
+            if (isAccountAvailable && groupIndex == 0) {
+                SettingsActionRow(
+                    icon = painterResource(Res.drawable.user2),
+                    title = stringResource(Res.string.cloud_account),
+                    onClick = onAccountClick
+                )
+                SettingsDivider()
+            }
             sections.forEachIndexed { index, section ->
                 if (index > 0) SettingsDivider()
                 SettingsActionRow(
@@ -50,13 +66,24 @@ internal fun SettingsSectionCards(onSectionClick: (SettingsSection) -> Unit) {
     }
 }
 
-/** The settings sections in the wide sidebar, in their groups, with the open one highlighted. */
+/** The account, where it is available, and the settings sections in the wide sidebar, with the open one highlighted. */
 @Composable
 internal fun SettingsSidebarSections(
+    isAccountAvailable: Boolean,
+    isAccountSelected: Boolean,
+    onAccountClick: () -> Unit,
     selectedSection: SettingsSection?,
     onSectionClick: (SettingsSection) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
+        if (isAccountAvailable) {
+            SettingsSidebarRow(
+                icon = painterResource(Res.drawable.user2),
+                title = stringResource(Res.string.cloud_account),
+                isSelected = isAccountSelected,
+                onClick = onAccountClick
+            )
+        }
         settingsSectionGroups.forEachIndexed { groupIndex, sections ->
             if (groupIndex > 0) Spacer(modifier = Modifier.height(SettingsSidebarGroupGap))
             sections.forEach { section ->
@@ -71,6 +98,7 @@ internal fun SettingsSidebarSections(
     }
 }
 
+/** The settings found by the search as sidebar rows, or a note that nothing was found. */
 @Composable
 internal fun SettingsSidebarSearchResults(
     results: List<SettingsSearchResult>,
@@ -93,6 +121,7 @@ internal fun SettingsSidebarSearchResults(
     }
 }
 
+/** A sidebar row without an icon, highlighted while its page is open. */
 @Composable
 internal fun SettingsSidebarLinkRow(title: String, isSelected: Boolean, onClick: () -> Unit) {
     Text(
@@ -110,6 +139,7 @@ internal fun SettingsSidebarLinkRow(title: String, isSelected: Boolean, onClick:
     )
 }
 
+/** A sidebar row with an icon, highlighted while its page is open. */
 @Composable
 internal fun SettingsSidebarRow(
     icon: Painter,

@@ -20,8 +20,6 @@
     <string name="daily_next">다음</string>
     <string name="daily_open_calendar">캘린더 열기</string>
     <string name="daily_calendar">캘린더</string>
-    <string name="daily_settings">설정</string>
-    <string name="daily_more_settings">설정 더 보기</string>
     <string name="daily_click_to_write_your_thoughts">클릭해서 생각을 적어 보세요</string>
     <string name="daily_tap_to_write_your_thoughts">탭해서 생각을 적어 보세요</string>
 </resources>

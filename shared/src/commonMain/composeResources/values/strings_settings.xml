@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Self-Host only syncs over the network you pick.</string>
     <string name="settings_sync_with">Sync With</string>
     <string name="settings_sync_with_footnote">Only one can be on at a time. Emberr asks before switching.</string>
+    <string name="settings_sync_with_cloud_footnote">Switching signs you out on this device.</string>
     <string name="settings_switch_sync_title">Switch to %1$s?</string>
     <string name="settings_switch_sync_failed">Couldn't switch. Try again.</string>
     <string name="settings_group_network">Network</string>
     <string name="settings_group_advanced">Advanced</string>
     <string name="settings_self_host_set_up">Set Up Server</string>
     <string name="settings_self_host_server_settings">Server Settings</string>
-    <string name="settings_cloud_log_in">Log In or Create Account</string>
 
     <string name="settings_lan_sync_paired_desktop">Paired. This desktop syncs automatically whenever your phone connects over LAN.</string>
     <string name="settings_sync_now">Sync Now</string>

@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">Serveradres</string>
     <string name="cloud_server_address_invalid">Voer een adres in dat begint met http:// of https://, zoals http://localhost:8080.</string>
     <string name="cloud_server_address_saved">Serveradres opgeslagen</string>
 
-    <string name="cloud_welcome_hint">Synchroniseer je notities tussen apparaten met end-to-end-versleuteling. Alleen jouw apparaten kunnen ze lezen.</string>
+    <string name="cloud_not_now">Niet nu</string>
+    <string name="cloud_welcome_lead">End-to-end versleuteld.</string>
+    <string name="cloud_welcome_headline">Je notities, overal.</string>
+    <string name="cloud_sign_up_lead">Account aanmaken.</string>
+    <string name="cloud_email_headline">Wat is je e-mailadres?</string>
+    <string name="cloud_code_sent_to">Code gestuurd naar %1$s</string>
+    <string name="cloud_password_headline">Kies een wachtwoord.</string>
+    <string name="cloud_save_words_lead">Je enige weg terug als je je wachtwoord vergeet.</string>
+    <string name="cloud_save_words_headline">Bewaar deze 24 woorden.</string>
+    <string name="cloud_log_in_lead">Welkom terug.</string>
+    <string name="cloud_log_in_headline">Log in.</string>
+    <string name="cloud_reset_lead">We mailen je een code.</string>
+    <string name="cloud_reset_headline">Herstel je wachtwoord.</string>
+    <string name="cloud_enter_words_headline">Voer je 24 woorden in.</string>
+    <string name="cloud_new_password_lead">Bijna klaar.</string>
+    <string name="cloud_new_password_headline">Stel een nieuw wachtwoord in.</string>
+    <string name="cloud_log_in_or_sign_up">Inloggen of aanmelden</string>
+    <string name="cloud_storage">Opslag</string>
+    <string name="cloud_up_to_date">Bijgewerkt</string>
+    <string name="cloud_other_devices">Andere apparaten</string>
+
     <string name="cloud_create_account">Account aanmaken</string>
     <string name="cloud_log_in">Inloggen</string>
     <string name="cloud_send_code">Code versturen</string>
     <string name="cloud_send_new_code">Nieuwe code versturen</string>
     <string name="cloud_continue">Doorgaan</string>
     <string name="cloud_done">Gereed</string>
-    <string name="cloud_password_not_stored_hint">We bewaren dit wachtwoord niet. Als je het vergeet, kunnen we je notities niet ontsleutelen.</string>
     <string name="cloud_recovery_words">Herstelwoorden</string>
-    <string name="cloud_recovery_words_explanation">Als je je wachtwoord vergeet, zijn deze 24 woorden de enige weg terug naar je account. We bewaren ze niet, dus bewaar ze op een veilige plek.</string>
-    <string name="cloud_recovery_words_warning">Zonder je wachtwoord en deze woorden kunnen je cloudnotities niet worden hersteld.</string>
-    <string name="cloud_recovery_words_saved_checkbox">Ik heb deze woorden op een veilige plek bewaard</string>
+    <string name="cloud_recovery_words_saved_checkbox">Ik heb deze woorden bewaard</string>
     <string name="cloud_copy_words">Woorden kopiëren</string>
     <string name="cloud_recovery_words_copied">Herstelwoorden gekopieerd</string>
     <string name="cloud_forgot_password">Wachtwoord vergeten</string>
-    <string name="cloud_recovery_email_hint">Voer het e-mailadres van je account in. We sturen je een code.</string>
-    <string name="cloud_recovery_other_device_hint">Aangemeld op een ander apparaat? Wijzig je wachtwoord daar.</string>
-    <string name="cloud_recovery_words_entry_hint">Voer de 24 herstelwoorden in die je hebt bewaard toen je je account aanmaakte.</string>
     <string name="cloud_recovery_words_placeholder">Je 24 herstelwoorden</string>
-    <string name="cloud_set_new_password">Stel een nieuw wachtwoord in</string>
-    <string name="cloud_new_password_hint">Voer een nieuw wachtwoord in waarmee we je notities kunnen versleutelen.</string>
     <string name="cloud_reset_password">Wachtwoord herstellen</string>
     <string name="cloud_sign_out_other_devices_title">Afmelden op andere apparaten</string>
     <string name="cloud_sign_out_other_devices_message">Als je denkt dat iemand je wachtwoord kent, kun je alle andere apparaten die je account gebruiken dwingen zich af te melden.</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">Niet afmelden</string>
 
     <string name="cloud_account">Account</string>
-    <string name="cloud_signed_in_as">Aangemeld als %1$s</string>
     <string name="cloud_loading_storage_used">Gebruikte opslag laden...</string>
     <string name="cloud_sync">Synchronisatie</string>
     <string name="cloud_syncing">Synchroniseren...</string>
-    <string name="cloud_last_synced">Laatst gesynchroniseerd %1$s</string>
     <string name="cloud_sync_explanation">Verstuurt en ontvangt ruimtes, mappen, notities, lijsten, chats en media.</string>
     <string name="cloud_sync_now">Nu synchroniseren</string>
     <string name="cloud_media">Media</string>
     <string name="cloud_media_last_checked">Media laatst gecontroleerd %1$s</string>
     <string name="cloud_devices">Apparaten</string>
     <string name="cloud_loading_devices">Apparaten laden...</string>
-    <string name="cloud_tap_device_to_sign_out">Tik op een apparaat om het af te melden.</string>
+    <string name="cloud_tap_device_to_sign_out">Tik om af te melden.</string>
     <string name="cloud_sign_out_of_this_device">Afmelden op dit apparaat</string>
-    <string name="cloud_manage_account">Account beheren</string>
     <string name="cloud_change_password">Wachtwoord wijzigen</string>
     <string name="cloud_change_email">E-mailadres wijzigen</string>
     <string name="cloud_recovery_words_lock_description">Verifieer jezelf om je herstelwoorden te bekijken</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">Wachtwoordsterkte: zwak</string>
     <string name="cloud_password_strength_moderate">Wachtwoordsterkte: redelijk</string>
     <string name="cloud_password_strength_strong">Wachtwoordsterkte: sterk</string>
-    <string name="cloud_code_sent">We hebben een code naar %1$s gestuurd. Kijk in je inbox (en spam).</string>
     <string name="cloud_new_code_sent">We hebben een nieuwe code naar %1$s gestuurd.</string>
     <string name="cloud_please_wait">Even geduld...</string>
 

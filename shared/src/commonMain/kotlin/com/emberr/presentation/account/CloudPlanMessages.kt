@@ -1,4 +1,5 @@
-package com.emberr.presentation.settings.sync.cloud
+// The phrases about the trial, the storage and the synced copy of an account.
+package com.emberr.presentation.account
 
 import androidx.compose.runtime.Composable
 import com.emberr.domain.cloud.api.CloudAccountDetails
@@ -30,19 +31,25 @@ import org.jetbrains.compose.resources.stringResource
 
 private val READ_ONLY_TIME_AFTER_TRIAL_ENDS = 30.days
 
+/** A phrase about the account that is turned into text on screen. */
 sealed interface CloudText {
+    /** A phrase with optional values to fill in. */
     data class Phrase(val resource: StringResource, val arguments: List<Any> = emptyList()) : CloudText
+    /** A phrase whose wording depends on a count. */
     data class Counted(val resource: PluralStringResource, val count: Int) : CloudText
 }
 
+/** Turns the phrase into text in the current language. */
 @Composable
 internal fun CloudText.asText(): String = when (this) {
     is CloudText.Phrase -> stringResource(resource, *arguments.map { it.asShownArgument() }.toTypedArray())
     is CloudText.Counted -> pluralStringResource(resource, count, count)
 }
 
+/** Writes dates out in full and leaves other values as they are. */
 private fun Any.asShownArgument(): Any = if (this is LocalDate) formatDate(this, DateTextStyle.FULL_MONTH_DAY_YEAR) else this
 
+/** Says how many trial days are left or that the trial ended, or null when this is not a trial. */
 internal fun cloudPlanText(subscription: CloudSubscription, now: Instant, timeZone: TimeZone): CloudText? {
     if (!subscription.isTrial) return null
     val expiresAt = instantFromMicroseconds(subscription.expiresAtMicroseconds)
@@ -59,12 +66,15 @@ internal fun cloudPlanText(subscription: CloudSubscription, now: Instant, timeZo
     }
 }
 
+/** Says how much of the storage is used. */
 internal fun cloudStorageUsedText(accountDetails: CloudAccountDetails): CloudText =
     CloudText.Phrase(Res.string.cloud_storage_used, storageUsedArguments(accountDetails))
 
+/** The used part of the storage, from 0 to 1. */
 internal fun cloudStorageUsedFraction(accountDetails: CloudAccountDetails): Float =
     (accountDetails.storageUsedBytes.toDouble() / accountDetails.subscription.storageLimitBytes).toFloat().coerceIn(0f, 1f)
 
+/** Says why the server takes no more uploads. */
 internal fun uploadsRefusedMessage(reason: CloudUploadsRefusedReason, accountDetails: CloudAccountDetails?): CloudText =
     when (reason) {
         CloudUploadsRefusedReason.STORAGE_FULL ->
@@ -73,18 +83,23 @@ internal fun uploadsRefusedMessage(reason: CloudUploadsRefusedReason, accountDet
         CloudUploadsRefusedReason.TRIAL_ENDED -> CloudText.Phrase(Res.string.cloud_trial_ended_read_only)
     }
 
+/** Says how many files are too large to sync, or null when there are none. */
 internal fun filesTooLargeMessage(fileCount: Int): CloudText? =
     if (fileCount == 0) null else CloudText.Counted(Res.plurals.cloud_files_too_large, fileCount)
 
+/** Says on which day the copy on the server was removed. */
 internal fun cloudCopyRemovedMessage(removedAtMicroseconds: Long, timeZone: TimeZone): CloudText =
     CloudText.Phrase(
         Res.string.cloud_copy_removed,
         listOf(cloudDateText(instantFromMicroseconds(removedAtMicroseconds), timeZone))
     )
 
+/** The used and total storage as readable sizes. */
 private fun storageUsedArguments(accountDetails: CloudAccountDetails): List<Any> =
     listOf(formatByteSize(accountDetails.storageUsedBytes), formatByteSize(accountDetails.subscription.storageLimitBytes))
 
+/** The calendar day of a moment in the given time zone. */
 private fun cloudDateText(instant: Instant, timeZone: TimeZone): LocalDate = instant.toLocalDateTime(timeZone).date
 
+/** Turns a server time in microseconds into a moment. */
 private fun instantFromMicroseconds(microseconds: Long): Instant = Instant.fromEpochMilliseconds(microseconds / 1_000)

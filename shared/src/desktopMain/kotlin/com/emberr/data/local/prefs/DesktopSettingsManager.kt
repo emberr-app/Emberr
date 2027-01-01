@@ -241,6 +241,18 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
     /** Writes the Emberr Cloud unlock to the preferences file. */
     override fun saveCloudUnlocked() = prefs.putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true)
 
+    /** Reads the email to show at startup from the preferences file. */
+    override fun getCloudShownEmail(): String? = prefs.getOrNull(SyncConstants.KEY_CLOUD_SHOWN_EMAIL)
+
+    /** Writes the email to show at startup to the preferences file; null removes it. */
+    override fun saveCloudShownEmail(email: String?) {
+        if (email == null) {
+            prefs.remove(SyncConstants.KEY_CLOUD_SHOWN_EMAIL)
+        } else {
+            prefs.put(SyncConstants.KEY_CLOUD_SHOWN_EMAIL, email)
+        }
+    }
+
     /** Reads the record of credential key ids from the preferences file. */
     override fun getCloudCredentialKeyIdsRecord(): String? = prefs.getOrNull(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS)
 

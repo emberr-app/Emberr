@@ -16,8 +16,6 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check
-import emberr.shared.generated.resources.cloud_account
-import emberr.shared.generated.resources.settings_cloud_log_in
 import emberr.shared.generated.resources.settings_emberr_cloud
 import emberr.shared.generated.resources.settings_group_advanced
 import emberr.shared.generated.resources.settings_group_lan_sync
@@ -36,6 +34,7 @@ import emberr.shared.generated.resources.settings_sync_now
 import emberr.shared.generated.resources.settings_sync_port
 import emberr.shared.generated.resources.settings_sync_port_hint
 import emberr.shared.generated.resources.settings_sync_with
+import emberr.shared.generated.resources.settings_sync_with_cloud_footnote
 import emberr.shared.generated.resources.settings_sync_with_footnote
 import emberr.shared.generated.resources.settings_unpair_from_desktop
 import emberr.shared.generated.resources.settings_unpair_from_mobile_device
@@ -66,15 +65,15 @@ internal enum class SyncMethod(val titleResource: StringResource) {
     EMBERR_CLOUD(Res.string.settings_emberr_cloud)
 }
 
-/** Lets the user pick a sync method and shows the rows of the picked one; Emberr Cloud is listed only where it is available. */
+private val listedSyncMethods = listOf(SyncMethod.LAN_SYNC, SyncMethod.SELF_HOST)
+
+/** Lets the user pick a sync method and shows the rows of the picked one; the account has its own page and is not listed. */
 @Composable
 internal fun SyncSettingsSection(
-    isCloudAvailable: Boolean,
     shownSyncMethod: SyncMethod,
     onSyncMethodPicked: (SyncMethod) -> Unit,
     isPaired: Boolean,
     isSelfHostConnected: Boolean,
-    isSignedInToCloud: Boolean,
     syncNetwork: SelfHostSyncNetwork,
     onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit,
     syncStatus: String,
@@ -83,19 +82,20 @@ internal fun SyncSettingsSection(
     syncPortInput: String,
     onSyncPortChange: (String) -> Unit,
     onOpenSelfHostSetup: () -> Unit,
-    onOpenEmberrCloud: () -> Unit,
     onSyncNow: () -> Unit,
     onPairMobileDevice: () -> Unit,
     onPairWithDesktop: () -> Unit,
     onUnpair: () -> Unit
 ) {
-    val shownSyncMethods = SyncMethod.entries.filter { method -> isCloudAvailable || method != SyncMethod.EMBERR_CLOUD }
-
     SettingsGroup(
         title = stringResource(Res.string.settings_sync_with),
-        footnote = stringResource(Res.string.settings_sync_with_footnote)
+        footnote = if (shownSyncMethod == SyncMethod.EMBERR_CLOUD) {
+            stringResource(Res.string.settings_sync_with_cloud_footnote)
+        } else {
+            stringResource(Res.string.settings_sync_with_footnote)
+        }
     ) {
-        shownSyncMethods.forEachIndexed { index, method ->
+        listedSyncMethods.forEachIndexed { index, method ->
             if (index > 0) SettingsDivider()
             SyncMethodRow(
                 title = stringResource(method.titleResource),
@@ -119,43 +119,43 @@ internal fun SyncSettingsSection(
             onUnpair = onUnpair
         )
 
-        SyncMethod.SELF_HOST -> SyncServiceSettings(
-            actionTitle = if (isSelfHostConnected) {
-                stringResource(Res.string.settings_self_host_server_settings)
-            } else {
-                stringResource(Res.string.settings_self_host_set_up)
-            },
-            onActionClick = onOpenSelfHostSetup,
+        SyncMethod.SELF_HOST -> SelfHostSettings(
+            isConnected = isSelfHostConnected,
+            onOpenSetup = onOpenSelfHostSetup,
             syncNetwork = syncNetwork,
             onSyncNetworkSelected = onSyncNetworkSelected
         )
 
-        SyncMethod.EMBERR_CLOUD -> SyncServiceSettings(
-            actionTitle = if (isSignedInToCloud) {
-                stringResource(Res.string.cloud_account)
-            } else {
-                stringResource(Res.string.settings_cloud_log_in)
-            },
-            onActionClick = onOpenEmberrCloud,
-            syncNetwork = syncNetwork,
-            onSyncNetworkSelected = onSyncNetworkSelected
-        )
+        SyncMethod.EMBERR_CLOUD -> Unit
     }
 }
 
+/** The row that opens the server settings, and the network the server sync may use. */
 @Composable
-private fun SyncServiceSettings(
-    actionTitle: String,
-    onActionClick: () -> Unit,
+private fun SelfHostSettings(
+    isConnected: Boolean,
+    onOpenSetup: () -> Unit,
     syncNetwork: SelfHostSyncNetwork,
     onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit
 ) {
     SettingsGroup(title = null) {
-        SettingsActionRow(title = actionTitle, onClick = onActionClick)
+        SettingsActionRow(
+            title = if (isConnected) {
+                stringResource(Res.string.settings_self_host_server_settings)
+            } else {
+                stringResource(Res.string.settings_self_host_set_up)
+            },
+            onClick = onOpenSetup
+        )
     }
-    SyncNetworkSettings(syncNetwork = syncNetwork, onSyncNetworkSelected = onSyncNetworkSelected)
+    SyncNetworkSettings(
+        syncNetwork = syncNetwork,
+        onSyncNetworkSelected = onSyncNetworkSelected,
+        footnote = stringResource(Res.string.settings_sync_network_hint)
+    )
 }
 
+/** One sync method, with a tick when it is the picked one. */
 @Composable
 private fun SyncMethodRow(title: String, isSelected: Boolean, onClick: () -> Unit) {
     SettingsRowLayout(
@@ -173,17 +173,19 @@ private fun SyncMethodRow(title: String, isSelected: Boolean, onClick: () -> Uni
     }
 }
 
+/** Picks Wi-Fi, mobile data or both for sync; phones only. */
 @Composable
-private fun SyncNetworkSettings(
+internal fun SyncNetworkSettings(
     syncNetwork: SelfHostSyncNetwork,
-    onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit
+    onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit,
+    footnote: String?
 ) {
     if (isDesktopPlatform) return
 
     SettingsGroup(
         title = stringResource(Res.string.settings_group_network),
         cardColor = Color.Transparent,
-        footnote = stringResource(Res.string.settings_sync_network_hint)
+        footnote = footnote
     ) {
         SettingsSegmentedOptions(
             options = SyncNetworkLabels.map { it.first },
@@ -197,6 +199,7 @@ private fun SyncNetworkSettings(
     }
 }
 
+/** The pairing rows of LAN sync, for this platform and for whether a device is paired. */
 @Composable
 private fun LanSyncSettings(
     isPaired: Boolean,

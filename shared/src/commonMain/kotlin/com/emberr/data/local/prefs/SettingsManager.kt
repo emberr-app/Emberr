@@ -86,6 +86,11 @@ interface SettingsManager {
     /** Remembers that Emberr Cloud is unlocked on this device. */
     fun saveCloudUnlocked()
 
+    /** The signed-in email to show at startup, before the saved sign-in is read; null while signed out. */
+    fun getCloudShownEmail(): String?
+    /** Replaces the email to show at startup, or removes it when null. */
+    fun saveCloudShownEmail(email: String?)
+
     /** The record of which credential key ids Emberr Cloud has; it never holds key values. */
     fun getCloudCredentialKeyIdsRecord(): String?
     /** Replaces the record of which credential key ids Emberr Cloud has. */

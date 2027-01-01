@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Il server personale si sincronizza solo sulla rete che scegli.</string>
     <string name="settings_sync_with">Sincronizza con</string>
     <string name="settings_sync_with_footnote">Può essere attiva solo una alla volta. Emberr ti chiede conferma prima di cambiare.</string>
+    <string name="settings_sync_with_cloud_footnote">Se cambi, esci dall'account su questo dispositivo.</string>
     <string name="settings_switch_sync_title">Passare a %1$s?</string>
     <string name="settings_switch_sync_failed">Impossibile cambiare. Riprova.</string>
     <string name="settings_group_network">Rete</string>
     <string name="settings_group_advanced">Avanzate</string>
     <string name="settings_self_host_set_up">Configura server</string>
     <string name="settings_self_host_server_settings">Impostazioni server</string>
-    <string name="settings_cloud_log_in">Accedi o crea un account</string>
 
     <string name="settings_lan_sync_paired_desktop">Abbinato. Questo desktop si sincronizza da solo ogni volta che il telefono si connette in LAN.</string>
     <string name="settings_sync_now">Sincronizza ora</string>

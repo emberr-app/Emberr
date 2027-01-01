@@ -520,6 +520,7 @@ fun EmberrApp(
                                 onNavigateToInbox = { navController.navigate(Screen.Inbox.route) },
                                 onNavigateToPeople = { navController.navigate(Screen.People.route) },
                                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                                onNavigateToAccount = { navController.navigate(Screen.EmberrCloud.route) },
                                 onNavigateToProperties = { navController.navigate("properties_route") },
                                 onNavigateToTrash = { navController.navigate("trash_route") },
                                 isSearchActive = isSearchBarOpen,
@@ -559,6 +560,7 @@ fun EmberrApp(
                                 onNavigateToTrash = { navController.navigate("trash_route") },
                                 onToggleSidebar = toggleSidebar,
                                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                                onNavigateToAccount = { navController.navigate(Screen.EmberrCloud.route) },
                             )
                         }
 
@@ -1245,9 +1247,9 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            val isCloudAvailable by koinInject<CloudAvailability>().isAvailable.collectAsState()
-                            if (isCloudAvailable) {
-                                com.emberr.presentation.settings.sync.cloud.CloudAccountScreen(
+                            val isAccountAvailable by koinInject<CloudAvailability>().isAvailable.collectAsState()
+                            if (isAccountAvailable) {
+                                com.emberr.presentation.account.CloudAccountScreen(
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             } else {

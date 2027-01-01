@@ -20,8 +20,6 @@
     <string name="daily_next">次へ</string>
     <string name="daily_open_calendar">カレンダーを開く</string>
     <string name="daily_calendar">カレンダー</string>
-    <string name="daily_settings">設定</string>
-    <string name="daily_more_settings">その他の設定</string>
     <string name="daily_click_to_write_your_thoughts">クリックして思いを書きましょう</string>
     <string name="daily_tap_to_write_your_thoughts">タップして思いを書きましょう</string>
 </resources>

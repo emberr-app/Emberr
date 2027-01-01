@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">Endereço do servidor</string>
     <string name="cloud_server_address_invalid">Digite um endereço que comece com http:// ou https://, como http://localhost:8080.</string>
     <string name="cloud_server_address_saved">Endereço do servidor salvo</string>
 
-    <string name="cloud_welcome_hint">Sincronize suas notas entre dispositivos com criptografia de ponta a ponta. Só seus dispositivos podem lê-las.</string>
+    <string name="cloud_not_now">Agora não</string>
+    <string name="cloud_welcome_lead">Criptografia de ponta a ponta.</string>
+    <string name="cloud_welcome_headline">Suas notas, em todo lugar.</string>
+    <string name="cloud_sign_up_lead">Criar conta.</string>
+    <string name="cloud_email_headline">Qual é o seu e-mail?</string>
+    <string name="cloud_code_sent_to">Código enviado para %1$s</string>
+    <string name="cloud_password_headline">Escolha uma senha.</string>
+    <string name="cloud_save_words_lead">Sua única forma de voltar se esquecer a senha.</string>
+    <string name="cloud_save_words_headline">Salve estas 24 palavras.</string>
+    <string name="cloud_log_in_lead">Que bom ter você de volta.</string>
+    <string name="cloud_log_in_headline">Entre na sua conta.</string>
+    <string name="cloud_reset_lead">Enviaremos um código por e-mail.</string>
+    <string name="cloud_reset_headline">Redefina sua senha.</string>
+    <string name="cloud_enter_words_headline">Digite suas 24 palavras.</string>
+    <string name="cloud_new_password_lead">Quase lá.</string>
+    <string name="cloud_new_password_headline">Defina uma nova senha.</string>
+    <string name="cloud_log_in_or_sign_up">Entrar ou criar conta</string>
+    <string name="cloud_storage">Armazenamento</string>
+    <string name="cloud_up_to_date">Atualizado</string>
+    <string name="cloud_other_devices">Outros dispositivos</string>
+
     <string name="cloud_create_account">Criar conta</string>
     <string name="cloud_log_in">Entrar</string>
     <string name="cloud_send_code">Enviar código</string>
     <string name="cloud_send_new_code">Enviar um novo código</string>
     <string name="cloud_continue">Continuar</string>
     <string name="cloud_done">Concluído</string>
-    <string name="cloud_password_not_stored_hint">Não guardamos esta senha, então, se você esquecê-la, não conseguiremos descriptografar suas notas.</string>
     <string name="cloud_recovery_words">Palavras de recuperação</string>
-    <string name="cloud_recovery_words_explanation">Se você esquecer sua senha, estas 24 palavras são a única forma de voltar à sua conta. Não as guardamos, então salve-as em um lugar seguro.</string>
-    <string name="cloud_recovery_words_warning">Sem sua senha e estas palavras, suas notas na nuvem não podem ser recuperadas.</string>
-    <string name="cloud_recovery_words_saved_checkbox">Salvei estas palavras em um lugar seguro</string>
+    <string name="cloud_recovery_words_saved_checkbox">Salvei estas palavras</string>
     <string name="cloud_copy_words">Copiar palavras</string>
     <string name="cloud_recovery_words_copied">Palavras de recuperação copiadas</string>
     <string name="cloud_forgot_password">Esqueci a senha</string>
-    <string name="cloud_recovery_email_hint">Digite o e-mail da sua conta. Enviaremos um código.</string>
-    <string name="cloud_recovery_other_device_hint">Conectado em outro dispositivo? Altere sua senha por lá.</string>
-    <string name="cloud_recovery_words_entry_hint">Digite as 24 palavras de recuperação que você salvou ao criar sua conta.</string>
     <string name="cloud_recovery_words_placeholder">Suas 24 palavras de recuperação</string>
-    <string name="cloud_set_new_password">Definir nova senha</string>
-    <string name="cloud_new_password_hint">Digite uma nova senha que possamos usar para criptografar suas notas.</string>
     <string name="cloud_reset_password">Redefinir senha</string>
     <string name="cloud_sign_out_other_devices_title">Sair de outros dispositivos</string>
     <string name="cloud_sign_out_other_devices_message">Se você acha que alguém pode saber sua senha, pode forçar a saída de todos os outros dispositivos que usam sua conta.</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">Não sair</string>
 
     <string name="cloud_account">Conta</string>
-    <string name="cloud_signed_in_as">Conectado como %1$s</string>
     <string name="cloud_loading_storage_used">Carregando armazenamento usado...</string>
     <string name="cloud_sync">Sincronização</string>
     <string name="cloud_syncing">Sincronizando...</string>
-    <string name="cloud_last_synced">Última sincronização %1$s</string>
     <string name="cloud_sync_explanation">Envia e recebe espaços, pastas, notas, listas, chats e mídia.</string>
     <string name="cloud_sync_now">Sincronizar agora</string>
     <string name="cloud_media">Mídia</string>
     <string name="cloud_media_last_checked">Mídia verificada pela última vez %1$s</string>
     <string name="cloud_devices">Dispositivos</string>
     <string name="cloud_loading_devices">Carregando dispositivos...</string>
-    <string name="cloud_tap_device_to_sign_out">Toque em um dispositivo para desconectá-lo.</string>
+    <string name="cloud_tap_device_to_sign_out">Toque para desconectar.</string>
     <string name="cloud_sign_out_of_this_device">Sair neste dispositivo</string>
-    <string name="cloud_manage_account">Gerenciar conta</string>
     <string name="cloud_change_password">Alterar senha</string>
     <string name="cloud_change_email">Alterar e-mail</string>
     <string name="cloud_recovery_words_lock_description">Autentique-se para ver suas palavras de recuperação</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">Força da senha: fraca</string>
     <string name="cloud_password_strength_moderate">Força da senha: média</string>
     <string name="cloud_password_strength_strong">Força da senha: forte</string>
-    <string name="cloud_code_sent">Enviamos um código para %1$s. Confira sua caixa de entrada (e o spam).</string>
     <string name="cloud_new_code_sent">Enviamos um novo código para %1$s.</string>
     <string name="cloud_please_wait">Aguarde...</string>
 

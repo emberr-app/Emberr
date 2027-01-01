@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Eigener Server synchronisiert nur über das gewählte Netzwerk.</string>
     <string name="settings_sync_with">Synchronisieren mit</string>
     <string name="settings_sync_with_footnote">Es kann immer nur eine aktiv sein. Emberr fragt nach, bevor gewechselt wird.</string>
+    <string name="settings_sync_with_cloud_footnote">Beim Wechseln wirst du auf diesem Gerät abgemeldet.</string>
     <string name="settings_switch_sync_title">Zu „%1$s“ wechseln?</string>
     <string name="settings_switch_sync_failed">Wechsel fehlgeschlagen. Versuch es noch einmal.</string>
     <string name="settings_group_network">Netzwerk</string>
     <string name="settings_group_advanced">Erweitert</string>
     <string name="settings_self_host_set_up">Server einrichten</string>
     <string name="settings_self_host_server_settings">Servereinstellungen</string>
-    <string name="settings_cloud_log_in">Anmelden oder Konto erstellen</string>
 
     <string name="settings_lan_sync_paired_desktop">Gekoppelt. Dieser Desktop synchronisiert automatisch, sobald sich dein Handy über LAN verbindet.</string>
     <string name="settings_sync_now">Jetzt synchronisieren</string>

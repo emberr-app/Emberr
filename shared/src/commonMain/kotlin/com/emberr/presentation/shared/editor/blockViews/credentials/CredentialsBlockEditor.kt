@@ -81,8 +81,8 @@ import com.emberr.domain.model.changesNothing
 import com.emberr.domain.util.network.BROWSER_USER_AGENT
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.settings.sync.cloud.ModerateColor
-import com.emberr.presentation.settings.sync.cloud.StrongColor
+import com.emberr.ui.theme.ModeratePasswordColor
+import com.emberr.ui.theme.StrongPasswordColor
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
@@ -650,8 +650,8 @@ private fun PasswordStrengthMeter(password: String) {
 
     val (label, color, filledBarCount) = when (shownStrength) {
         CloudPasswordStrength.WEAK -> Triple(stringResource(Res.string.credentials_strength_weak), MaterialTheme.colorScheme.error, 1)
-        CloudPasswordStrength.MODERATE -> Triple(stringResource(Res.string.credentials_strength_moderate), ModerateColor, 2)
-        CloudPasswordStrength.STRONG -> Triple(stringResource(Res.string.credentials_strength_strong), StrongColor, 3)
+        CloudPasswordStrength.MODERATE -> Triple(stringResource(Res.string.credentials_strength_moderate), ModeratePasswordColor, 2)
+        CloudPasswordStrength.STRONG -> Triple(stringResource(Res.string.credentials_strength_strong), StrongPasswordColor, 3)
     }
     Row(modifier = Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(CloudPasswordStrength.entries.size) { barIndex ->

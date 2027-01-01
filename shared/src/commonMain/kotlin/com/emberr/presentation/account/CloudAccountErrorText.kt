@@ -1,5 +1,5 @@
 // Puts failed Emberr Cloud account actions and sync outcomes into words.
-package com.emberr.presentation.settings.sync.cloud
+package com.emberr.presentation.account
 
 import com.emberr.domain.cloud.api.CloudAccountDetails
 import com.emberr.domain.cloud.api.CloudApiErrorCode

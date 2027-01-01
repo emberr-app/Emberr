@@ -20,8 +20,6 @@
     <string name="daily_next">下一个</string>
     <string name="daily_open_calendar">打开日历</string>
     <string name="daily_calendar">日历</string>
-    <string name="daily_settings">设置</string>
-    <string name="daily_more_settings">更多设置</string>
     <string name="daily_click_to_write_your_thoughts">点击写下你的想法</string>
     <string name="daily_tap_to_write_your_thoughts">点按写下你的想法</string>
 </resources>

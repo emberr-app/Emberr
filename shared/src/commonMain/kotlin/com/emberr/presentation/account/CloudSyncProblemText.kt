@@ -1,4 +1,5 @@
-package com.emberr.presentation.settings.sync.cloud
+// The phrases for problems while syncing notes and files.
+package com.emberr.presentation.account
 
 import androidx.compose.runtime.Composable
 import com.emberr.domain.cloud.sync.CloudMediaFailure
@@ -30,6 +31,7 @@ import emberr.shared.generated.resources.message_unknown_error
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** The phrase that explains why a sync failed. */
 internal fun CloudSyncProblem.asCloudText(): CloudText = when (this) {
     CloudSyncProblem.SignedOutButRecordsNotCleared -> CloudText.Phrase(Res.string.message_cloud_signed_out_records_not_cleared)
     is CloudSyncProblem.CloudRefusedSync -> CloudText.Phrase(Res.string.message_cloud_refused_sync, listOf(errorCode))
@@ -40,6 +42,7 @@ internal fun CloudSyncProblem.asCloudText(): CloudText = when (this) {
     CloudSyncProblem.SomethingWentWrong -> CloudText.Phrase(Res.string.message_cloud_sync_went_wrong)
 }
 
+/** The phrase that names the step where syncing a file failed. */
 private val CloudMediaStep.phrase: StringResource
     get() = when (this) {
         CloudMediaStep.WHOLE_PASS -> Res.string.message_cloud_media_stopped
@@ -50,6 +53,7 @@ private val CloudMediaStep.phrase: StringResource
         CloudMediaStep.RECEIVING -> Res.string.message_cloud_media_could_not_receive
     }
 
+/** The reason a file could not be synced. */
 @Composable
 private fun CloudMediaFailure.text(): String = when (this) {
     is CloudMediaFailure.CloudAnswered -> stringResource(Res.string.message_cloud_media_reason_cloud_answered, errorCode, httpStatus)
@@ -61,6 +65,7 @@ private fun CloudMediaFailure.text(): String = when (this) {
     is CloudMediaFailure.Other -> errorName ?: stringResource(Res.string.message_unknown_error)
 }
 
+/** Says which step failed for a file and why. */
 @Composable
 internal fun CloudMediaProblem.text(): String = when (this) {
     CloudMediaProblem.NoAccountStream -> stringResource(Res.string.message_cloud_media_no_account_stream)

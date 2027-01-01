@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.emberr.presentation.account.summary.AccountSummarySource
+import com.emberr.presentation.account.summary.accountMenuButtonItem
 import com.emberr.presentation.shared.components.visuals.SectionToggleChevron
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.domain.move.NoteDestinationChoices
@@ -136,7 +138,6 @@ import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.plus
-import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.pen_square
@@ -166,7 +167,6 @@ import emberr.shared.generated.resources.home_favorite
 import emberr.shared.generated.resources.home_favorites
 import emberr.shared.generated.resources.home_folder_name_placeholder
 import emberr.shared.generated.resources.home_in_parent
-import emberr.shared.generated.resources.home_more_settings
 import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.home_move_to_trash
 import emberr.shared.generated.resources.home_nesting_inside_folder
@@ -190,7 +190,6 @@ import emberr.shared.generated.resources.home_rename
 import emberr.shared.generated.resources.home_search_templates
 import emberr.shared.generated.resources.home_search_templates_placeholder
 import emberr.shared.generated.resources.home_selected
-import emberr.shared.generated.resources.home_settings
 import emberr.shared.generated.resources.home_sort
 import emberr.shared.generated.resources.home_sort_ascending
 import emberr.shared.generated.resources.home_sort_date_created
@@ -283,11 +282,13 @@ fun HomeScreen(
     onNavigateToDocuments: () -> Unit,
     onToggleSidebar: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToAccount: () -> Unit = {},
     spaceViewModel: com.emberr.presentation.space.SpaceViewModel = koinViewModel(),
     inboxViewModel: InboxViewModel = koinViewModel(),
 ) {
     val hazeState = remember { HazeState() }
 
+    val accountSummary by koinInject<AccountSummarySource>().summary.collectAsState()
     var showUserSettingsMenu by remember { mutableStateOf(false) }
     val userSettingsMenuAnchor = rememberMobileMenuAnchor()
     var showSpaceOptions by remember { mutableStateOf(false) }
@@ -1015,11 +1016,9 @@ fun HomeScreen(
                                     onClick = onNavigateToCalendar,
                                     tooltip = stringResource(Res.string.home_calendar)
                                 ),
-                                TopBarIconButtonItem(
-                                    icon = painterResource(Res.drawable.ellipsis),
-                                    contentDescription = stringResource(Res.string.home_settings),
+                                accountMenuButtonItem(
+                                    account = accountSummary,
                                     onClick = { showUserSettingsMenu = true },
-                                    tooltip = stringResource(Res.string.home_more_settings),
                                     modifier = Modifier.opensMobileMenuOnHold(userSettingsMenuAnchor) { showUserSettingsMenu = true }
                                 )
                             )
@@ -1028,7 +1027,9 @@ fun HomeScreen(
                         UserSettings(
                             mobileMenuAnchor = userSettingsMenuAnchor,
                             expanded = showUserSettingsMenu,
+                            account = accountSummary,
                             onDismiss = { showUserSettingsMenu = false },
+                            onNavigateToAccount = onNavigateToAccount,
                             onNavigateToPeople = {
                                 showUserSettingsMenu = false
                                 onNavigateToPeople()

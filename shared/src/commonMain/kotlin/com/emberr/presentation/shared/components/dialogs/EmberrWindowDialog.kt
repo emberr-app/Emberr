@@ -47,6 +47,7 @@ fun EmberrWindowDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     expandProgress: Float = 0f,
+    usesPageColors: Boolean = false,
     onClosed: () -> Unit = {},
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -90,7 +91,8 @@ fun EmberrWindowDialog(
                 .pointerInput(Unit) {}
         ) {
             val pageColorScheme = MaterialTheme.colorScheme
-            MaterialTheme(colorScheme = rememberFloatingDialogColorScheme()) {
+            val floatingColorScheme = rememberFloatingDialogColorScheme()
+            MaterialTheme(colorScheme = if (usesPageColors) pageColorScheme else floatingColorScheme) {
                 CompositionLocalProvider(
                     LocalPageColorScheme provides pageColorScheme,
                     LocalIsPageWithoutTabs provides false,

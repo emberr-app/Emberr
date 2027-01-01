@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -255,8 +257,9 @@ fun PlainIconButton(
     }
 }
 
+/** One button of a header button group; a button with custom content needs no icon. */
 data class TopBarIconButtonItem(
-    val icon: Painter,
+    val icon: Painter?,
     val contentDescription: String,
     val onClick: () -> Unit,
     val isSelected: Boolean = false,
@@ -264,7 +267,8 @@ data class TopBarIconButtonItem(
     val tooltip: String? = null,
     val showsDot: Boolean = false,
     val dotColor: Color? = null,
-    val modifier: Modifier = Modifier
+    val modifier: Modifier = Modifier,
+    val customContent: (@Composable () -> Unit)? = null
 )
 
 // Wraps multiple icons in a single pill Surface - shares one bg/shadow/border/haze instead of
@@ -396,6 +400,7 @@ private fun ScrollChevron(scrollState: ScrollState, label: String, tint: Color, 
     }
 }
 
+/** Draws one button of a group with its selected background and its dot. */
 @Composable
 private fun TopBarIconButtonGroupItem(
     item: TopBarIconButtonItem,
@@ -418,12 +423,16 @@ private fun TopBarIconButtonGroupItem(
             if (item.isSelected) {
                 Box(Modifier.requiredSize(width = selectedBackgroundWidth, height = 36.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
             }
-            Icon(
-                painter = item.icon,
-                contentDescription = item.contentDescription,
-                tint = tint,
-                modifier = Modifier.size(item.iconSize ?: iconSize)
-            )
+            if (item.customContent != null) {
+                Box(Modifier.clearAndSetSemantics { contentDescription = item.contentDescription }) { item.customContent() }
+            } else if (item.icon != null) {
+                Icon(
+                    painter = item.icon,
+                    contentDescription = item.contentDescription,
+                    tint = tint,
+                    modifier = Modifier.size(item.iconSize ?: iconSize)
+                )
+            }
             if (item.showsDot) {
                 Box(
                     Modifier

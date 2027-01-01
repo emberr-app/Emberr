@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Le serveur auto-hébergé ne synchronise que sur le réseau choisi.</string>
     <string name="settings_sync_with">Synchroniser avec</string>
     <string name="settings_sync_with_footnote">Une seule peut être active à la fois. Emberr vous demande avant de changer.</string>
+    <string name="settings_sync_with_cloud_footnote">Changer de méthode vous déconnecte sur cet appareil.</string>
     <string name="settings_switch_sync_title">Passer à « %1$s » ?</string>
     <string name="settings_switch_sync_failed">Impossible de changer. Réessayez.</string>
     <string name="settings_group_network">Réseau</string>
     <string name="settings_group_advanced">Avancé</string>
     <string name="settings_self_host_set_up">Configurer le serveur</string>
     <string name="settings_self_host_server_settings">Paramètres du serveur</string>
-    <string name="settings_cloud_log_in">Se connecter ou créer un compte</string>
 
     <string name="settings_lan_sync_paired_desktop">Associé. Cet ordinateur se synchronise automatiquement dès que votre téléphone se connecte via le LAN.</string>
     <string name="settings_sync_now">Synchroniser</string>

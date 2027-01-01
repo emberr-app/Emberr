@@ -280,6 +280,16 @@ class AndroidSettingsManager(
         sharedPreferences.edit { putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true) }
     }
 
+    /** Reads the email to show at startup from SharedPreferences. */
+    override fun getCloudShownEmail(): String? {
+        return sharedPreferences.getString(SyncConstants.KEY_CLOUD_SHOWN_EMAIL, null)
+    }
+
+    /** Writes the email to show at startup to SharedPreferences; null removes it. */
+    override fun saveCloudShownEmail(email: String?) {
+        sharedPreferences.edit { putString(SyncConstants.KEY_CLOUD_SHOWN_EMAIL, email) }
+    }
+
     /** Reads the record of credential key ids from SharedPreferences. */
     override fun getCloudCredentialKeyIdsRecord(): String? {
         return sharedPreferences.getString(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS, null)

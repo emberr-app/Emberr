@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">セルフホストは、選択したネットワークでのみ同期します。</string>
     <string name="settings_sync_with">同期方法</string>
     <string name="settings_sync_with_footnote">同時に使えるのは1つだけです。切り替える前にEmberrが確認します。</string>
+    <string name="settings_sync_with_cloud_footnote">切り替えると、このデバイスからサインアウトします。</string>
     <string name="settings_switch_sync_title">%1$sに切り替えますか？</string>
     <string name="settings_switch_sync_failed">切り替えられませんでした。もう一度お試しください。</string>
     <string name="settings_group_network">ネットワーク</string>
     <string name="settings_group_advanced">詳細設定</string>
     <string name="settings_self_host_set_up">サーバーを設定</string>
     <string name="settings_self_host_server_settings">サーバー設定</string>
-    <string name="settings_cloud_log_in">ログインまたはアカウントを作成</string>
 
     <string name="settings_lan_sync_paired_desktop">ペアリング済みです。スマートフォンがLANで接続するたびに、このデスクトップは自動的に同期します。</string>
     <string name="settings_sync_now">今すぐ同期</string>

@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">Адрес сервера</string>
     <string name="cloud_server_address_invalid">Введите адрес, начинающийся с http:// или https://, например http://localhost:8080.</string>
     <string name="cloud_server_address_saved">Адрес сервера сохранён</string>
 
-    <string name="cloud_welcome_hint">Синхронизируйте заметки между устройствами со сквозным шифрованием. Прочитать их могут только ваши устройства.</string>
+    <string name="cloud_not_now">Не сейчас</string>
+    <string name="cloud_welcome_lead">Сквозное шифрование.</string>
+    <string name="cloud_welcome_headline">Ваши заметки — везде.</string>
+    <string name="cloud_sign_up_lead">Создание аккаунта.</string>
+    <string name="cloud_email_headline">Какой у вас email?</string>
+    <string name="cloud_code_sent_to">Код отправлен на %1$s</string>
+    <string name="cloud_password_headline">Придумайте пароль.</string>
+    <string name="cloud_save_words_lead">Единственный способ вернуться, если вы забудете пароль.</string>
+    <string name="cloud_save_words_headline">Сохраните эти 24 слова.</string>
+    <string name="cloud_log_in_lead">С возвращением.</string>
+    <string name="cloud_log_in_headline">Войдите.</string>
+    <string name="cloud_reset_lead">Мы отправим вам код по почте.</string>
+    <string name="cloud_reset_headline">Сбросьте пароль.</string>
+    <string name="cloud_enter_words_headline">Введите ваши 24 слова.</string>
+    <string name="cloud_new_password_lead">Почти готово.</string>
+    <string name="cloud_new_password_headline">Задайте новый пароль.</string>
+    <string name="cloud_log_in_or_sign_up">Войти или создать аккаунт</string>
+    <string name="cloud_storage">Хранилище</string>
+    <string name="cloud_up_to_date">Всё актуально</string>
+    <string name="cloud_other_devices">Другие устройства</string>
+
     <string name="cloud_create_account">Создать аккаунт</string>
     <string name="cloud_log_in">Войти</string>
     <string name="cloud_send_code">Отправить код</string>
     <string name="cloud_send_new_code">Отправить новый код</string>
     <string name="cloud_continue">Продолжить</string>
     <string name="cloud_done">Готово</string>
-    <string name="cloud_password_not_stored_hint">Мы не храним этот пароль, поэтому, если вы его забудете, мы не сможем расшифровать ваши заметки.</string>
     <string name="cloud_recovery_words">Слова для восстановления</string>
-    <string name="cloud_recovery_words_explanation">Если вы забудете пароль, только эти 24 слова помогут вернуться в аккаунт. Мы их не храним, поэтому сохраните их в надёжном месте.</string>
-    <string name="cloud_recovery_words_warning">Без пароля и этих слов заметки в облаке восстановить невозможно.</string>
-    <string name="cloud_recovery_words_saved_checkbox">Я сохранил(а) эти слова в надёжном месте</string>
+    <string name="cloud_recovery_words_saved_checkbox">Эти слова сохранены</string>
     <string name="cloud_copy_words">Копировать слова</string>
     <string name="cloud_recovery_words_copied">Слова для восстановления скопированы</string>
     <string name="cloud_forgot_password">Забыли пароль</string>
-    <string name="cloud_recovery_email_hint">Введите email вашего аккаунта. Мы отправим вам код.</string>
-    <string name="cloud_recovery_other_device_hint">Вошли на другом устройстве? Смените пароль там.</string>
-    <string name="cloud_recovery_words_entry_hint">Введите 24 слова для восстановления, которые вы сохранили при создании аккаунта.</string>
     <string name="cloud_recovery_words_placeholder">Ваши 24 слова для восстановления</string>
-    <string name="cloud_set_new_password">Задайте новый пароль</string>
-    <string name="cloud_new_password_hint">Введите новый пароль, которым мы будем шифровать ваши заметки.</string>
     <string name="cloud_reset_password">Сбросить пароль</string>
     <string name="cloud_sign_out_other_devices_title">Выход на других устройствах</string>
     <string name="cloud_sign_out_other_devices_message">Если вы думаете, что кто-то может знать ваш пароль, можно принудительно выйти из аккаунта на всех других устройствах.</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">Не выходить</string>
 
     <string name="cloud_account">Аккаунт</string>
-    <string name="cloud_signed_in_as">Вы вошли как %1$s</string>
     <string name="cloud_loading_storage_used">Загрузка занятого места...</string>
     <string name="cloud_sync">Синхронизация</string>
     <string name="cloud_syncing">Синхронизация...</string>
-    <string name="cloud_last_synced">Последняя синхронизация: %1$s</string>
     <string name="cloud_sync_explanation">Отправляет и получает пространства, папки, заметки, списки, чаты и медиафайлы.</string>
     <string name="cloud_sync_now">Синхронизировать</string>
     <string name="cloud_media">Медиафайлы</string>
     <string name="cloud_media_last_checked">Медиафайлы проверены: %1$s</string>
     <string name="cloud_devices">Устройства</string>
     <string name="cloud_loading_devices">Загрузка устройств...</string>
-    <string name="cloud_tap_device_to_sign_out">Нажмите на устройство, чтобы выйти на нём.</string>
+    <string name="cloud_tap_device_to_sign_out">Нажмите, чтобы выйти.</string>
     <string name="cloud_sign_out_of_this_device">Выйти на этом устройстве</string>
-    <string name="cloud_manage_account">Управление аккаунтом</string>
     <string name="cloud_change_password">Сменить пароль</string>
     <string name="cloud_change_email">Сменить email</string>
     <string name="cloud_recovery_words_lock_description">Подтвердите личность, чтобы увидеть слова для восстановления</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">Надёжность пароля: низкая</string>
     <string name="cloud_password_strength_moderate">Надёжность пароля: средняя</string>
     <string name="cloud_password_strength_strong">Надёжность пароля: высокая</string>
-    <string name="cloud_code_sent">Мы отправили код на %1$s. Проверьте почту (и папку «Спам»).</string>
     <string name="cloud_new_code_sent">Мы отправили новый код на %1$s.</string>
     <string name="cloud_please_wait">Подождите...</string>
 

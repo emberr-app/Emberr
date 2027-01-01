@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">Adres serwera</string>
     <string name="cloud_server_address_invalid">Wpisz adres zaczynający się od http:// lub https://, na przykład http://localhost:8080.</string>
     <string name="cloud_server_address_saved">Adres serwera zapisany</string>
 
-    <string name="cloud_welcome_hint">Synchronizuj notatki między urządzeniami z pełnym szyfrowaniem. Tylko Twoje urządzenia mogą je odczytać.</string>
+    <string name="cloud_not_now">Nie teraz</string>
+    <string name="cloud_welcome_lead">Szyfrowanie end-to-end.</string>
+    <string name="cloud_welcome_headline">Twoje notatki, wszędzie.</string>
+    <string name="cloud_sign_up_lead">Utwórz konto.</string>
+    <string name="cloud_email_headline">Jaki jest Twój e-mail?</string>
+    <string name="cloud_code_sent_to">Kod wysłano na adres %1$s</string>
+    <string name="cloud_password_headline">Wybierz hasło.</string>
+    <string name="cloud_save_words_lead">Jedyny sposób na powrót, jeśli zapomnisz hasła.</string>
+    <string name="cloud_save_words_headline">Zapisz te 24 słowa.</string>
+    <string name="cloud_log_in_lead">Witaj ponownie.</string>
+    <string name="cloud_log_in_headline">Zaloguj się.</string>
+    <string name="cloud_reset_lead">Wyślemy Ci kod e-mailem.</string>
+    <string name="cloud_reset_headline">Zresetuj hasło.</string>
+    <string name="cloud_enter_words_headline">Wpisz swoje 24 słowa.</string>
+    <string name="cloud_new_password_lead">Prawie gotowe.</string>
+    <string name="cloud_new_password_headline">Ustaw nowe hasło.</string>
+    <string name="cloud_log_in_or_sign_up">Zaloguj się lub zarejestruj</string>
+    <string name="cloud_storage">Miejsce</string>
+    <string name="cloud_up_to_date">Aktualne</string>
+    <string name="cloud_other_devices">Inne urządzenia</string>
+
     <string name="cloud_create_account">Utwórz konto</string>
     <string name="cloud_log_in">Zaloguj się</string>
     <string name="cloud_send_code">Wyślij kod</string>
     <string name="cloud_send_new_code">Wyślij nowy kod</string>
     <string name="cloud_continue">Dalej</string>
     <string name="cloud_done">Gotowe</string>
-    <string name="cloud_password_not_stored_hint">Nie przechowujemy tego hasła, więc jeśli je zapomnisz, nie odszyfrujemy Twoich notatek.</string>
     <string name="cloud_recovery_words">Słowa odzyskiwania</string>
-    <string name="cloud_recovery_words_explanation">Jeśli zapomnisz hasła, te 24 słowa to jedyny sposób na powrót do konta. Nie przechowujemy ich, więc zapisz je w bezpiecznym miejscu.</string>
-    <string name="cloud_recovery_words_warning">Bez hasła i tych słów Twoich notatek w chmurze nie da się odzyskać.</string>
-    <string name="cloud_recovery_words_saved_checkbox">Te słowa są zapisane w bezpiecznym miejscu</string>
+    <string name="cloud_recovery_words_saved_checkbox">Te słowa są zapisane</string>
     <string name="cloud_copy_words">Kopiuj słowa</string>
     <string name="cloud_recovery_words_copied">Skopiowano słowa odzyskiwania</string>
     <string name="cloud_forgot_password">Nie pamiętam hasła</string>
-    <string name="cloud_recovery_email_hint">Wpisz adres e-mail konta. Wyślemy Ci kod.</string>
-    <string name="cloud_recovery_other_device_hint">Konto jest zalogowane na innym urządzeniu? Zmień tam hasło.</string>
-    <string name="cloud_recovery_words_entry_hint">Wpisz 24 słowa odzyskiwania zapisane przy tworzeniu konta.</string>
     <string name="cloud_recovery_words_placeholder">Twoje 24 słowa odzyskiwania</string>
-    <string name="cloud_set_new_password">Ustaw nowe hasło</string>
-    <string name="cloud_new_password_hint">Wpisz nowe hasło, którym zaszyfrujemy Twoje notatki.</string>
     <string name="cloud_reset_password">Zresetuj hasło</string>
     <string name="cloud_sign_out_other_devices_title">Wyloguj z innych urządzeń</string>
     <string name="cloud_sign_out_other_devices_message">Jeśli podejrzewasz, że ktoś może znać Twoje hasło, możesz wylogować wszystkie inne urządzenia korzystające z Twojego konta.</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">Nie wylogowuj</string>
 
     <string name="cloud_account">Konto</string>
-    <string name="cloud_signed_in_as">Zalogowano jako %1$s</string>
     <string name="cloud_loading_storage_used">Wczytywanie zajętego miejsca...</string>
     <string name="cloud_sync">Synchronizacja</string>
     <string name="cloud_syncing">Synchronizowanie...</string>
-    <string name="cloud_last_synced">Ostatnia synchronizacja %1$s</string>
     <string name="cloud_sync_explanation">Wysyła i odbiera przestrzenie, foldery, notatki, listy, czaty i multimedia.</string>
     <string name="cloud_sync_now">Synchronizuj teraz</string>
     <string name="cloud_media">Multimedia</string>
     <string name="cloud_media_last_checked">Multimedia ostatnio sprawdzone %1$s</string>
     <string name="cloud_devices">Urządzenia</string>
     <string name="cloud_loading_devices">Wczytywanie urządzeń...</string>
-    <string name="cloud_tap_device_to_sign_out">Dotknij urządzenia, aby je wylogować.</string>
+    <string name="cloud_tap_device_to_sign_out">Dotknij, aby wylogować.</string>
     <string name="cloud_sign_out_of_this_device">Wyloguj się na tym urządzeniu</string>
-    <string name="cloud_manage_account">Zarządzaj kontem</string>
     <string name="cloud_change_password">Zmień hasło</string>
     <string name="cloud_change_email">Zmień e-mail</string>
     <string name="cloud_recovery_words_lock_description">Uwierzytelnij się, aby zobaczyć słowa odzyskiwania</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">Siła hasła: słabe</string>
     <string name="cloud_password_strength_moderate">Siła hasła: średnie</string>
     <string name="cloud_password_strength_strong">Siła hasła: silne</string>
-    <string name="cloud_code_sent">Wysłaliśmy kod na adres %1$s. Sprawdź skrzynkę odbiorczą (i spam).</string>
     <string name="cloud_new_code_sent">Wysłaliśmy nowy kod na adres %1$s.</string>
     <string name="cloud_please_wait">Proszę czekać...</string>
 

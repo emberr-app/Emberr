@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Eigen server synchroniseert alleen via het netwerk dat je kiest.</string>
     <string name="settings_sync_with">Synchroniseren met</string>
     <string name="settings_sync_with_footnote">Er kan er maar één tegelijk aan staan. Emberr vraagt het eerst voordat je wisselt.</string>
+    <string name="settings_sync_with_cloud_footnote">Als je wisselt, word je op dit apparaat afgemeld.</string>
     <string name="settings_switch_sync_title">Overschakelen naar %1$s?</string>
     <string name="settings_switch_sync_failed">Wisselen is mislukt. Probeer het opnieuw.</string>
     <string name="settings_group_network">Netwerk</string>
     <string name="settings_group_advanced">Geavanceerd</string>
     <string name="settings_self_host_set_up">Server instellen</string>
     <string name="settings_self_host_server_settings">Serverinstellingen</string>
-    <string name="settings_cloud_log_in">Inloggen of account aanmaken</string>
 
     <string name="settings_lan_sync_paired_desktop">Gekoppeld. Deze desktop synchroniseert automatisch zodra je telefoon via LAN verbinding maakt.</string>
     <string name="settings_sync_now">Nu synchroniseren</string>

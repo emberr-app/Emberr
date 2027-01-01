@@ -1,3 +1,4 @@
+// The full-screen frame of the onboarding pages: the statements, the panel below them, and the buttons at the bottom.
 package com.emberr.presentation.onboarding
 
 import androidx.compose.animation.AnimatedContent
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -56,7 +58,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -64,7 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.components.visuals.EmberrLogo
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.stableStatusBarsPadding
@@ -106,6 +110,9 @@ private val WideTopFadeHeight = 120.dp
 private val WideBottomFadeHeight = 32.dp
 private val CompactTopFadeHeight = 96.dp
 private val CompactBottomFadeHeight = 28.dp
+private val FormGapAboveButton = 8.dp
+private val SecondaryButtonGap = 12.dp
+private const val DisabledButtonAlpha = 0.38f
 private const val ShowTexturedBackground = false
 private val GrainCellSize = 1.dp
 private const val GrainTileCells = 128
@@ -114,10 +121,14 @@ private const val GrainMinAlpha = 0.02f
 private const val GrainMaxAlpha = 0.06f
 private const val GrainSeed = 7
 
+internal val FormMessageHeight = 52.dp
+
 internal val LocalOnboardingWideLayout = compositionLocalOf { false }
 
+/** Where the Emberr logo sits on the page. */
 enum class OnboardingLogoPlacement { None, BesideSkipOnDesktop, BesideText }
 
+/** Lays out one step: its statement, its panel and the buttons; a form panel gets the room the statements would keep. */
 @Composable
 fun OnboardingFlowScaffold(
     statements: List<OnboardingStep>,
@@ -128,7 +139,9 @@ fun OnboardingFlowScaffold(
     onSwipeBackward: (() -> Unit)?,
     panel: @Composable ColumnScope.() -> Unit,
     bottomBar: @Composable () -> Unit,
-    logoPlacement: OnboardingLogoPlacement = OnboardingLogoPlacement.None
+    logoPlacement: OnboardingLogoPlacement = OnboardingLogoPlacement.None,
+    skipLabel: String = stringResource(Res.string.onboarding_skip),
+    isPanelAForm: Boolean = false
 ) {
     val grainBrush = rememberGrainBrush(speckColor = MaterialTheme.colorScheme.onBackground)
     val silk = if (ShowTexturedBackground) rememberOnboardingSilk() else null
@@ -151,7 +164,11 @@ fun OnboardingFlowScaffold(
         val sidePadding = if (isWideLayout) WideSidePadding else CompactSidePadding
         val panelMaxWidth = if (isWideLayout) WidePanelMaxWidth else CompactPaneMaxWidth
         val panelSidePadding = if (isWideLayout) 0.dp else sidePadding
-        val gapAboveButton = if (isWideLayout) WideGapAboveButton else CompactGapAboveButton
+        val gapAboveButton = when {
+            isPanelAForm -> FormGapAboveButton
+            isWideLayout -> WideGapAboveButton
+            else -> CompactGapAboveButton
+        }
         val skipInset = if (isDesktopPlatform) DesktopSkipInset else MobileSkipInset
         val systemBarsReserve = if (isDesktopPlatform) 0.dp else MobileSystemBarsReserve
         val gapBelowStatements = if (isWideLayout) {
@@ -175,10 +192,10 @@ fun OnboardingFlowScaffold(
         } else {
             CompactBottomFadeHeight
         }
-        val minStatementSpace = if (isWideLayout) {
-            WideMinStatementSpace
-        } else {
-            CompactMinStatementSpace
+        val minStatementSpace = when {
+            isPanelAForm -> FormMessageHeight
+            isWideLayout -> WideMinStatementSpace
+            else -> CompactMinStatementSpace
         }
 
         val topRowReserve = skipInset + SkipTapPadding * 2 + SkipLabelReserve
@@ -208,7 +225,7 @@ fun OnboardingFlowScaffold(
                         }
                     )
             ) {
-                OnboardingTopRow(showSkip = showSkip, onSkip = onSkip, skipInset = skipInset)
+                OnboardingTopRow(label = skipLabel, showSkip = showSkip, onSkip = onSkip, skipInset = skipInset)
 
                 Column(
                     modifier = Modifier
@@ -228,7 +245,7 @@ fun OnboardingFlowScaffold(
                             .weight(1f)
                             .padding(horizontal = sidePadding)
                             .onGloballyPositioned { statementStack ->
-                                statementStackBoundsInRoot = statementStack.boundsInRoot()
+                                statementStackBoundsInRoot = unclippedBoundsInRoot(statementStack)
                             }
                     )
 
@@ -294,6 +311,11 @@ fun OnboardingFlowScaffold(
     }
 }
 
+/** The full bounds even while the page slides in from outside the screen, where boundsInRoot would be cut off or empty. */
+private fun unclippedBoundsInRoot(coordinates: LayoutCoordinates): Rect =
+    Rect(offset = coordinates.positionInRoot(), size = coordinates.size.toSize())
+
+/** Keeps a brush that repeats the grain tile. */
 @Composable
 private fun rememberGrainBrush(speckColor: Color): ShaderBrush {
     val cellSizePx = with(LocalDensity.current) { GrainCellSize.roundToPx() }.coerceAtLeast(1)
@@ -309,6 +331,7 @@ private fun rememberGrainBrush(speckColor: Color): ShaderBrush {
     }
 }
 
+/** Draws a tile with randomly placed faint specks. */
 private fun createGrainTile(cellSizePx: Int, speckColor: Color): ImageBitmap {
     val tileSizePx = GrainTileCells * cellSizePx
     val tile = ImageBitmap(tileSizePx, tileSizePx)
@@ -332,12 +355,14 @@ private fun createGrainTile(cellSizePx: Int, speckColor: Color): ImageBitmap {
     return tile
 }
 
+/** The main button, with a round back button that slides in beside it. */
 @Composable
 fun OnboardingFlowBottomBar(
     label: String,
     showBack: Boolean,
     onBack: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
+    isEnabled: Boolean = true
 ) {
     val isWideLayout = LocalOnboardingWideLayout.current
 
@@ -370,14 +395,36 @@ fun OnboardingFlowBottomBar(
             OnboardingPillButton(
                 label = label,
                 onClick = onNext,
+                isEnabled = isEnabled,
                 modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
+/** The quieter button below the main one, for the second of two choices. */
 @Composable
-private fun OnboardingTopRow(showSkip: Boolean, onSkip: () -> Unit, skipInset: Dp) {
+internal fun OnboardingSecondaryButton(label: String, isEnabled: Boolean, onClick: () -> Unit) {
+    val isWideLayout = LocalOnboardingWideLayout.current
+
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(top = SecondaryButtonGap),
+        contentAlignment = Alignment.Center
+    ) {
+        OnboardingPillButton(
+            label = label,
+            onClick = onClick,
+            isEnabled = isEnabled,
+            backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            modifier = if (isWideLayout) Modifier.width(WideButtonWidth) else Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** The small text button in the top corner that leaves the flow. */
+@Composable
+private fun OnboardingTopRow(label: String, showSkip: Boolean, onSkip: () -> Unit, skipInset: Dp) {
     val skipAlpha by animateFloatAsState(
         targetValue = if (showSkip) 1f else 0f,
         animationSpec = tween(260),
@@ -392,7 +439,7 @@ private fun OnboardingTopRow(showSkip: Boolean, onSkip: () -> Unit, skipInset: D
         contentAlignment = Alignment.CenterEnd
     ) {
         Text(
-            text = stringResource(Res.string.onboarding_skip),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
@@ -405,18 +452,23 @@ private fun OnboardingTopRow(showSkip: Boolean, onSkip: () -> Unit, skipInset: D
     }
 }
 
+/** A full-round button whose label fades when it changes. */
 @Composable
 private fun OnboardingPillButton(
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
+    backgroundColor: Color = MaterialTheme.colorScheme.primary,
+    labelColor: Color = MaterialTheme.colorScheme.onPrimary
 ) {
     Box(
         modifier = modifier
             .height(ControlHeight)
+            .alpha(if (isEnabled) 1f else DisabledButtonAlpha)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary)
-            .clickable(onClick = onClick),
+            .background(backgroundColor)
+            .clickable(enabled = isEnabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Crossfade(
@@ -429,15 +481,17 @@ private fun OnboardingPillButton(
                 text = visibleLabel,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = labelColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                modifier = Modifier.fillMaxWidth()
+                autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             )
         }
     }
 }
 
+/** The round button that goes one step back. */
 @Composable
 private fun OnboardingStepBackButton(
     onClick: () -> Unit,
@@ -462,6 +516,7 @@ private fun OnboardingStepBackButton(
     }
 }
 
+/** Moves one step forward or back after a long enough sideways swipe. */
 private fun Modifier.swipeBetweenSteps(
     stepKey: Int,
     onSwipeForward: () -> Unit,
@@ -482,6 +537,7 @@ private fun Modifier.swipeBetweenSteps(
     )
 }
 
+/** Fades between the panels of two steps while the height glides. */
 @Composable
 fun <T> OnboardingPanelTransition(
     targetState: T,

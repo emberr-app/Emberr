@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">자체 서버는 선택한 네트워크에서만 동기화돼요.</string>
     <string name="settings_sync_with">동기화 방식</string>
     <string name="settings_sync_with_footnote">한 번에 하나만 켤 수 있어요. 전환하기 전에 Emberr가 확인해요.</string>
+    <string name="settings_sync_with_cloud_footnote">전환하면 이 기기에서 로그아웃돼요.</string>
     <string name="settings_switch_sync_title">%1$s(으)로 전환할까요?</string>
     <string name="settings_switch_sync_failed">전환하지 못했어요. 다시 시도해 주세요.</string>
     <string name="settings_group_network">네트워크</string>
     <string name="settings_group_advanced">고급</string>
     <string name="settings_self_host_set_up">서버 설정하기</string>
     <string name="settings_self_host_server_settings">서버 설정</string>
-    <string name="settings_cloud_log_in">로그인 또는 계정 만들기</string>
 
     <string name="settings_lan_sync_paired_desktop">페어링됨. 휴대폰이 LAN으로 연결될 때마다 이 데스크톱이 자동으로 동기화돼요.</string>
     <string name="settings_sync_now">지금 동기화</string>

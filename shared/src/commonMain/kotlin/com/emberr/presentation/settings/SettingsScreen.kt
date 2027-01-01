@@ -1,32 +1,23 @@
 // The settings screen: its home list of pages and the page the user opened.
 package com.emberr.presentation.settings
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import com.emberr.presentation.settings.data.BackupDayPicker
+import com.emberr.presentation.settings.data.BackupTimePicker
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.sync.SyncPairingData
@@ -41,24 +32,14 @@ import com.emberr.presentation.settings.about.AboutScreen
 import com.emberr.presentation.settings.about.OpenSourceLicensesScreen
 import com.emberr.presentation.settings.about.ThirdPartyServicesScreen
 import com.emberr.presentation.settings.data.importer.ImportScreen
-import com.emberr.presentation.settings.sync.cloud.CloudAccountScreen
+import com.emberr.presentation.account.CloudAccountScreen
 import com.emberr.presentation.settings.sync.selfhost.SelfHostSetupScreen
-import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
-import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.layout.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.layout.EmberrSidebarSearchBar
 import com.emberr.presentation.shared.components.visuals.emberrBorder
-import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
-import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
-import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.layout.TopBarAboveContentLayout
-import com.emberr.presentation.shared.components.buttons.TopBarIconButton
-import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.layout.rememberShrinkOnScrollState
 import com.emberr.presentation.sync.SyncPairingDialog
@@ -79,16 +60,9 @@ import com.emberr.domain.util.time.FirstDayOfWeekPreference
 import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_close
-import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.message_lan_sync_could_not_start
 import emberr.shared.generated.resources.message_lan_sync_port_in_use
-import emberr.shared.generated.resources.settings_clear_all_data_dialog_message
-import emberr.shared.generated.resources.settings_clear_all_data_dialog_title
 import emberr.shared.generated.resources.settings_font_size_default
 import emberr.shared.generated.resources.settings_font_size_extra_large
 import emberr.shared.generated.resources.settings_font_size_extra_small
@@ -96,25 +70,13 @@ import emberr.shared.generated.resources.settings_font_size_large
 import emberr.shared.generated.resources.settings_font_size_small
 import emberr.shared.generated.resources.settings_language_restart_message
 import emberr.shared.generated.resources.settings_search_placeholder
-import emberr.shared.generated.resources.settings_select_backup_day
 import emberr.shared.generated.resources.settings_switch_sync_failed
 import emberr.shared.generated.resources.settings_title
-import emberr.shared.generated.resources.settings_top_bar_fade
 import emberr.shared.generated.resources.settings_top_bar_fade_progressive
-import emberr.shared.generated.resources.settings_top_bar_fade_subtitle
-import emberr.shared.generated.resources.settings_turn_off
-import emberr.shared.generated.resources.settings_turn_off_ai_dialog_message
-import emberr.shared.generated.resources.settings_turn_off_ai_dialog_title
-import emberr.shared.generated.resources.settings_unpair
-import emberr.shared.generated.resources.settings_unpair_dialog_message_desktop
-import emberr.shared.generated.resources.settings_unpair_dialog_message_phone
-import emberr.shared.generated.resources.settings_unpair_dialog_title
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
-import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.LanguageChangeTransition
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.home.overview.label
@@ -130,7 +92,6 @@ import com.emberr.presentation.settings.data.DangerZoneSettingsSection
 import com.emberr.presentation.settings.data.DataSettingsSection
 import com.emberr.presentation.settings.data.EraseCloudDataDialog
 import com.emberr.presentation.settings.data.ExportSpacesSheet
-import com.emberr.presentation.settings.data.backupDayLabel
 import com.emberr.presentation.settings.donate.DonateSettingsSection
 import com.emberr.presentation.settings.donate.SettingsDonateCard
 import com.emberr.presentation.settings.donate.SettingsSidebarDonateRow
@@ -173,23 +134,13 @@ private const val REPORT_ISSUE_URL = "https://github.com/emberr-app/Emberr/issue
 private const val LANGUAGE_NAMES_ROLLED_PAST = 8
 private const val LANGUAGE_NAMES_SHOWN_BELOW = 2
 
-private val SettingsPaneMaxWidth = 760.dp
 private val SettingsSidebarWidth = 300.dp
 private val SettingsSidebarStartPadding = 40.dp
 private val SettingsSidebarEndPadding = 20.dp
-private val SettingsDesktopPageStartPadding = 56.dp
-private val SettingsDesktopPageEndPadding = 64.dp
 private val SettingsSidebarLayoutMinWidth = 840.dp
 private val SettingsSidebarBottomPadding = 36.dp
 private val SettingsPageHeadingStartPadding = SettingsGroupSidePadding + SettingsGroupTitleStartPadding
 private val SettingsPageHeadingBottomPadding = 20.dp
-private val PhoneDayWheelPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)
-private val DesktopDayPickerWidth = 280.dp
-
-private const val SUB_PAGE_FADE_MILLIS = 150
-
-internal fun desktopSettingsSidePadding(availableWidth: Dp): Dp =
-    if (isDesktopPlatform) ((availableWidth - SettingsPaneMaxWidth) / 2).coerceAtLeast(0.dp) else 0.dp
 
 private val FontSizeOptions = listOf(
     FontSizePreference.EXTRA_SMALL.name to Res.string.settings_font_size_extra_small,
@@ -224,8 +175,8 @@ fun SettingsScreen(
     val isPaired by syncViewModel.isPaired.collectAsState()
     val isSelfHostConnected by syncViewModel.isSelfHostConnected.collectAsState()
     val isSignedInToCloud by syncViewModel.isSignedInToCloud.collectAsState()
-    val isCloudAvailable by viewModel.isCloudAvailable.collectAsState()
-    val clearAllDataErasesCloudData = isCloudAvailable && isSignedInToCloud
+    val isAccountAvailable by viewModel.isAccountAvailable.collectAsState()
+    val clearAllDataErasesCloudData = isAccountAvailable && isSignedInToCloud
     val isErasingCloudData by viewModel.isErasingCloudData.collectAsState()
     val cloudEraseErrorMessage by viewModel.cloudEraseErrorMessage.collectAsState()
     val syncStatus by syncViewModel.syncStatus.collectAsState()
@@ -335,7 +286,7 @@ fun SettingsScreen(
     var desktopSectionName by rememberSaveable { mutableStateOf<String?>(null) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    val searchResults = settingsSearchResults(searchQuery, isCloudAvailable)
+    val searchResults = settingsSearchResults(searchQuery, isAccountAvailable)
     val isShowingSearchResults = isSearchOpen && searchQuery.isNotBlank()
     val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch = {
@@ -511,7 +462,6 @@ fun SettingsScreen(
             )
 
             SettingsSection.SYNC -> SyncSettingsSection(
-                isCloudAvailable = isCloudAvailable,
                 shownSyncMethod = shownSyncMethod,
                 onSyncMethodPicked = { method ->
                     when {
@@ -522,7 +472,6 @@ fun SettingsScreen(
                 },
                 isPaired = isPaired,
                 isSelfHostConnected = isSelfHostConnected,
-                isSignedInToCloud = isSignedInToCloud,
                 syncNetwork = syncNetwork,
                 onSyncNetworkSelected = viewModel::setSyncNetwork,
                 syncStatus = syncStatusText,
@@ -538,7 +487,6 @@ fun SettingsScreen(
                     }
                 },
                 onOpenSelfHostSetup = onNavigateToSelfHostSetup,
-                onOpenEmberrCloud = onNavigateToEmberrCloud,
                 onSyncNow = { syncViewModel.triggerManualSync() },
                 onPairMobileDevice = {
                     syncViewModel.startServerForPairing()
@@ -609,6 +557,10 @@ fun SettingsScreen(
                 onOpenSection(chosenSection)
             }
         }
+        val openAccount: () -> Unit = {
+            closeSearch()
+            onNavigateToEmberrCloud()
+        }
         val openSearchResult: (SettingsSearchTarget) -> Unit = { target ->
             when (target) {
                 is SettingsSearchTarget.Section -> openSection(target.section)
@@ -616,6 +568,7 @@ fun SettingsScreen(
                     closeSearch()
                     openHomeRow(target.row)
                 }
+                SettingsSearchTarget.Account -> openAccount()
             }
         }
         val desktopPageScrollState = remember(shownSection) { ScrollState(0) }
@@ -633,7 +586,7 @@ fun SettingsScreen(
             val goBack = { onDesktopSubPageChange(page.parentPage) }
             when (page) {
                 SettingsSubPage.SELF_HOST -> SelfHostSetupScreen(onNavigateBack = goBack, showTopBar = false)
-                SettingsSubPage.EMBERR_CLOUD -> if (isCloudAvailable) {
+                SettingsSubPage.EMBERR_CLOUD -> if (isAccountAvailable) {
                     CloudAccountScreen(onNavigateBack = goBack, showTopBar = false)
                 }
                 SettingsSubPage.IMPORT -> ImportScreen(
@@ -703,7 +656,13 @@ fun SettingsScreen(
                         if (isShowingSearchResults) {
                             SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
                         } else {
-                            SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
+                            SettingsSidebarSections(
+                                isAccountAvailable = isAccountAvailable,
+                                isAccountSelected = desktopSubPage == SettingsSubPage.EMBERR_CLOUD,
+                                onAccountClick = openAccount,
+                                selectedSection = shownSection,
+                                onSectionClick = openSection
+                            )
                             if (showsDonatePage()) {
                                 Spacer(modifier = Modifier.height(SettingsSidebarGroupGap))
                                 SettingsSidebarDonateRow(
@@ -714,7 +673,7 @@ fun SettingsScreen(
                             Spacer(modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.height(40.dp))
                             HelpSidebarRows(
-                                isAboutSelected = desktopSubPage != null && desktopSubPage.section == null,
+                                isAboutSelected = desktopSubPage == SettingsSubPage.ABOUT || desktopSubPage?.parentPage == SettingsSubPage.ABOUT,
                                 onRowClick = { row ->
                                     closeSearch()
                                     openHomeRow(row)
@@ -800,7 +759,11 @@ fun SettingsScreen(
                     if (isShowingSearchResults) {
                         SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
                     } else {
-                        SettingsSectionCards(onSectionClick = openSection)
+                        SettingsSectionCards(
+                            isAccountAvailable = isAccountAvailable,
+                            onAccountClick = openAccount,
+                            onSectionClick = openSection
+                        )
                         if (showsDonatePage()) {
                             SettingsDonateCard(onClick = { openSection(SettingsSection.DONATE) })
                         }
@@ -831,72 +794,19 @@ fun SettingsScreen(
     }
 
     if (showTimePicker) {
-        val timeParts = backupTime.split(":")
-        val hour = timeParts.getOrNull(0)?.toIntOrNull() ?: 2
-        val minute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
-        val cal = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, hour)
-            set(java.util.Calendar.MINUTE, minute)
-        }
-
-        com.emberr.presentation.shared.components.reminders.MinimalTimePickerDialog(
-            expanded = showTimePicker,
-            initialTimestamp = cal.timeInMillis,
-            onDismiss = { showTimePicker = false },
-            onConfirm = { h, m ->
-                val formattedTime = "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}"
-                viewModel.saveBackupSchedule(backupFrequency, formattedTime, backupDay)
-            }
+        BackupTimePicker(
+            backupTime = backupTime,
+            onTimePicked = { time -> viewModel.saveBackupSchedule(backupFrequency, time, backupDay) },
+            onDismiss = { showTimePicker = false }
         )
     }
 
     if (showDayPicker) {
-        val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-        var selectedIndex by remember { mutableIntStateOf(days.indexOf(backupDay).coerceAtLeast(0)) }
-
-        val wheelContent = @Composable {
-            Column(
-                modifier = Modifier.padding(if (isDesktopPlatform) PaddingValues(0.dp) else PhoneDayWheelPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                com.emberr.presentation.shared.components.reminders.WheelPicker(
-                    items = days.map(::backupDayLabel),
-                    selectedIndex = selectedIndex,
-                    onItemSelected = { dayIndex ->
-                        val isNewDay = dayIndex != selectedIndex
-                        selectedIndex = dayIndex
-                        if (isDesktopPlatform && isNewDay) viewModel.saveBackupSchedule(backupFrequency, backupTime, days[dayIndex])
-                    },
-                    itemHeight = if (isDesktopPlatform) 40.dp else 44.dp
-                )
-            }
-        }
-
-        if (isDesktopPlatform) {
-            com.emberr.presentation.shared.components.menus.EmberrDesktopMenu(
-                expanded = showDayPicker,
-                onDismissRequest = { showDayPicker = false }
-            ) {
-                Column(modifier = Modifier.width(DesktopDayPickerWidth).wrapContentHeight().padding(EmberrDesktopMenuFieldPadding)) {
-                    wheelContent()
-                }
-            }
-        } else {
-            EmberrBottomSheet(
-                expanded = showDayPicker,
-                onDismiss = { showDayPicker = false },
-                title = stringResource(Res.string.settings_select_backup_day)
-            ) {
-                wheelContent()
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = { showDayPicker = false }, modifier = Modifier.weight(1f))
-                    EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = { viewModel.saveBackupSchedule(backupFrequency, backupTime, days[selectedIndex]); showDayPicker = false }, modifier = Modifier.weight(1f))
-                }
-            }
-        }
+        BackupDayPicker(
+            backupDay = backupDay,
+            onDayPicked = { day -> viewModel.saveBackupSchedule(backupFrequency, backupTime, day) },
+            onDismiss = { showDayPicker = false }
+        )
     }
 
     if (showExportSpacesSheet) {
@@ -916,72 +826,23 @@ fun SettingsScreen(
     }
 
     if (showTopBarFadeStyleSheet) {
-        EmberrBottomSheet(
-            expanded = true,
-            onDismiss = { showTopBarFadeStyleSheet = false },
-            title = stringResource(Res.string.settings_top_bar_fade),
-            subtitle = stringResource(Res.string.settings_top_bar_fade_subtitle),
-            contentHorizontalPadding = 0.dp
-        ) {
-            val selectedFadeStyle = topBarFadeStyleFor(topBarFadeStyle)
-
-            Column(modifier = Modifier.fillMaxWidth()) {
-                TopBarFadeStyle.entries.filter { isDebugBuild || it != TopBarFadeStyle.FALLBACK }.forEach { option ->
-                    EmberrBottomSheetOption(
-                        label = option.label(topBarFadeProgressive),
-                        isSelected = option == selectedFadeStyle,
-                        onClick = {
-                            viewModel.setTopBarFadeStyle(option.name)
-                            showTopBarFadeStyleSheet = false
-                        }
-                    )
-                }
-
-                if (selectedFadeStyle != TopBarFadeStyle.NONE && !selectedFadeStyle.isAlwaysFlatOnThisPlatform) {
-                    EmberrBottomSheetOption(
-                        label = stringResource(Res.string.settings_top_bar_fade_progressive),
-                        onClick = { viewModel.setTopBarFadeProgressive(!topBarFadeProgressive) },
-                        trailing = { EmberrSwitch(isOn = topBarFadeProgressive) }
-                    )
-                }
-
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = { showTopBarFadeStyleSheet = false },
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(top = 12.dp, start = 20.dp, end = 20.dp)
-                )
-            }
-        }
+        TopBarFadeStyleSheet(
+            selectedFadeStyle = topBarFadeStyleFor(topBarFadeStyle),
+            isProgressive = topBarFadeProgressive,
+            onFadeStylePicked = viewModel::setTopBarFadeStyle,
+            onProgressiveChange = viewModel::setTopBarFadeProgressive,
+            onDismiss = { showTopBarFadeStyleSheet = false }
+        )
     }
 
     if (showDisableAiConfirmation) {
-        EmberrAlertDialog(
-            onDismissRequest = { showDisableAiConfirmation = false },
-            title = stringResource(Res.string.settings_turn_off_ai_dialog_title)
-        ) {
-            Text(
-                text = stringResource(Res.string.settings_turn_off_ai_dialog_message),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-            )
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { showDisableAiConfirmation = false },
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.settings_turn_off),
-                    onClick = {
-                        showDisableAiConfirmation = false
-                        viewModel.setAiFeaturesDisabled(true)
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+        DisableAiDialog(
+            onConfirm = {
+                showDisableAiConfirmation = false
+                viewModel.setAiFeaturesDisabled(true)
+            },
+            onDismiss = { showDisableAiConfirmation = false }
+        )
     }
 
     if (showClearAllDataConfirmation && clearAllDataErasesCloudData) {
@@ -997,39 +858,13 @@ fun SettingsScreen(
     }
 
     if (showClearAllDataConfirmation && !clearAllDataErasesCloudData) {
-        EmberrAlertDialog(
-            onDismissRequest = { showClearAllDataConfirmation = false },
-            title = stringResource(Res.string.settings_clear_all_data_dialog_title)
-        ) {
-            Text(
-                text = stringResource(Res.string.settings_clear_all_data_dialog_message),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-            )
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { showClearAllDataConfirmation = false },
-                    modifier = Modifier.weight(1f)
-                )
-                Button(
-                    onClick = {
-                        showClearAllDataConfirmation = false
-                        viewModel.clearAllData()
-                    },
-                    modifier = Modifier.weight(1f).height(46.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
-                ) {
-                    Text(stringResource(Res.string.common_delete), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
+        ClearAllDataDialog(
+            onConfirm = {
+                showClearAllDataConfirmation = false
+                viewModel.clearAllData()
+            },
+            onDismiss = { showClearAllDataConfirmation = false }
+        )
     }
 
     if (showPairingDialog && activePairingData != null) {
@@ -1073,141 +908,23 @@ fun SettingsScreen(
     }
 
     if (showUnpairConfirmation) {
-        EmberrAlertDialog(
-            onDismissRequest = { showUnpairConfirmation = false },
-            title = stringResource(Res.string.settings_unpair_dialog_title)
-        ) {
-            Text(
-                text = if (isDesktopPlatform) {
-                    stringResource(Res.string.settings_unpair_dialog_message_desktop)
-                } else {
-                    stringResource(Res.string.settings_unpair_dialog_message_phone)
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-            )
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { showUnpairConfirmation = false },
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.settings_unpair),
-                    onClick = {
-                        showUnpairConfirmation = false
-                        syncViewModel.unpair()
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MobileSettingsList(
-    listState: LazyListState,
-    contentTopPadding: Dp,
-    contentBottomPadding: Dp,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    LazyColumn(
-        state = listState,
-        modifier = modifier,
-        contentPadding = PaddingValues(top = contentTopPadding, bottom = contentBottomPadding)
-    ) {
-        item { Column(modifier = Modifier.fillMaxWidth()) { content() } }
-    }
-}
-
-@Composable
-private fun DesktopSettingsPagePane(
-    subPage: SettingsSubPage?,
-    onSubPageChange: (SettingsSubPage?) -> Unit,
-    subPageContent: @Composable (SettingsSubPage) -> Unit,
-    pageScrollState: ScrollState,
-    contentTopPadding: Dp,
-    modifier: Modifier = Modifier,
-    isAlignedToStart: Boolean = false,
-    pageContent: @Composable () -> Unit
-) {
-    val pageSidePadding = if (isAlignedToStart) {
-        PaddingValues(start = SettingsDesktopPageStartPadding, end = SettingsDesktopPageEndPadding)
-    } else {
-        PaddingValues()
-    }
-
-    AnimatedContent(
-        targetState = subPage,
-        transitionSpec = {
-            fadeIn(tween(SUB_PAGE_FADE_MILLIS)) togetherWith fadeOut(tween(SUB_PAGE_FADE_MILLIS))
-        },
-        modifier = modifier
-    ) { shownSubPage ->
-        if (shownSubPage == null) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(pageScrollState)
-                        .padding(pageSidePadding),
-                    horizontalAlignment = if (isAlignedToStart) Alignment.Start else Alignment.CenterHorizontally
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .widthIn(max = SettingsPaneMaxWidth)
-                            .fillMaxWidth()
-                            .padding(top = contentTopPadding, bottom = 48.dp)
-                    ) {
-                        pageContent()
-                    }
-                }
-
-                EmberrVerticalScrollbar(
-                    scrollState = pageScrollState,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight()
-                        .padding(top = contentTopPadding + 8.dp, bottom = 8.dp)
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(top = contentTopPadding).padding(pageSidePadding),
-                contentAlignment = if (isAlignedToStart) Alignment.TopStart else Alignment.TopCenter
-            ) {
-                Column(modifier = Modifier.widthIn(max = SettingsPaneMaxWidth).fillMaxSize()) {
-                    SettingsSubPageBackButton(onClick = { onSubPageChange(shownSubPage.parentPage) })
-                    Box(modifier = Modifier.weight(1f)) { subPageContent(shownSubPage) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsSubPageBackButton(onClick: () -> Unit) {
-    Box(modifier = Modifier.padding(start = 16.dp, top = 20.dp)) {
-        TopBarIconButton(
-            icon = painterResource(Res.drawable.chevron_left),
-            contentDescription = stringResource(Res.string.common_back),
-            bgColor = Color.Transparent,
-            tint = MaterialTheme.colorScheme.primary,
-            size = TopHeaderBarButtonSize,
-            tooltip = stringResource(Res.string.common_back),
-            onClick = onClick
+        UnpairDialog(
+            onConfirm = {
+                showUnpairConfirmation = false
+                syncViewModel.unpair()
+            },
+            onDismiss = { showUnpairConfirmation = false }
         )
     }
 }
 
+/** The name of the picked font size. */
 @Composable
 private fun fontSizeLabelFor(preferenceName: String): String = stringResource(
     FontSizeOptions.firstOrNull { it.first == preferenceName }?.second
         ?: FontSizeOptions[2].second
 )
 
+/** Reads a saved fade style, falling back to blur. */
 private fun topBarFadeStyleFor(styleName: String): TopBarFadeStyle =
     runCatching { TopBarFadeStyle.valueOf(styleName) }.getOrDefault(TopBarFadeStyle.BLUR)

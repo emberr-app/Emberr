@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Server sendiri hanya menyinkronkan lewat jaringan yang Anda pilih.</string>
     <string name="settings_sync_with">Sinkronkan dengan</string>
     <string name="settings_sync_with_footnote">Hanya satu yang bisa aktif dalam satu waktu. Emberr akan bertanya sebelum beralih.</string>
+    <string name="settings_sync_with_cloud_footnote">Beralih akan mengeluarkan Anda dari perangkat ini.</string>
     <string name="settings_switch_sync_title">Beralih ke %1$s?</string>
     <string name="settings_switch_sync_failed">Tidak dapat beralih. Coba lagi.</string>
     <string name="settings_group_network">Jaringan</string>
     <string name="settings_group_advanced">Lanjutan</string>
     <string name="settings_self_host_set_up">Siapkan server</string>
     <string name="settings_self_host_server_settings">Pengaturan server</string>
-    <string name="settings_cloud_log_in">Masuk atau buat akun</string>
 
     <string name="settings_lan_sync_paired_desktop">Terpasang. Desktop ini otomatis menyinkronkan setiap kali ponsel Anda terhubung lewat LAN.</string>
     <string name="settings_sync_now">Sinkronkan sekarang</string>

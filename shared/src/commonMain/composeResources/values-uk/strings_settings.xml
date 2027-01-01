@@ -43,13 +43,13 @@
     <string name="settings_sync_network_hint">Власний сервер синхронізується лише через вибрану мережу.</string>
     <string name="settings_sync_with">Спосіб синхронізації</string>
     <string name="settings_sync_with_footnote">Одночасно може працювати лише один. Emberr запитає перед перемиканням.</string>
+    <string name="settings_sync_with_cloud_footnote">Після перемикання ви вийдете на цьому пристрої.</string>
     <string name="settings_switch_sync_title">Перейти на «%1$s»?</string>
     <string name="settings_switch_sync_failed">Не вдалося перемкнутися. Спробуйте ще раз.</string>
     <string name="settings_group_network">Мережа</string>
     <string name="settings_group_advanced">Додатково</string>
     <string name="settings_self_host_set_up">Налаштувати сервер</string>
     <string name="settings_self_host_server_settings">Налаштування сервера</string>
-    <string name="settings_cloud_log_in">Увійти або створити обліковий запис</string>
 
     <string name="settings_lan_sync_paired_desktop">Пару створено. Цей комп'ютер синхронізується автоматично щоразу, коли ваш телефон підключається через LAN.</string>
     <string name="settings_sync_now">Синхронізувати зараз</string>

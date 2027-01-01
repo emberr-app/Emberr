@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cloud_title">Emberr Cloud</string>
-
     <string name="cloud_server_address">服务器地址</string>
     <string name="cloud_server_address_invalid">请输入以 http:// 或 https:// 开头的地址，例如 http://localhost:8080。</string>
     <string name="cloud_server_address_saved">服务器地址已保存</string>
 
-    <string name="cloud_welcome_hint">使用端到端加密在设备之间同步笔记。只有你的设备能读取它们。</string>
+    <string name="cloud_not_now">暂不</string>
+    <string name="cloud_welcome_lead">端到端加密。</string>
+    <string name="cloud_welcome_headline">你的笔记，随处可用。</string>
+    <string name="cloud_sign_up_lead">创建账户。</string>
+    <string name="cloud_email_headline">你的邮箱是什么？</string>
+    <string name="cloud_code_sent_to">验证码已发送至 %1$s</string>
+    <string name="cloud_password_headline">设置一个密码。</string>
+    <string name="cloud_save_words_lead">忘记密码时，这是找回账户的唯一途径。</string>
+    <string name="cloud_save_words_headline">保存这 24 个词。</string>
+    <string name="cloud_log_in_lead">欢迎回来。</string>
+    <string name="cloud_log_in_headline">登录。</string>
+    <string name="cloud_reset_lead">我们会通过邮件发送验证码。</string>
+    <string name="cloud_reset_headline">重置密码。</string>
+    <string name="cloud_enter_words_headline">输入你的 24 个词。</string>
+    <string name="cloud_new_password_lead">马上就好。</string>
+    <string name="cloud_new_password_headline">设置新密码。</string>
+    <string name="cloud_log_in_or_sign_up">登录或注册</string>
+    <string name="cloud_storage">存储空间</string>
+    <string name="cloud_up_to_date">已是最新</string>
+    <string name="cloud_other_devices">其他设备</string>
+
     <string name="cloud_create_account">创建账户</string>
     <string name="cloud_log_in">登录</string>
     <string name="cloud_send_code">发送验证码</string>
     <string name="cloud_send_new_code">重新发送验证码</string>
     <string name="cloud_continue">继续</string>
     <string name="cloud_done">完成</string>
-    <string name="cloud_password_not_stored_hint">我们不会存储此密码，所以如果你忘记了它，我们将无法解密你的笔记。</string>
     <string name="cloud_recovery_words">恢复词</string>
-    <string name="cloud_recovery_words_explanation">如果你忘记密码，这 24 个词是找回账户的唯一途径。我们不会存储它们，请将其保存在安全的地方。</string>
-    <string name="cloud_recovery_words_warning">没有密码和这些词，你的云端笔记将无法恢复。</string>
-    <string name="cloud_recovery_words_saved_checkbox">我已将这些词保存在安全的地方</string>
+    <string name="cloud_recovery_words_saved_checkbox">我已保存这些词</string>
     <string name="cloud_copy_words">复制恢复词</string>
     <string name="cloud_recovery_words_copied">恢复词已复制</string>
     <string name="cloud_forgot_password">忘记密码</string>
-    <string name="cloud_recovery_email_hint">输入你账户的邮箱，我们会给你发送验证码。</string>
-    <string name="cloud_recovery_other_device_hint">已在其他设备上登录？请在那台设备上更改密码。</string>
-    <string name="cloud_recovery_words_entry_hint">输入你在创建账户时保存的 24 个恢复词。</string>
     <string name="cloud_recovery_words_placeholder">你的 24 个恢复词</string>
-    <string name="cloud_set_new_password">设置新密码</string>
-    <string name="cloud_new_password_hint">输入一个新密码，我们将用它来加密你的笔记。</string>
     <string name="cloud_reset_password">重置密码</string>
     <string name="cloud_sign_out_other_devices_title">退出其他设备</string>
     <string name="cloud_sign_out_other_devices_message">如果你认为有人可能知道你的密码，可以强制所有使用你账户的其他设备退出登录。</string>
@@ -34,20 +44,17 @@
     <string name="cloud_do_not_sign_out">不退出</string>
 
     <string name="cloud_account">账户</string>
-    <string name="cloud_signed_in_as">已登录为 %1$s</string>
     <string name="cloud_loading_storage_used">正在加载已用存储空间...</string>
     <string name="cloud_sync">同步</string>
     <string name="cloud_syncing">正在同步...</string>
-    <string name="cloud_last_synced">上次同步：%1$s</string>
     <string name="cloud_sync_explanation">发送和接收空间、文件夹、笔记、列表、聊天和媒体。</string>
     <string name="cloud_sync_now">立即同步</string>
     <string name="cloud_media">媒体</string>
     <string name="cloud_media_last_checked">媒体上次检查：%1$s</string>
     <string name="cloud_devices">设备</string>
     <string name="cloud_loading_devices">正在加载设备...</string>
-    <string name="cloud_tap_device_to_sign_out">点按设备即可让其退出登录。</string>
+    <string name="cloud_tap_device_to_sign_out">点按即可退出登录。</string>
     <string name="cloud_sign_out_of_this_device">在此设备上退出登录</string>
-    <string name="cloud_manage_account">管理账户</string>
     <string name="cloud_change_password">更改密码</string>
     <string name="cloud_change_email">更改邮箱</string>
     <string name="cloud_recovery_words_lock_description">请验证身份以查看你的恢复词</string>
@@ -79,7 +86,6 @@
     <string name="cloud_password_strength_weak">密码强度：弱</string>
     <string name="cloud_password_strength_moderate">密码强度：中</string>
     <string name="cloud_password_strength_strong">密码强度：强</string>
-    <string name="cloud_code_sent">我们已向 %1$s 发送验证码。请查看收件箱（以及垃圾邮件）。</string>
     <string name="cloud_new_code_sent">我们已向 %1$s 发送新的验证码。</string>
     <string name="cloud_please_wait">请稍候...</string>
 

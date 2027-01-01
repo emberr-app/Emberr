@@ -35,6 +35,7 @@ import com.emberr.domain.cloud.sync.eraseCloudDataAndThisDevice
 import com.emberr.domain.cloud.sync.forgetCloudSyncRecords
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDebugBuild
+import com.emberr.presentation.account.summary.AccountSummarySource
 import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
@@ -72,7 +73,7 @@ import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.selfhost.webdav.WebDavSyncClient
 import com.emberr.domain.tasks.HeuristicTaskExtractor
 import com.emberr.domain.tasks.TaskExtractor
-import com.emberr.presentation.settings.sync.cloud.CloudAccountViewModel
+import com.emberr.presentation.account.CloudAccountViewModel
 import com.emberr.presentation.settings.sync.selfhost.SelfHostSetupViewModel
 import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.search.SearchViewModel
@@ -898,6 +899,7 @@ val sharedModule = module {
         val cloudItemDao = get<CloudItemDao>()
         val cloudMediaLockDao = get<CloudMediaLockDao>()
         val noteDao = get<NoteDao>()
+        val settingsManager = get<SettingsManager>()
         CloudAccountRepository(
             apiClient = get(),
             accountKeyManager = get(),
@@ -905,7 +907,9 @@ val sharedModule = module {
             cloudCrypto = get(),
             accountStorage = get(),
             deviceName = cloudDeviceName(),
-            forgetCloudSyncRecords = { forgetCloudSyncRecords(cloudSpaceDao, cloudItemDao, cloudMediaLockDao, noteDao) }
+            forgetCloudSyncRecords = { forgetCloudSyncRecords(cloudSpaceDao, cloudItemDao, cloudMediaLockDao, noteDao) },
+            emailShownAtLastRun = settingsManager.getCloudShownEmail(),
+            saveShownEmail = settingsManager::saveCloudShownEmail
         )
     }
     single {
@@ -1044,6 +1048,15 @@ val sharedModule = module {
         )
     }
     single { CloudSyncPoller(cloudSyncEngine = get()) }
+    single {
+        AccountSummarySource(
+            cloudAvailability = get(),
+            cloudAccountRepository = inject(),
+            cloudSyncEngine = inject(),
+            emailShownAtLastRun = get<SettingsManager>().getCloudShownEmail(),
+            appScope = get(named("AppScope"))
+        )
+    }
     viewModel {
         CloudAccountViewModel(
             cloudAccountRepository = get(),

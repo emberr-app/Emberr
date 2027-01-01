@@ -97,23 +97,23 @@ class SettingsViewModel(
         initialValue = null
     )
 
-    val isCloudAvailable: StateFlow<Boolean> = cloudAvailability.isAvailable
+    val isAccountAvailable: StateFlow<Boolean> = cloudAvailability.isAvailable
 
-    private val _syncNetwork = MutableStateFlow(syncNetworkRule.chosenNetwork())
-    val syncNetwork: StateFlow<SelfHostSyncNetwork> = _syncNetwork.asStateFlow()
+    val syncNetwork: StateFlow<SelfHostSyncNetwork> = syncNetworkRule.chosenNetworkState
 
     /** Saves which network sync may use and reschedules the background sync with it. */
     fun setSyncNetwork(syncNetwork: SelfHostSyncNetwork) {
-        settingsManager.saveSelfHostSyncNetwork(syncNetwork.name)
-        _syncNetwork.value = syncNetwork
+        syncNetworkRule.chooseNetwork(syncNetwork)
         if (selfHostConnectionState.isConnected.value) selfHostSyncScheduler.scheduleBackgroundSync()
         if (cloudAvailability.isAvailable.value) cloudSyncScheduler.value.rescheduleBackgroundSync()
     }
 
+    /** Turns automatic backups on or off. */
     fun setAutoBackupEnabled(enabled: Boolean) {
         settingsManager.saveAutoBackupEnabled(enabled)
     }
 
+    /** Saves the folder that backups go to. */
     fun setBackupDirectory(uriString: String) {
         settingsManager.saveBackupDirectory(uriString)
     }
@@ -130,6 +130,7 @@ class SettingsViewModel(
         initialValue = "Sunday"
     )
 
+    /** Saves how often and when backups run, and reschedules the next one. */
     fun saveBackupSchedule(frequency: String, time: String, day: String) {
         settingsManager.saveBackupFrequency(frequency)
         settingsManager.saveBackupTime(time)
@@ -143,6 +144,7 @@ class SettingsViewModel(
         initialValue = com.emberr.data.local.prefs.SyncConstants.DEFAULT_THEME_PREFERENCE
     )
 
+    /** Saves the light, dark or system theme. */
     fun setThemePreference(preference: String) {
         settingsManager.saveThemePreference(preference)
     }
@@ -153,6 +155,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getColorThemePreference()
     )
 
+    /** Saves the picked color theme. */
     fun setColorThemePreference(preference: String) {
         settingsManager.saveColorThemePreference(preference)
     }
@@ -163,6 +166,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isThemedTextAndIconsEnabled()
     )
 
+    /** Turns the theme color of text and icons on or off. */
     fun setThemedTextAndIcons(enabled: Boolean) {
         settingsManager.saveThemedTextAndIcons(enabled)
     }
@@ -173,6 +177,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getColorThemeStrength()
     )
 
+    /** Saves how strong the color theme is, in percent. */
     fun setColorThemeStrength(strengthPercent: Int) {
         settingsManager.saveColorThemeStrength(strengthPercent)
     }
@@ -183,6 +188,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isPaperTextureEnabled()
     )
 
+    /** Turns the paper texture on or off. */
     fun setPaperTextureEnabled(enabled: Boolean) {
         settingsManager.savePaperTextureEnabled(enabled)
     }
@@ -193,6 +199,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getPaperTextureStrength()
     )
 
+    /** Saves how visible the paper texture is, in percent. */
     fun setPaperTextureStrength(strengthPercent: Int) {
         settingsManager.savePaperTextureStrength(strengthPercent)
     }
@@ -203,6 +210,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getPaperTextureAreas()
     )
 
+    /** Saves where the paper texture shows. */
     fun setPaperTextureAreas(areas: String) {
         settingsManager.savePaperTextureAreas(areas)
     }
@@ -213,6 +221,7 @@ class SettingsViewModel(
         initialValue = com.emberr.data.local.prefs.SyncConstants.DEFAULT_FONT_SIZE_PREFERENCE
     )
 
+    /** Saves the picked font size. */
     fun setFontSizePreference(preference: String) {
         settingsManager.saveFontSizePreference(preference)
     }
@@ -223,6 +232,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getInterfaceScalePercent()
     )
 
+    /** Saves the size of the whole interface and shows it in a toast. */
     fun setInterfaceScalePercent(percent: Int) {
         settingsManager.saveInterfaceScalePercent(percent)
         showInterfaceScaleToast(percent)
@@ -234,6 +244,7 @@ class SettingsViewModel(
         initialValue = com.emberr.data.local.prefs.SyncConstants.DEFAULT_FONT_STYLE_PREFERENCE
     )
 
+    /** Saves the picked font. */
     fun setFontStylePreference(preference: String) {
         settingsManager.saveFontStylePreference(preference)
     }
@@ -244,6 +255,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getTimeFormatPreference()
     )
 
+    /** Saves whether times show in 12 or 24 hours. */
     fun setTimeFormatPreference(preference: String) {
         settingsManager.saveTimeFormatPreference(preference)
     }
@@ -254,6 +266,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getFirstDayOfWeekPreference()
     )
 
+    /** Saves the day that calendar weeks start on. */
     fun setFirstDayOfWeekPreference(preference: String) {
         settingsManager.saveFirstDayOfWeekPreference(preference)
     }
@@ -264,6 +277,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getTopBarFadeStyle()
     )
 
+    /** Saves how content fades under the top bar. */
     fun setTopBarFadeStyle(style: String) {
         settingsManager.saveTopBarFadeStyle(style)
     }
@@ -274,6 +288,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isTopBarFadeProgressive()
     )
 
+    /** Turns the gradual fade under the top bar on or off. */
     fun setTopBarFadeProgressive(enabled: Boolean) {
         settingsManager.saveTopBarFadeProgressive(enabled)
     }
@@ -284,6 +299,7 @@ class SettingsViewModel(
         initialValue = com.emberr.data.local.prefs.SyncConstants.DEFAULT_SUBNOTE_OPEN_MODE
     )
 
+    /** Saves how a note inside a note opens. */
     fun setSubNoteOpenMode(mode: String) {
         settingsManager.saveSubNoteOpenMode(mode)
     }
@@ -294,6 +310,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isShowScrollbarEnabled()
     )
 
+    /** Shows or hides the scrollbar. */
     fun setShowScrollbar(enabled: Boolean) {
         settingsManager.saveShowScrollbar(enabled)
     }
@@ -304,6 +321,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isDailyNotesEnabled()
     )
 
+    /** Turns daily notes on or off. */
     fun setDailyNotesEnabled(enabled: Boolean) {
         settingsManager.saveDailyNotesEnabled(enabled)
     }
@@ -314,6 +332,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isStartOnHomeEnabled()
     )
 
+    /** Picks whether the app opens on Home instead of the daily note. */
     fun setStartOnHome(enabled: Boolean) {
         settingsManager.saveStartOnHome(enabled)
     }
@@ -324,6 +343,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isMicButtonVisible()
     )
 
+    /** Shows or hides the microphone button. */
     fun setMicButtonVisible(visible: Boolean) {
         settingsManager.saveMicButtonVisible(visible)
     }
@@ -334,6 +354,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isDailyQuoteVisible()
     )
 
+    /** Shows or hides the daily quote. */
     fun setDailyQuoteVisible(visible: Boolean) {
         settingsManager.saveDailyQuoteVisible(visible)
     }
@@ -344,6 +365,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isAutomaticLinksEnabled()
     )
 
+    /** Turns automatic links on or off. */
     fun setAutomaticLinksEnabled(enabled: Boolean) {
         settingsManager.saveAutomaticLinksEnabled(enabled)
     }
@@ -384,6 +406,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getHiddenOverviewSections()
     )
 
+    /** Shows or hides one section of the overview on Home. */
     fun setOverviewSectionVisible(section: OverviewSection, isVisible: Boolean) {
         val hiddenStorageKeys = settingsManager.getHiddenOverviewSections()
         settingsManager.saveHiddenOverviewSections(
@@ -398,6 +421,7 @@ class SettingsViewModel(
             initialValue = settingsManager.isCustomWindowFrameEnabled()
         )
 
+    /** Turns the app's own window frame on or off. */
     fun setCustomWindowFrameEnabled(enabled: Boolean) {
         settingsManager.saveCustomWindowFrameEnabled(enabled)
     }
@@ -408,6 +432,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isAutoHideTitleBarEnabled()
     )
 
+    /** Turns hiding the title bar by itself on or off. */
     fun setAutoHideTitleBar(enabled: Boolean) {
         settingsManager.saveAutoHideTitleBar(enabled)
     }
@@ -418,6 +443,7 @@ class SettingsViewModel(
         initialValue = settingsManager.isPanelBorderEnabled()
     )
 
+    /** Shows or hides the border around the panels. */
     fun setPanelBorderEnabled(enabled: Boolean) {
         settingsManager.savePanelBorderEnabled(enabled)
     }
@@ -428,6 +454,7 @@ class SettingsViewModel(
         initialValue = settingsManager.getPanelBorderWidth()
     )
 
+    /** Saves how thick the panel border is. */
     fun setPanelBorderWidth(width: Float) {
         settingsManager.savePanelBorderWidth(width)
     }
@@ -444,10 +471,12 @@ class SettingsViewModel(
     private val _aiPurgeResultMessage = MutableStateFlow<String?>(null)
     val aiPurgeResultMessage: StateFlow<String?> = _aiPurgeResultMessage.asStateFlow()
 
+    /** Forgets the message about removed AI data once it was shown. */
     fun consumeAiPurgeResultMessage() {
         _aiPurgeResultMessage.value = null
     }
 
+    /** Turns AI features on, or off together with the data they saved. */
     fun setAiFeaturesDisabled(disabled: Boolean) {
         if (!disabled) {
             disableAiFeaturesUseCase.enableAiFeatures()
@@ -469,6 +498,7 @@ class SettingsViewModel(
         }
     }
 
+    /** Erases everything on this device and says so when it fails. */
     fun clearAllData() {
         // Erases the app data and reports a failure.
         viewModelScope.launch {
@@ -484,10 +514,12 @@ class SettingsViewModel(
     private val _cloudEraseErrorMessage = MutableStateFlow<String?>(null)
     val cloudEraseErrorMessage: StateFlow<String?> = _cloudEraseErrorMessage.asStateFlow()
 
+    /** Forgets the message about a failed erase once it was shown. */
     fun consumeCloudEraseErrorMessage() {
         _cloudEraseErrorMessage.value = null
     }
 
+    /** Erases the synced data and this device after checking the password. */
     fun eraseCloudDataAndThisDevice(password: String) {
         if (_isErasingCloudData.value || password.isEmpty()) return
         _isErasingCloudData.value = true
@@ -525,6 +557,7 @@ class SettingsViewModel(
         }
     }
 
+    /** Says how much space removing the AI data freed or which files are left. */
     private suspend fun describePurgeResult(report: AiPurgeReport): String {
         val blockedPaths = report.undeletablePaths + report.survivingPaths
         return when {
