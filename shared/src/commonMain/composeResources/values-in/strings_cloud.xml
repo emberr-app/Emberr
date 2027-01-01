@@ -126,7 +126,9 @@
     <string name="cloud_error_update_required">Perbarui Emberr untuk memakai Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">Perangkat itu sudah dikeluarkan.</string>
     <string name="cloud_error_email_already_used">Akun lain sudah memakai email ini.</string>
-    <string name="cloud_error_server_unreachable">Tidak dapat menjangkau server di %1$s.</string>
+    <string name="cloud_error_address_unreachable">Tidak dapat menjangkau server di %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">Tidak dapat menjangkau Emberr Cloud. Periksa koneksi internet Anda, lalu coba lagi.</string>
+    <string name="cloud_error_invite_only">Untuk saat ini Emberr Cloud hanya untuk yang diundang. Gunakan alamat email yang diundang, atau masuk jika Anda sudah punya akun.</string>
     <string name="cloud_error_invalid_recovery_words">Kata-kata itu bukan kunci pemulihan yang valid. Pastikan ada 24 kata, dan periksa ejaan setiap kata.</string>
     <string name="cloud_error_recovery_words_other_account">Kata-kata ini milik akun lain.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Akun Anda telah dihapus, tetapi catatan di perangkat ini tidak dapat dihapus.</string>

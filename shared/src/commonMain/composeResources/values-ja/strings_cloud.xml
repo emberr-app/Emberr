@@ -126,7 +126,9 @@
     <string name="cloud_error_update_required">Emberr Cloudを使うにはEmberrをアップデートしてください。</string>
     <string name="cloud_error_device_already_signed_out">そのデバイスはすでにサインアウトされています。</string>
     <string name="cloud_error_email_already_used">このメールアドレスは別のアカウントで使用されています。</string>
-    <string name="cloud_error_server_unreachable">%1$sのサーバーに接続できません。</string>
+    <string name="cloud_error_address_unreachable">%1$sのサーバーに接続できません。</string>
+    <string name="cloud_error_cloud_unreachable">Emberr Cloudに接続できません。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="cloud_error_invite_only">Emberr Cloudは現在、招待制です。招待されたメールアドレスを使用するか、すでにアカウントをお持ちの場合はログインしてください。</string>
     <string name="cloud_error_invalid_recovery_words">有効な復元キーではありません。単語が24個あるか、それぞれのつづりが正しいか確認してください。</string>
     <string name="cloud_error_recovery_words_other_account">これらの単語は別のアカウントのものです。</string>
     <string name="cloud_account_deleted_notes_not_cleared">アカウントは削除されましたが、このデバイス上のメモを消去できませんでした。</string>

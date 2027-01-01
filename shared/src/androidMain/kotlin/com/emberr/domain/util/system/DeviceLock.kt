@@ -1,10 +1,8 @@
+// Asks for the phone's own lock (fingerprint, face, PIN or pattern) on Android.
 package com.emberr.domain.util.system
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager.Authenticators
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
@@ -14,18 +12,17 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
+/** Returns a prompt that stays the same while the screen redraws. */
 @Composable
 actual fun rememberDeviceLockPrompt(): DeviceLockPrompt {
     val context = LocalContext.current
 
     return remember(context) {
         object : DeviceLockPrompt {
+            /** Asks for the lock, or reports that the phone has none. */
             override suspend fun confirm(title: String, description: String): DeviceLockConfirmation {
                 val keyguardManager = context.getSystemService(KeyguardManager::class.java)
                 if (keyguardManager?.isDeviceSecure != true) return DeviceLockConfirmation.NO_DEVICE_LOCK
-                val mayUseDeviceLock =
-                    context.checkSelfPermission(Manifest.permission.USE_BIOMETRIC) == PackageManager.PERMISSION_GRANTED
-                if (!mayUseDeviceLock) return DeviceLockConfirmation.NO_DEVICE_LOCK
                 val wasConfirmed = context.showDeviceLockPrompt(title, description)
                 return if (wasConfirmed) DeviceLockConfirmation.CONFIRMED else DeviceLockConfirmation.NOT_CONFIRMED
             }
@@ -33,7 +30,7 @@ actual fun rememberDeviceLockPrompt(): DeviceLockPrompt {
     }
 }
 
-@SuppressLint("MissingPermission")
+/** Shows the system's lock prompt and returns whether the user passed it. */
 private suspend fun Context.showDeviceLockPrompt(title: String, description: String): Boolean =
     suspendCancellableCoroutine { continuation ->
         val cancellationSignal = CancellationSignal()

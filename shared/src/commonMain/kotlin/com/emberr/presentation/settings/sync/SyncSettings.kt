@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.selfhost.sync.SelfHostSyncNetwork
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
@@ -59,16 +58,18 @@ private val SyncNetworkLabels = listOf(
     SelfHostSyncNetwork.WIFI_ONLY to Res.string.settings_sync_network_wifi_only,
     SelfHostSyncNetwork.MOBILE_DATA_ONLY to Res.string.settings_sync_network_data_only
 )
+
+/** The ways a device can sync, in the order Settings lists them. */
 internal enum class SyncMethod(val titleResource: StringResource) {
     LAN_SYNC(Res.string.settings_group_lan_sync),
     SELF_HOST(Res.string.settings_self_host),
     EMBERR_CLOUD(Res.string.settings_emberr_cloud)
 }
 
-private val shownSyncMethods = SyncMethod.entries.filter { method -> isDebugBuild || method != SyncMethod.EMBERR_CLOUD }
-
+/** Lets the user pick a sync method and shows the rows of the picked one; Emberr Cloud is listed only where it is available. */
 @Composable
 internal fun SyncSettingsSection(
+    isCloudAvailable: Boolean,
     shownSyncMethod: SyncMethod,
     onSyncMethodPicked: (SyncMethod) -> Unit,
     isPaired: Boolean,
@@ -88,6 +89,8 @@ internal fun SyncSettingsSection(
     onPairWithDesktop: () -> Unit,
     onUnpair: () -> Unit
 ) {
+    val shownSyncMethods = SyncMethod.entries.filter { method -> isCloudAvailable || method != SyncMethod.EMBERR_CLOUD }
+
     SettingsGroup(
         title = stringResource(Res.string.settings_sync_with),
         footnote = stringResource(Res.string.settings_sync_with_footnote)

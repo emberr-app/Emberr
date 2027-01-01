@@ -179,7 +179,8 @@
     <string name="settings_erase_cloud_too_many_tries">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
     <string name="settings_erase_cloud_signed_out">Je bent afgemeld bij Emberr Cloud. Er is niets gewist.</string>
     <string name="settings_erase_cloud_something_went_wrong">Er ging iets mis. Er is niets gewist.</string>
-    <string name="settings_erase_cloud_server_unreachable">Kan de server op %1$s niet bereiken. Er is niets gewist.</string>
+    <string name="settings_erase_cloud_address_unreachable">Kan de server op %1$s niet bereiken. Er is niets gewist.</string>
+    <string name="settings_erase_cloud_unreachable">Kan Emberr Cloud niet bereiken. Er is niets gewist. Controleer je internetverbinding en probeer het opnieuw.</string>
 
     <string name="settings_theme_mode">Modus</string>
     <string name="settings_theme_mode_system">Systeem</string>
@@ -231,6 +232,7 @@
     <string name="settings_about_open_source_licenses">Opensourcelicenties</string>
     <string name="settings_about_third_party_services">Diensten van derden</string>
     <string name="settings_about_tagline">Opensource, offline-first app voor notities en productiviteit</string>
+    <string name="settings_about_cloud_unlocked">Emberr Cloud staat aan op dit apparaat.</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">Gelicentieerd onder de GNU AGPL v3.0. Geleverd zonder enige garantie.</string>
     <string name="settings_footer_support_us">Steun ons op</string>

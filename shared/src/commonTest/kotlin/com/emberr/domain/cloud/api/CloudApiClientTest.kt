@@ -33,6 +33,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/** Runs the client against made-up server answers. */
 class CloudApiClientTest {
 
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
@@ -113,6 +114,7 @@ class CloudApiClientTest {
         }
     }
 
+    /** A server code keeps its meaning, and an answer that is not from the server becomes unknown. */
     @Test
     fun errorAnswersBecomeOurExceptionWithTheServerCodeOrUnknown() = runTest {
         val wrongCodeClient = clientAnswering {
@@ -127,6 +129,18 @@ class CloudApiClientTest {
         }
         assertEquals(CloudApiErrorCode.INCORRECT_CODE, wrongCode.code)
         assertEquals(401, wrongCode.httpStatus)
+
+        val notInvitedClient = clientAnswering {
+            respond(
+                """{"code":"INVITE_ONLY","message":"this email is not invited"}""",
+                HttpStatusCode.Forbidden,
+                jsonHeaders
+            )
+        }
+        val notInvited = assertFailsWith<CloudApiException> {
+            notInvitedClient.sendEmailCode("b@example.com", CloudEmailCodePurpose.SIGNUP)
+        }
+        assertEquals(CloudApiErrorCode.INVITE_ONLY, notInvited.code)
 
         val proxyClient = clientAnswering {
             respond(

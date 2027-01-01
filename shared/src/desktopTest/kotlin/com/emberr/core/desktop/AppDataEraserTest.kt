@@ -1,3 +1,4 @@
+// Checks what an erase of all app data deletes and what it keeps.
 package com.emberr.core.desktop
 
 import com.emberr.core.security.secrets.PlaintextSecretBackend
@@ -12,6 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** Runs erases on a temporary app folder. */
 class AppDataEraserTest {
 
     private val workingDirectory = Files.createTempDirectory("emberr-app-data-eraser").toFile()
@@ -68,8 +70,9 @@ class AppDataEraserTest {
         assertEquals("keep me", File(folderOutsideTheApp, "note.md").readText())
     }
 
+    /** An erase that keeps the cloud account leaves its secrets and the cloud settings, and nothing else. */
     @Test
-    fun anEraseThatKeepsTheCloudAccountKeepsOnlyItsPlainTextSecretsTheServerAddressAndOnboarding() {
+    fun anEraseThatKeepsTheCloudAccountKeepsOnlyItsPlainTextSecretsTheCloudSettingsAndOnboarding() {
         writeAppData()
         val cloudService = SecretNamespace.EmberrCloud.keyringServiceName
         val selfHostService = SecretNamespace.SelfHostSync.keyringServiceName
@@ -79,6 +82,7 @@ class AppDataEraserTest {
         }
         DesktopPreferenceStore(emberrDirectory).apply {
             put(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, "http://192.168.1.20:8080")
+            putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true)
             put(SyncConstants.KEY_ACTIVE_SPACE_ID, "space-from-before")
             putBoolean(SyncConstants.KEY_ONBOARDING_COMPLETED, true)
         }
@@ -90,7 +94,15 @@ class AppDataEraserTest {
         val secretsLeft = PlaintextSecretBackend(emberrDirectory).storedSecrets().map { it.service to it.secret }
         assertEquals(listOf(cloudService to "cloud-token"), secretsLeft)
         val settingsLeft = DesktopPreferenceStore(emberrDirectory)
-        assertEquals(setOf(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, SyncConstants.KEY_ONBOARDING_COMPLETED), settingsLeft.keys())
+        assertEquals(
+            setOf(
+                SyncConstants.KEY_CLOUD_SERVER_ADDRESS,
+                SyncConstants.KEY_CLOUD_UNLOCKED,
+                SyncConstants.KEY_ONBOARDING_COMPLETED
+            ),
+            settingsLeft.keys()
+        )
+        assertTrue(settingsLeft.getBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, false))
         assertEquals("http://192.168.1.20:8080", settingsLeft.get(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, ""))
     }
 

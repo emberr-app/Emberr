@@ -1,3 +1,4 @@
+// Holds what the Emberr Cloud account screens show and runs the account actions behind them.
 package com.emberr.presentation.settings.sync.cloud
 
 import androidx.lifecycle.ViewModel
@@ -9,17 +10,10 @@ import com.emberr.domain.cloud.account.CloudPendingRecovery
 import com.emberr.domain.cloud.account.CloudSignInState
 import com.emberr.domain.cloud.account.estimateCloudPasswordStrength
 import com.emberr.domain.cloud.api.CloudAccountDetails
-import com.emberr.domain.cloud.api.CloudApiErrorCode
-import com.emberr.domain.cloud.api.CloudApiException
-import com.emberr.domain.cloud.api.CloudServerUnreachableException
 import com.emberr.domain.cloud.api.CloudSession
 import com.emberr.domain.cloud.api.normalizedCloudServerAddress
-import com.emberr.domain.cloud.keys.IncorrectCloudPasswordException
-import com.emberr.domain.cloud.keys.IncorrectRecoveryKeyException
-import com.emberr.domain.cloud.keys.InvalidRecoveryWordsException
 import com.emberr.domain.cloud.sync.CloudMediaPassDetails
 import com.emberr.domain.cloud.sync.CloudSyncEngine
-import com.emberr.domain.cloud.sync.CloudSyncResult
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
 import com.emberr.domain.cloud.sync.CloudSyncStatus
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
@@ -27,36 +21,18 @@ import com.emberr.domain.selfhost.sync.SelfHostSyncNetwork
 import com.emberr.domain.selfhost.sync.SelfHostSyncProgress
 import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.sync.SyncPairingState
-import com.emberr.presentation.sync.waitingForNetworkPhrase
 import com.emberr.domain.util.system.eraseAllAppData
+import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.showNativeToast
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.cloud_account_deleted_notes_not_cleared
 import emberr.shared.generated.resources.cloud_disconnect_self_host_first
 import emberr.shared.generated.resources.cloud_email_changed
-import emberr.shared.generated.resources.cloud_error_device_already_signed_out
-import emberr.shared.generated.resources.cloud_error_email_already_used
-import emberr.shared.generated.resources.cloud_error_expired_code
-import emberr.shared.generated.resources.cloud_error_incorrect_code
-import emberr.shared.generated.resources.cloud_error_incorrect_password
-import emberr.shared.generated.resources.cloud_error_invalid_email
-import emberr.shared.generated.resources.cloud_error_invalid_recovery_words
-import emberr.shared.generated.resources.cloud_error_recovery_words_other_account
-import emberr.shared.generated.resources.cloud_error_server_unreachable
 import emberr.shared.generated.resources.cloud_error_signed_out
-import emberr.shared.generated.resources.cloud_error_something_went_wrong
-import emberr.shared.generated.resources.cloud_error_too_many_tries
-import emberr.shared.generated.resources.cloud_error_update_required
-import emberr.shared.generated.resources.cloud_error_wrong_email_or_password
 import emberr.shared.generated.resources.cloud_new_code_sent
 import emberr.shared.generated.resources.cloud_password_changed
 import emberr.shared.generated.resources.cloud_server_address_invalid
 import emberr.shared.generated.resources.cloud_server_address_saved
-import emberr.shared.generated.resources.cloud_sync_busy
-import emberr.shared.generated.resources.cloud_sync_other_method_on
-import emberr.shared.generated.resources.cloud_sync_update_required
-import emberr.shared.generated.resources.cloud_synced
-import emberr.shared.generated.resources.cloud_synced_with_not_sent
 import emberr.shared.generated.resources.cloud_unpair_lan_sync_first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,6 +49,7 @@ import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
+/** The pages of the Emberr Cloud account screens. */
 enum class CloudAccountStep {
     LOADING,
     WELCOME,
@@ -93,6 +70,7 @@ enum class CloudAccountStep {
     DELETE_ACCOUNT
 }
 
+/** Everything the Emberr Cloud account screens show. */
 data class CloudAccountScreenState(
     val step: CloudAccountStep = CloudAccountStep.LOADING,
     val serverAddressInput: String = "",
@@ -135,7 +113,7 @@ data class CloudAccountScreenState(
         get() = !isWorking && otherSyncMethodMessage == null
 
     val isServerAddressShown: Boolean
-        get() = step !in setOf(CloudAccountStep.LOADING, CloudAccountStep.SIGN_UP_RECOVERY_WORDS) && step !in signedInSteps
+        get() = isDebugBuild && step !in stepsWithoutServerAddress
 
     val canGoBack: Boolean
         get() = previousStepOf(step) != null
@@ -204,6 +182,8 @@ private val signedInSteps = setOf(
     CloudAccountStep.DELETE_ACCOUNT
 )
 
+private val stepsWithoutServerAddress = signedInSteps + CloudAccountStep.LOADING + CloudAccountStep.SIGN_UP_RECOVERY_WORDS
+
 private fun previousStepOf(step: CloudAccountStep): CloudAccountStep? = when (step) {
     CloudAccountStep.SIGN_UP_EMAIL -> CloudAccountStep.WELCOME
     CloudAccountStep.SIGN_UP_DETAILS -> CloudAccountStep.SIGN_UP_EMAIL
@@ -224,55 +204,7 @@ private fun previousStepOf(step: CloudAccountStep): CloudAccountStep? = when (st
     CloudAccountStep.SIGNED_IN -> null
 }
 
-private suspend fun cloudAccountErrorMessage(
-    error: Exception,
-    serverAddress: String,
-    isSignedIn: Boolean,
-    isPasswordChange: Boolean = false
-): String = when (error) {
-    is CloudApiException -> when (error.code) {
-        CloudApiErrorCode.BAD_REQUEST ->
-            getString(if (isPasswordChange) Res.string.cloud_error_something_went_wrong else Res.string.cloud_error_invalid_email)
-        CloudApiErrorCode.INVALID_PASSWORD ->
-            getString(if (isSignedIn) Res.string.cloud_error_incorrect_password else Res.string.cloud_error_wrong_email_or_password)
-        CloudApiErrorCode.INCORRECT_CODE -> getString(Res.string.cloud_error_incorrect_code)
-        CloudApiErrorCode.EXPIRED_CODE -> getString(Res.string.cloud_error_expired_code)
-        CloudApiErrorCode.TOO_MANY_REQUESTS -> getString(Res.string.cloud_error_too_many_tries)
-        CloudApiErrorCode.UPGRADE_REQUIRED -> getString(Res.string.cloud_error_update_required)
-        CloudApiErrorCode.INVALID_TOKEN -> getString(Res.string.cloud_error_signed_out)
-        CloudApiErrorCode.NOT_FOUND -> getString(Res.string.cloud_error_device_already_signed_out)
-        CloudApiErrorCode.EMAIL_ALREADY_USED -> getString(Res.string.cloud_error_email_already_used)
-        else -> getString(Res.string.cloud_error_something_went_wrong)
-    }
-    is CloudServerUnreachableException -> getString(Res.string.cloud_error_server_unreachable, serverAddress)
-    is InvalidRecoveryWordsException -> getString(Res.string.cloud_error_invalid_recovery_words)
-    is IncorrectRecoveryKeyException -> getString(Res.string.cloud_error_recovery_words_other_account)
-    is IncorrectCloudPasswordException -> getString(Res.string.cloud_error_incorrect_password)
-    else -> getString(Res.string.cloud_error_something_went_wrong)
-}
-
-private fun cloudSyncResultMessage(
-    result: CloudSyncResult,
-    syncNetwork: SelfHostSyncNetwork,
-    accountDetails: CloudAccountDetails?
-): CloudText = when (result) {
-    is CloudSyncResult.Done -> when (result.notSentCount) {
-        0 -> CloudText.Phrase(Res.string.cloud_synced, listOf(result.receivedCount, result.sentCount))
-        else -> CloudText.Phrase(
-            Res.string.cloud_synced_with_not_sent,
-            listOf(result.receivedCount, result.sentCount, result.notSentCount)
-        )
-    }
-    is CloudSyncResult.UploadsRefused -> uploadsRefusedMessage(result.reason, accountDetails)
-    is CloudSyncResult.CloudCopyRemoved -> cloudCopyRemovedMessage(result.removedAtMicroseconds, TimeZone.currentSystemDefault())
-    CloudSyncResult.NotSignedIn -> CloudText.Phrase(Res.string.cloud_error_signed_out)
-    CloudSyncResult.Busy -> CloudText.Phrase(Res.string.cloud_sync_busy)
-    CloudSyncResult.UpdateRequired -> CloudText.Phrase(Res.string.cloud_sync_update_required)
-    CloudSyncResult.AnotherSyncMethodIsOn -> CloudText.Phrase(Res.string.cloud_sync_other_method_on)
-    CloudSyncResult.WaitingForAllowedNetwork -> CloudText.Phrase(waitingForNetworkPhrase(syncNetwork))
-    is CloudSyncResult.Failed -> result.problem.asCloudText()
-}
-
+/** Tells whether a note or media pass ended between the two statuses. */
 private fun aSyncFinished(previous: CloudSyncStatus, current: CloudSyncStatus): Boolean {
     val notePassFinished = previous.isSyncing && !current.isSyncing
     val mediaPassFinished = current.lastMediaPass != null &&
@@ -280,6 +212,7 @@ private fun aSyncFinished(previous: CloudSyncStatus, current: CloudSyncStatus): 
     return notePassFinished || mediaPassFinished
 }
 
+/** Runs sign-up, login, recovery and account changes, and keeps the account screens up to date. */
 class CloudAccountViewModel(
     private val cloudAccountRepository: CloudAccountRepository,
     private val cloudSyncEngine: CloudSyncEngine,
@@ -302,27 +235,36 @@ class CloudAccountViewModel(
     private var isScreenShown = false
 
     init {
+        // Follows the sign-in state, so a sign-out elsewhere closes the account pages.
         viewModelScope.launch {
             cloudAccountRepository.signInState.collect { signInState -> onSignInStateChanged(signInState) }
         }
+        // Shows the sync status and refreshes the account details after each finished sync.
         viewModelScope.launch {
             var previousSyncStatus: CloudSyncStatus? = null
             cloudSyncEngine.status.collect { syncStatus ->
                 _screenState.update { it.copy(syncStatus = syncStatus, syncNetwork = syncNetworkRule.chosenNetwork()) }
                 val finishedSince = previousSyncStatus?.let { previous -> aSyncFinished(previous, syncStatus) } == true
-                if (isScreenShown && finishedSince) launch { cloudAccountRepository.refreshAccountDetails() }
+                if (isScreenShown && finishedSince) {
+                    // Updates the used storage without holding up the next status.
+                    launch { cloudAccountRepository.refreshAccountDetails() }
+                }
                 previousSyncStatus = syncStatus
             }
         }
+        // Shows the latest account details.
         viewModelScope.launch {
             cloudAccountRepository.accountDetails.collect { details -> _screenState.update { it.copy(accountDetails = details) } }
         }
+        // Shows how far the media sync is.
         viewModelScope.launch {
             cloudSyncEngine.mediaSyncProgress.collect { progress -> _screenState.update { it.copy(mediaSyncProgress = progress) } }
         }
+        // Shows what the last media sync did.
         viewModelScope.launch {
             cloudSyncEngine.mediaPassDetails.collect { details -> _screenState.update { it.copy(mediaPassDetails = details) } }
         }
+        // Explains which other sync method has to be turned off before signing in.
         viewModelScope.launch {
             combine(selfHostConnectionState.isConnected, syncPairingState.isPaired) { isSelfHostConnected, isPaired ->
                 when {
@@ -356,6 +298,7 @@ class CloudAccountViewModel(
         }
         settingsManager.saveCloudServerAddress(address)
         _screenState.update { it.copy(serverAddressInput = address, serverAddressError = null) }
+        // Confirms that the address was saved.
         viewModelScope.launch { showNativeToast(getString(Res.string.cloud_server_address_saved)) }
     }
 
@@ -676,6 +619,7 @@ class CloudAccountViewModel(
 
     private fun loadAccountOverview() {
         accountOverviewJob?.cancel()
+        // Loads the account details, then the list of signed-in devices.
         accountOverviewJob = viewModelScope.launch {
             loadAccountDetails()
             loadSessions()
@@ -781,6 +725,7 @@ class CloudAccountViewModel(
 
     private fun checkPasswordStrength(password: String) {
         passwordStrengthJob?.cancel()
+        // Rates the typed password away from the main thread.
         passwordStrengthJob = viewModelScope.launch {
             val strength = withContext(Dispatchers.Default) { estimateCloudPasswordStrength(password) }
             _screenState.update {
@@ -794,6 +739,7 @@ class CloudAccountViewModel(
         val isSignedInTask = _screenState.value.step in signedInSteps
         val isPasswordChangeTask = _screenState.value.step in stepsThatSendAPasswordChange
         _screenState.update { it.copy(isWorking = true, errorMessage = null, newCodeSentMessage = null) }
+        // Runs the action and shows its error when it fails.
         viewModelScope.launch {
             try {
                 task()

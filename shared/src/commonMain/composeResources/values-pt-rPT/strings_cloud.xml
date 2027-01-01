@@ -86,7 +86,9 @@
     <string name="cloud_error_too_many_tries">Demasiadas tentativas. Aguarda um pouco e tenta novamente.</string>
     <string name="cloud_error_update_required">Atualiza o Emberr para usar o Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">A sessão nesse dispositivo já foi terminada.</string>
-    <string name="cloud_error_server_unreachable">Não foi possível aceder ao servidor em %1$s.</string>
+    <string name="cloud_error_address_unreachable">Não foi possível aceder ao servidor em %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">Não foi possível aceder ao Emberr Cloud. Verifica a tua ligação à internet e tenta novamente.</string>
+    <string name="cloud_error_invite_only">Por enquanto, o Emberr Cloud é só para convidados. Usa o e-mail que recebeu o convite ou inicia sessão se já tens uma conta.</string>
     <string name="cloud_error_invalid_recovery_words">Essas palavras não são uma chave de recuperação válida. Confirma se são 24 palavras e a grafia de cada uma.</string>
     <string name="cloud_account_deleted_notes_not_cleared">A tua conta foi eliminada, mas não foi possível apagar as notas deste dispositivo.</string>
     <string name="cloud_password_changed">Palavra-passe alterada com sucesso</string>

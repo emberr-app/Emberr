@@ -181,7 +181,8 @@
     <string name="settings_erase_cloud_too_many_tries">Слишком много попыток. Подождите немного и попробуйте снова.</string>
     <string name="settings_erase_cloud_signed_out">Вы вышли из Emberr Cloud. Ничего не стёрто.</string>
     <string name="settings_erase_cloud_something_went_wrong">Что-то пошло не так. Ничего не стёрто.</string>
-    <string name="settings_erase_cloud_server_unreachable">Не удаётся связаться с сервером %1$s. Ничего не стёрто.</string>
+    <string name="settings_erase_cloud_address_unreachable">Не удаётся связаться с сервером %1$s. Ничего не стёрто.</string>
+    <string name="settings_erase_cloud_unreachable">Не удаётся связаться с Emberr Cloud. Ничего не стёрто. Проверьте подключение к интернету и попробуйте снова.</string>
 
     <string name="settings_theme_mode">Режим</string>
     <string name="settings_theme_mode_system">Системный</string>
@@ -233,6 +234,7 @@
     <string name="settings_about_open_source_licenses">Лицензии открытого ПО</string>
     <string name="settings_about_third_party_services">Сторонние сервисы</string>
     <string name="settings_about_tagline">Приложение для заметок и продуктивности с открытым кодом, работающее офлайн</string>
+    <string name="settings_about_cloud_unlocked">Emberr Cloud включён на этом устройстве.</string>
     <string name="settings_about_copyright">Авторское право © 2026 Benny</string>
     <string name="settings_about_license_notice">Распространяется по лицензии GNU AGPL v3.0. Предоставляется без каких-либо гарантий.</string>
     <string name="settings_footer_support_us">Поддержите нас в</string>

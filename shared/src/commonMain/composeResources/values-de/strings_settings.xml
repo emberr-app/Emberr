@@ -179,7 +179,8 @@
     <string name="settings_erase_cloud_too_many_tries">Zu viele Versuche. Warte kurz und versuche es noch einmal.</string>
     <string name="settings_erase_cloud_signed_out">Du wurdest von Emberr Cloud abgemeldet. Es wurde nichts gelöscht.</string>
     <string name="settings_erase_cloud_something_went_wrong">Etwas ist schiefgelaufen. Es wurde nichts gelöscht.</string>
-    <string name="settings_erase_cloud_server_unreachable">Der Server unter %1$s ist nicht erreichbar. Es wurde nichts gelöscht.</string>
+    <string name="settings_erase_cloud_address_unreachable">Der Server unter %1$s ist nicht erreichbar. Es wurde nichts gelöscht.</string>
+    <string name="settings_erase_cloud_unreachable">Emberr Cloud ist nicht erreichbar. Es wurde nichts gelöscht. Prüfe deine Internetverbindung und versuche es noch einmal.</string>
 
     <string name="settings_theme_mode">Modus</string>
     <string name="settings_theme_mode_system">System</string>
@@ -231,6 +232,7 @@
     <string name="settings_about_open_source_licenses">Open-Source-Lizenzen</string>
     <string name="settings_about_third_party_services">Dienste von Drittanbietern</string>
     <string name="settings_about_tagline">Open-Source-App für Notizen und Produktivität, offline zuerst</string>
+    <string name="settings_about_cloud_unlocked">Emberr Cloud ist auf diesem Gerät aktiviert.</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">Lizenziert unter der GNU AGPL v3.0. Ohne jede Gewährleistung.</string>
     <string name="settings_footer_support_us">Unterstütze uns auf</string>

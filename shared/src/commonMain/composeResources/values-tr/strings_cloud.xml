@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Emberr Cloud'u kullanmak için Emberr'ı güncelleyin.</string>
     <string name="cloud_error_device_already_signed_out">Bu cihazın oturumu zaten kapatılmış.</string>
     <string name="cloud_error_email_already_used">Bu e-posta adresini başka bir hesap kullanıyor.</string>
-    <string name="cloud_error_server_unreachable">Sunucuya ulaşılamıyor: %1$s</string>
+    <string name="cloud_error_address_unreachable">Sunucuya ulaşılamıyor: %1$s</string>
+    <string name="cloud_error_cloud_unreachable">Emberr Cloud'a ulaşılamıyor. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud şimdilik yalnızca davetle kullanılabiliyor. Davet edilen e-posta adresini kullanın veya zaten bir hesabınız varsa giriş yapın.</string>
     <string name="cloud_error_invalid_recovery_words">Bu kelimeler geçerli bir kurtarma anahtarı değil. 24 kelime olduğundan emin olun ve her birinin yazımını kontrol edin.</string>
     <string name="cloud_error_recovery_words_other_account">Bu kelimeler başka bir hesaba ait.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Hesabınız silindi ancak bu cihazdaki notlar temizlenemedi.</string>

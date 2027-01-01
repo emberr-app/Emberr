@@ -179,7 +179,8 @@
     <string name="settings_erase_cloud_too_many_tries">बहुत ज़्यादा कोशिशें। थोड़ा रुककर फिर से कोशिश करें।</string>
     <string name="settings_erase_cloud_signed_out">आप Emberr Cloud से साइन आउट हो गए। कुछ भी नहीं मिटाया गया।</string>
     <string name="settings_erase_cloud_something_went_wrong">कुछ गड़बड़ हो गई। कुछ भी नहीं मिटाया गया।</string>
-    <string name="settings_erase_cloud_server_unreachable">%1$s पर सर्वर तक नहीं पहुँच सके। कुछ भी नहीं मिटाया गया।</string>
+    <string name="settings_erase_cloud_address_unreachable">%1$s पर सर्वर तक नहीं पहुँच सके। कुछ भी नहीं मिटाया गया।</string>
+    <string name="settings_erase_cloud_unreachable">Emberr Cloud तक नहीं पहुँच सके। कुछ भी नहीं मिटाया गया। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</string>
 
     <string name="settings_theme_mode">मोड</string>
     <string name="settings_theme_mode_system">सिस्टम</string>
@@ -231,6 +232,7 @@
     <string name="settings_about_open_source_licenses">ओपन-सोर्स लाइसेंस</string>
     <string name="settings_about_third_party_services">थर्ड-पार्टी सेवाएँ</string>
     <string name="settings_about_tagline">ओपन-सोर्स, ऑफ़लाइन-फ़र्स्ट नोट और प्रोडक्टिविटी ऐप</string>
+    <string name="settings_about_cloud_unlocked">इस डिवाइस पर Emberr Cloud चालू है।</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0 के तहत लाइसेंस प्राप्त। बिना किसी वारंटी के दिया गया।</string>
     <string name="settings_footer_support_us">हमें यहाँ सपोर्ट करें</string>

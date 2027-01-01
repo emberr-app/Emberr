@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import androidx.core.content.edit
 import java.util.UUID
 
+/** Keeps settings in shared preferences and secret values in the encrypted store. */
 class AndroidSettingsManager(
     private val sharedPreferences: SharedPreferences,
     private val secretStore: TinkSecretStore
@@ -267,6 +268,16 @@ class AndroidSettingsManager(
 
     override fun saveCloudServerAddress(address: String) {
         sharedPreferences.edit { putString(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, address) }
+    }
+
+    /** Reads the Emberr Cloud unlock from SharedPreferences. */
+    override fun isCloudUnlocked(): Boolean {
+        return sharedPreferences.getBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, false)
+    }
+
+    /** Writes the Emberr Cloud unlock to SharedPreferences. */
+    override fun saveCloudUnlocked() {
+        sharedPreferences.edit { putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true) }
     }
 
     /** Reads the record of credential key ids from SharedPreferences. */

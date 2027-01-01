@@ -8,6 +8,7 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.backup.automatic.BackupRescheduler
 import com.emberr.domain.ai.AiPurgeReport
 import com.emberr.domain.ai.DisableAiFeaturesUseCase
+import com.emberr.domain.cloud.CloudAvailability
 import com.emberr.domain.cloud.api.CloudApiErrorCode
 import com.emberr.domain.cloud.api.CloudApiException
 import com.emberr.domain.cloud.api.CloudServerUnreachableException
@@ -42,18 +43,20 @@ import emberr.shared.generated.resources.settings_ai_purge_files_left
 import emberr.shared.generated.resources.settings_ai_purge_freed
 import emberr.shared.generated.resources.settings_ai_purge_nothing_to_remove
 import emberr.shared.generated.resources.settings_clear_data_failed
+import emberr.shared.generated.resources.settings_erase_cloud_address_unreachable
 import emberr.shared.generated.resources.settings_erase_cloud_device_not_cleared
 import emberr.shared.generated.resources.settings_erase_cloud_incorrect_password
-import emberr.shared.generated.resources.settings_erase_cloud_server_unreachable
 import emberr.shared.generated.resources.settings_erase_cloud_signed_out
 import emberr.shared.generated.resources.settings_erase_cloud_something_went_wrong
 import emberr.shared.generated.resources.settings_erase_cloud_too_many_tries
+import emberr.shared.generated.resources.settings_erase_cloud_unreachable
 import emberr.shared.generated.resources.settings_plugin_reset_failed
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.StringResource
 import com.emberr.presentation.settings.appearance.showInterfaceScaleToast
 
+/** Turns the saved settings into screen state and carries out the actions on the settings pages. */
 class SettingsViewModel(
     private val settingsManager: SettingsManager,
     private val backupRescheduler: BackupRescheduler,
@@ -65,6 +68,7 @@ class SettingsViewModel(
     private val selfHostConnectionState: SelfHostConnectionState,
     private val selfHostSyncScheduler: SelfHostSyncScheduler,
     private val cloudSyncScheduler: Lazy<CloudSyncScheduler>,
+    private val cloudAvailability: CloudAvailability,
     private val pluginSettingsRepository: PluginSettingsRepository,
     private val pluginDataReset: PluginDataReset
 ) : ViewModel() {
@@ -93,14 +97,17 @@ class SettingsViewModel(
         initialValue = null
     )
 
+    val isCloudAvailable: StateFlow<Boolean> = cloudAvailability.isAvailable
+
     private val _syncNetwork = MutableStateFlow(syncNetworkRule.chosenNetwork())
     val syncNetwork: StateFlow<SelfHostSyncNetwork> = _syncNetwork.asStateFlow()
 
+    /** Saves which network sync may use and reschedules the background sync with it. */
     fun setSyncNetwork(syncNetwork: SelfHostSyncNetwork) {
         settingsManager.saveSelfHostSyncNetwork(syncNetwork.name)
         _syncNetwork.value = syncNetwork
         if (selfHostConnectionState.isConnected.value) selfHostSyncScheduler.scheduleBackgroundSync()
-        if (isDebugBuild) cloudSyncScheduler.value.rescheduleBackgroundSync()
+        if (cloudAvailability.isAvailable.value) cloudSyncScheduler.value.rescheduleBackgroundSync()
     }
 
     fun setAutoBackupEnabled(enabled: Boolean) {
@@ -449,6 +456,7 @@ class SettingsViewModel(
         if (_isPurgingAiData.value) return
 
         _isPurgingAiData.value = true
+        // Removes the AI data, even when the user leaves settings meanwhile.
         appScope.launch {
             try {
                 val report = disableAiFeaturesUseCase.execute()
@@ -462,6 +470,7 @@ class SettingsViewModel(
     }
 
     fun clearAllData() {
+        // Erases the app data and reports a failure.
         viewModelScope.launch {
             if (!eraseAllAppData()) {
                 showNativeToast(getString(Res.string.settings_clear_data_failed))
@@ -483,6 +492,7 @@ class SettingsViewModel(
         if (_isErasingCloudData.value || password.isEmpty()) return
         _isErasingCloudData.value = true
         _cloudEraseErrorMessage.value = null
+        // Erases the cloud data and this device, even when the user leaves settings meanwhile.
         appScope.launch {
             val result = try {
                 cloudEraser(password)
@@ -494,6 +504,7 @@ class SettingsViewModel(
         }
     }
 
+    /** Explains why erasing the cloud data failed; the server address shows only in debug builds. */
     private suspend fun cloudEraseErrorMessage(result: CloudEraseResult): String? = when (result) {
         CloudEraseResult.Erased -> null
         CloudEraseResult.ThisDeviceNotCleared ->
@@ -505,8 +516,11 @@ class SettingsViewModel(
                 CloudApiErrorCode.INVALID_TOKEN -> getString(Res.string.settings_erase_cloud_signed_out)
                 else -> getString(Res.string.settings_erase_cloud_something_went_wrong)
             }
-            is CloudServerUnreachableException ->
-                getString(Res.string.settings_erase_cloud_server_unreachable, settingsManager.getCloudServerAddress())
+            is CloudServerUnreachableException -> if (isDebugBuild) {
+                getString(Res.string.settings_erase_cloud_address_unreachable, settingsManager.getCloudServerAddress())
+            } else {
+                getString(Res.string.settings_erase_cloud_unreachable)
+            }
             else -> getString(Res.string.settings_erase_cloud_something_went_wrong)
         }
     }

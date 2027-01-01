@@ -5,7 +5,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.settings.home.SettingsSubPage
 
 /** Opens and closes the Settings dialog, and moves between its pages. */
@@ -22,10 +21,9 @@ internal class DesktopSettingsDialogState {
         isOpen = true
     }
 
-    /** Switches to a sub-page, or to the home page when null; Emberr Cloud only exists in debug builds. */
+    /** Switches to a sub-page, or to the home page when null. */
     fun showSubPage(subPage: SettingsSubPage?) {
-        val isHiddenCloudPage = subPage == SettingsSubPage.EMBERR_CLOUD && !isDebugBuild
-        this.subPage = if (isHiddenCloudPage) null else subPage
+        this.subPage = subPage
     }
 
     /** Hides the dialog. */

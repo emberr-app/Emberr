@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Update Emberr to use Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">That device was already signed out.</string>
     <string name="cloud_error_email_already_used">Another account already uses this email.</string>
-    <string name="cloud_error_server_unreachable">Can't reach the server at %1$s.</string>
+    <string name="cloud_error_address_unreachable">Can't reach the server at %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">Can't reach Emberr Cloud. Check your internet connection and try again.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud is invite-only for now. Use the email address that was invited, or log in if you already have an account.</string>
     <string name="cloud_error_invalid_recovery_words">Those words are not a valid recovery key. Make sure there are 24 words, and check the spelling of each.</string>
     <string name="cloud_error_recovery_words_other_account">These words belong to a different account.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Your account was deleted, but the notes on this device couldn't be cleared.</string>

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+/** Keeps settings in a plain file and secret values in the password store. */
 class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : SettingsManager {
     // Standard unencrypted preferences for basic app state, stored alongside the
     // database and media so that removing the app folder resets the app completely.
@@ -233,6 +234,12 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         prefs.get(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, SyncConstants.DEFAULT_DESKTOP_CLOUD_SERVER_ADDRESS)
 
     override fun saveCloudServerAddress(address: String) = prefs.put(SyncConstants.KEY_CLOUD_SERVER_ADDRESS, address)
+
+    /** Reads the Emberr Cloud unlock from the preferences file. */
+    override fun isCloudUnlocked(): Boolean = prefs.getBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, false)
+
+    /** Writes the Emberr Cloud unlock to the preferences file. */
+    override fun saveCloudUnlocked() = prefs.putBoolean(SyncConstants.KEY_CLOUD_UNLOCKED, true)
 
     /** Reads the record of credential key ids from the preferences file. */
     override fun getCloudCredentialKeyIdsRecord(): String? = prefs.getOrNull(SyncConstants.KEY_CLOUD_CREDENTIAL_KEY_IDS)

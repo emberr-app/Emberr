@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Aktualisiere Emberr, um Emberr Cloud zu nutzen.</string>
     <string name="cloud_error_device_already_signed_out">Dieses Gerät wurde bereits abgemeldet.</string>
     <string name="cloud_error_email_already_used">Ein anderes Konto nutzt diese E-Mail-Adresse bereits.</string>
-    <string name="cloud_error_server_unreachable">Der Server unter %1$s ist nicht erreichbar.</string>
+    <string name="cloud_error_address_unreachable">Der Server unter %1$s ist nicht erreichbar.</string>
+    <string name="cloud_error_cloud_unreachable">Emberr Cloud ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud gibt es vorerst nur auf Einladung. Nutze die eingeladene E-Mail-Adresse oder melde dich an, wenn du schon ein Konto hast.</string>
     <string name="cloud_error_invalid_recovery_words">Diese Wörter sind kein gültiger Wiederherstellungsschlüssel. Achte darauf, dass es 24 Wörter sind, und prüfe die Schreibweise jedes Worts.</string>
     <string name="cloud_error_recovery_words_other_account">Diese Wörter gehören zu einem anderen Konto.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Dein Konto wurde gelöscht, aber die Notizen auf diesem Gerät konnten nicht gelöscht werden.</string>

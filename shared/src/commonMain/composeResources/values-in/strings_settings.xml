@@ -178,7 +178,8 @@
     <string name="settings_erase_cloud_too_many_tries">Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.</string>
     <string name="settings_erase_cloud_signed_out">Anda telah keluar dari Emberr Cloud. Tidak ada yang dihapus.</string>
     <string name="settings_erase_cloud_something_went_wrong">Terjadi kesalahan. Tidak ada yang dihapus.</string>
-    <string name="settings_erase_cloud_server_unreachable">Tidak dapat menjangkau server di %1$s. Tidak ada yang dihapus.</string>
+    <string name="settings_erase_cloud_address_unreachable">Tidak dapat menjangkau server di %1$s. Tidak ada yang dihapus.</string>
+    <string name="settings_erase_cloud_unreachable">Tidak dapat menjangkau Emberr Cloud. Tidak ada yang dihapus. Periksa koneksi internet Anda, lalu coba lagi.</string>
 
     <string name="settings_theme_mode">Mode</string>
     <string name="settings_theme_mode_system">Sistem</string>
@@ -230,6 +231,7 @@
     <string name="settings_about_open_source_licenses">Lisensi sumber terbuka</string>
     <string name="settings_about_third_party_services">Layanan pihak ketiga</string>
     <string name="settings_about_tagline">Aplikasi catatan dan produktivitas sumber terbuka yang mengutamakan offline</string>
+    <string name="settings_about_cloud_unlocked">Emberr Cloud aktif di perangkat ini.</string>
     <string name="settings_about_copyright">Hak cipta © 2026 Benny</string>
     <string name="settings_about_license_notice">Dilisensikan di bawah GNU AGPL v3.0. Disediakan tanpa jaminan apa pun.</string>
     <string name="settings_footer_support_us">Dukung kami di</string>

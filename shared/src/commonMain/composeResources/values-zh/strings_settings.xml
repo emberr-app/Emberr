@@ -178,7 +178,8 @@
     <string name="settings_erase_cloud_too_many_tries">尝试次数过多。请稍等片刻再试。</string>
     <string name="settings_erase_cloud_signed_out">你已退出 Emberr Cloud。没有抹掉任何内容。</string>
     <string name="settings_erase_cloud_something_went_wrong">出了点问题。没有抹掉任何内容。</string>
-    <string name="settings_erase_cloud_server_unreachable">无法连接到 %1$s 上的服务器。没有抹掉任何内容。</string>
+    <string name="settings_erase_cloud_address_unreachable">无法连接到 %1$s 上的服务器。没有抹掉任何内容。</string>
+    <string name="settings_erase_cloud_unreachable">无法连接到 Emberr Cloud。没有抹掉任何内容。请检查网络连接后重试。</string>
 
     <string name="settings_theme_mode">模式</string>
     <string name="settings_theme_mode_system">系统</string>
@@ -230,6 +231,7 @@
     <string name="settings_about_open_source_licenses">开源许可</string>
     <string name="settings_about_third_party_services">第三方服务</string>
     <string name="settings_about_tagline">开源、离线优先的笔记和效率应用</string>
+    <string name="settings_about_cloud_unlocked">已在此设备上开启 Emberr Cloud。</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">采用 GNU AGPL v3.0 许可。不提供任何担保。</string>
     <string name="settings_footer_support_us">在这里支持我们</string>

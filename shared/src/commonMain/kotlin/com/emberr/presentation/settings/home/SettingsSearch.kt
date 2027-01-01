@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.textfile.defaultMarkdownAppOrNull
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.isWindowsDesktop
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
@@ -122,7 +121,6 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
     Plugin.shownOnThisDevice().forEach { plugin -> addEntries(SettingsSection.PLUGINS, plugin.titleResource) }
     add(SettingsSearchEntry(Res.string.settings_self_host, SettingsSection.SYNC, Res.drawable.server))
     add(SettingsSearchEntry(Res.string.settings_group_lan_sync, SettingsSection.SYNC, Res.drawable.router2))
-    if (isDebugBuild) addEntries(SettingsSection.SYNC, Res.string.settings_emberr_cloud)
     addEntries(SettingsSection.DATA, Res.string.settings_import, Res.string.settings_export_backup, Res.string.settings_clear_all_data)
     addEntries(SettingsSection.PRIVACY_AND_SECURITY, Res.string.settings_ai_features)
 
@@ -162,9 +160,11 @@ private val appUpdateSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.GENERAL, Res.string.settings_update_check_now, Res.string.settings_update_check_on_launch)
 }
 
+private val cloudSearchEntries = listOf(SettingsSearchEntry(Res.string.settings_emberr_cloud, SettingsSection.SYNC))
+
 /** Finds the pages, settings and rows whose name contains the typed text. */
 @Composable
-internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
+internal fun settingsSearchResults(query: String, isCloudAvailable: Boolean): List<SettingsSearchResult> {
     val donateSections = if (showsDonatePage()) listOf(SettingsSection.DONATE) else emptyList()
     val sectionResults = (settingsSectionGroups.flatten() + donateSections).map { section ->
         SettingsSearchResult(
@@ -175,7 +175,8 @@ internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
         )
     }
     val updateEntries = if (showsAppUpdateSettings()) appUpdateSearchEntries else emptyList()
-    val settingResults = (settingsSearchEntries + updateEntries).map { entry ->
+    val cloudEntries = if (isCloudAvailable) cloudSearchEntries else emptyList()
+    val settingResults = (settingsSearchEntries + cloudEntries + updateEntries).map { entry ->
         SettingsSearchResult(
             title = stringResource(entry.titleResource),
             icon = entry.icon,

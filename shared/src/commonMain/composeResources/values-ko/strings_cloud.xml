@@ -126,7 +126,9 @@
     <string name="cloud_error_update_required">Emberr Cloud를 사용하려면 Emberr를 업데이트하세요.</string>
     <string name="cloud_error_device_already_signed_out">이미 로그아웃된 기기예요.</string>
     <string name="cloud_error_email_already_used">다른 계정에서 이미 이 이메일을 사용하고 있어요.</string>
-    <string name="cloud_error_server_unreachable">%1$s 서버에 연결할 수 없어요.</string>
+    <string name="cloud_error_address_unreachable">%1$s 서버에 연결할 수 없어요.</string>
+    <string name="cloud_error_cloud_unreachable">Emberr Cloud에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 시도하세요.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud는 지금 초대받은 사람만 사용할 수 있어요. 초대받은 이메일을 사용하거나, 이미 계정이 있다면 로그인하세요.</string>
     <string name="cloud_error_invalid_recovery_words">유효한 복구 키가 아니에요. 단어가 24개인지 확인하고 각 단어의 철자를 확인하세요.</string>
     <string name="cloud_error_recovery_words_other_account">이 단어들은 다른 계정의 것이에요.</string>
     <string name="cloud_account_deleted_notes_not_cleared">계정은 삭제됐지만 이 기기의 노트를 지우지 못했어요.</string>

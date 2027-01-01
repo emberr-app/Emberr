@@ -224,7 +224,8 @@ fun SettingsScreen(
     val isPaired by syncViewModel.isPaired.collectAsState()
     val isSelfHostConnected by syncViewModel.isSelfHostConnected.collectAsState()
     val isSignedInToCloud by syncViewModel.isSignedInToCloud.collectAsState()
-    val clearAllDataErasesCloudData = isDebugBuild && isSignedInToCloud
+    val isCloudAvailable by viewModel.isCloudAvailable.collectAsState()
+    val clearAllDataErasesCloudData = isCloudAvailable && isSignedInToCloud
     val isErasingCloudData by viewModel.isErasingCloudData.collectAsState()
     val cloudEraseErrorMessage by viewModel.cloudEraseErrorMessage.collectAsState()
     val syncStatus by syncViewModel.syncStatus.collectAsState()
@@ -308,6 +309,7 @@ fun SettingsScreen(
     val spaces by viewModel.spaces.collectAsState()
     var showExportSpacesSheet by remember { mutableStateOf(false) }
 
+    // Shows the result of removing the AI data.
     LaunchedEffect(aiPurgeResultMessage) {
         aiPurgeResultMessage?.let { message ->
             showNativeToast(message)
@@ -315,10 +317,12 @@ fun SettingsScreen(
         }
     }
 
+    // Closes the pairing dialog once the devices are paired.
     LaunchedEffect(isPaired) {
         if (isPaired) showPairingDialog = false
     }
 
+    // Shows how the sync with nearby devices went.
     LaunchedEffect(syncStatus) {
         if (syncStatus.shouldShowAsMessage) {
             showNativeToast(syncStatusText, staysLonger = syncStatus.isProblem)
@@ -331,7 +335,7 @@ fun SettingsScreen(
     var desktopSectionName by rememberSaveable { mutableStateOf<String?>(null) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    val searchResults = settingsSearchResults(searchQuery)
+    val searchResults = settingsSearchResults(searchQuery, isCloudAvailable)
     val isShowingSearchResults = isSearchOpen && searchQuery.isNotBlank()
     val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch = {
@@ -507,6 +511,7 @@ fun SettingsScreen(
             )
 
             SettingsSection.SYNC -> SyncSettingsSection(
+                isCloudAvailable = isCloudAvailable,
                 shownSyncMethod = shownSyncMethod,
                 onSyncMethodPicked = { method ->
                     when {
@@ -628,7 +633,7 @@ fun SettingsScreen(
             val goBack = { onDesktopSubPageChange(page.parentPage) }
             when (page) {
                 SettingsSubPage.SELF_HOST -> SelfHostSetupScreen(onNavigateBack = goBack, showTopBar = false)
-                SettingsSubPage.EMBERR_CLOUD -> if (isDebugBuild) {
+                SettingsSubPage.EMBERR_CLOUD -> if (isCloudAvailable) {
                     CloudAccountScreen(onNavigateBack = goBack, showTopBar = false)
                 }
                 SettingsSubPage.IMPORT -> ImportScreen(

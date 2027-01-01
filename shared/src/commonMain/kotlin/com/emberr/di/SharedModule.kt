@@ -6,10 +6,12 @@ import com.emberr.data.local.room.dao.CloudItemDao
 import com.emberr.data.local.room.dao.CloudMediaLockDao
 import com.emberr.data.local.room.dao.CloudSpaceDao
 import com.emberr.data.local.room.dao.NoteDao
+import com.emberr.domain.cloud.CloudAvailability
 import com.emberr.domain.cloud.account.CloudAccountRepository
 import com.emberr.domain.cloud.account.cloudDeviceName
 import com.emberr.domain.cloud.api.CloudApiClient
 import com.emberr.domain.cloud.api.CloudBlobTransfer
+import com.emberr.domain.cloud.api.cloudServerAddressToUse
 import com.emberr.domain.cloud.api.configureForCloudBlobTransfer
 import com.emberr.domain.cloud.api.configureForEmberrCloud
 import com.emberr.domain.cloud.crypto.CloudCrypto
@@ -32,6 +34,7 @@ import com.emberr.domain.cloud.sync.CloudSyncPoller
 import com.emberr.domain.cloud.sync.eraseCloudDataAndThisDevice
 import com.emberr.domain.cloud.sync.forgetCloudSyncRecords
 import com.emberr.domain.util.system.appVersionName
+import com.emberr.domain.util.system.isDebugBuild
 import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
@@ -488,6 +491,7 @@ val sharedModule = module {
             selfHostConnectionState = get(),
             selfHostSyncScheduler = get(),
             cloudSyncScheduler = inject(),
+            cloudAvailability = get(),
             pluginSettingsRepository = get(),
             pluginDataReset = get()
         )
@@ -873,6 +877,7 @@ val sharedModule = module {
     single { CredentialUnlockSession() }
     single { PasswordGeneratorOptionsStore(settingsManager = get()) }
 
+    single { CloudAvailability(settingsManager = get(), isDebugBuild = isDebugBuild) }
     single { CloudCrypto() }
     single { CloudAccountKeyManager(cloudCrypto = get()) }
     single { CloudItemKeyManager(cloudCrypto = get()) }
@@ -883,7 +888,7 @@ val sharedModule = module {
         val settingsManager = get<SettingsManager>()
         CloudApiClient(
             httpClient = HttpClient { configureForEmberrCloud() },
-            serverAddress = { settingsManager.getCloudServerAddress() },
+            serverAddress = { cloudServerAddressToUse(isDebugBuild, settingsManager.getCloudServerAddress()) },
             appVersion = appVersionName.orEmpty()
         )
     }

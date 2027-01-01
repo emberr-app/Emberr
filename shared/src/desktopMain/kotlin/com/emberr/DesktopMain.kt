@@ -46,6 +46,7 @@ import com.emberr.domain.media.LocalMediaGcTrigger
 import com.emberr.domain.selfhost.sync.ForegroundSyncPoller
 import com.emberr.domain.selfhost.crypto.SecureSyncKeyStorage
 import com.emberr.domain.ai.external.SecureAiKeyStorage
+import com.emberr.domain.cloud.CloudAvailability
 import com.emberr.domain.cloud.account.CloudAccountStorage
 import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.selfhost.sync.SelfHostSyncScheduler
@@ -56,7 +57,6 @@ import com.emberr.domain.update.StagedUpdateStartResult
 import com.emberr.domain.update.detectStagedUpdateInstallation
 import com.emberr.presentation.desktop.SmoothShrinkImageDecoder
 import com.emberr.domain.util.system.appVersionName
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isWindowsDesktop
 import com.emberr.domain.util.system.StartupLog
 import com.emberr.domain.util.system.timeStartupStep
@@ -291,7 +291,7 @@ private fun runEmberrDesktopApp(
         }
     }
 
-    // Starts the self-hosted and cloud sync schedules.
+    // Starts the self-hosted sync schedules, then cloud sync once it is available on this device.
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
         delay(MILLIS_TO_WAIT_BEFORE_FIRST_SELF_HOST_SYNC)
@@ -318,7 +318,11 @@ private fun runEmberrDesktopApp(
                 SelfHostSyncLog.d("DesktopMain: no self-host vault configured, skipping background sync schedules")
             }
 
-            if (isDebugBuild) koin.get<CloudSyncScheduler>().start()
+            // Starts cloud sync once Emberr Cloud is available on this device.
+            launch {
+                koin.get<CloudAvailability>().awaitAvailable()
+                koin.get<CloudSyncScheduler>().start()
+            }
         }
     }
 

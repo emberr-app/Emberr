@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Emberr Cloud इस्तेमाल करने के लिए Emberr अपडेट करें।</string>
     <string name="cloud_error_device_already_signed_out">वह डिवाइस पहले ही साइन आउट हो चुका था।</string>
     <string name="cloud_error_email_already_used">यह ईमेल पहले से किसी दूसरे अकाउंट में इस्तेमाल हो रहा है।</string>
-    <string name="cloud_error_server_unreachable">%1$s पर सर्वर तक नहीं पहुँच सके।</string>
+    <string name="cloud_error_address_unreachable">%1$s पर सर्वर तक नहीं पहुँच सके।</string>
+    <string name="cloud_error_cloud_unreachable">Emberr Cloud तक नहीं पहुँच सके। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="cloud_error_invite_only">Emberr Cloud अभी सिर्फ़ न्योते से मिलता है। वही ईमेल इस्तेमाल करें जिस पर न्योता आया था, या अगर आपका अकाउंट पहले से है तो लॉग इन करें।</string>
     <string name="cloud_error_invalid_recovery_words">ये शब्द सही रिकवरी की नहीं हैं। पक्का करें कि 24 शब्द हों, और हर शब्द की वर्तनी जाँचें।</string>
     <string name="cloud_error_recovery_words_other_account">ये शब्द किसी दूसरे अकाउंट के हैं।</string>
     <string name="cloud_account_deleted_notes_not_cleared">आपका अकाउंट मिटा दिया गया, पर इस डिवाइस के नोट साफ़ नहीं हो सके।</string>

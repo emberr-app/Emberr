@@ -178,7 +178,8 @@
     <string name="settings_erase_cloud_too_many_tries">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
     <string name="settings_erase_cloud_signed_out">Emberr Cloudからサインアウトされました。何も消去されていません。</string>
     <string name="settings_erase_cloud_something_went_wrong">問題が発生しました。何も消去されていません。</string>
-    <string name="settings_erase_cloud_server_unreachable">%1$sのサーバーに接続できません。何も消去されていません。</string>
+    <string name="settings_erase_cloud_address_unreachable">%1$sのサーバーに接続できません。何も消去されていません。</string>
+    <string name="settings_erase_cloud_unreachable">Emberr Cloudに接続できません。何も消去されていません。インターネット接続を確認して、もう一度お試しください。</string>
 
     <string name="settings_theme_mode">モード</string>
     <string name="settings_theme_mode_system">システム</string>
@@ -230,6 +231,7 @@
     <string name="settings_about_open_source_licenses">オープンソースライセンス</string>
     <string name="settings_about_third_party_services">サードパーティのサービス</string>
     <string name="settings_about_tagline">オープンソースでオフラインファーストのメモ・生産性アプリ</string>
+    <string name="settings_about_cloud_unlocked">このデバイスでEmberr Cloudがオンになりました。</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0の下でライセンスされています。いかなる保証もなく提供されます。</string>
     <string name="settings_footer_support_us">応援はこちらから</string>

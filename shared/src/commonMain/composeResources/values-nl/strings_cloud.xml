@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Werk Emberr bij om Emberr Cloud te gebruiken.</string>
     <string name="cloud_error_device_already_signed_out">Dat apparaat was al afgemeld.</string>
     <string name="cloud_error_email_already_used">Een ander account gebruikt dit e-mailadres al.</string>
-    <string name="cloud_error_server_unreachable">Kan de server op %1$s niet bereiken.</string>
+    <string name="cloud_error_address_unreachable">Kan de server op %1$s niet bereiken.</string>
+    <string name="cloud_error_cloud_unreachable">Kan Emberr Cloud niet bereiken. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud is voorlopig alleen op uitnodiging. Gebruik het e-mailadres dat is uitgenodigd, of log in als je al een account hebt.</string>
     <string name="cloud_error_invalid_recovery_words">Die woorden zijn geen geldige herstelsleutel. Controleer of het 24 woorden zijn en hoe elk woord gespeld is.</string>
     <string name="cloud_error_recovery_words_other_account">Deze woorden horen bij een ander account.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Je account is verwijderd, maar de notities op dit apparaat konden niet worden gewist.</string>

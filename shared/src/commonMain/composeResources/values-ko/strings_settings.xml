@@ -178,7 +178,8 @@
     <string name="settings_erase_cloud_too_many_tries">시도 횟수가 너무 많아요. 잠시 후 다시 시도하세요.</string>
     <string name="settings_erase_cloud_signed_out">Emberr Cloud에서 로그아웃됐어요. 아무것도 지워지지 않았어요.</string>
     <string name="settings_erase_cloud_something_went_wrong">문제가 발생했어요. 아무것도 지워지지 않았어요.</string>
-    <string name="settings_erase_cloud_server_unreachable">%1$s 서버에 연결할 수 없어요. 아무것도 지워지지 않았어요.</string>
+    <string name="settings_erase_cloud_address_unreachable">%1$s 서버에 연결할 수 없어요. 아무것도 지워지지 않았어요.</string>
+    <string name="settings_erase_cloud_unreachable">Emberr Cloud에 연결할 수 없어요. 아무것도 지워지지 않았어요. 인터넷 연결을 확인하고 다시 시도하세요.</string>
 
     <string name="settings_theme_mode">모드</string>
     <string name="settings_theme_mode_system">시스템</string>
@@ -230,6 +231,7 @@
     <string name="settings_about_open_source_licenses">오픈 소스 라이선스</string>
     <string name="settings_about_third_party_services">타사 서비스</string>
     <string name="settings_about_tagline">오픈 소스, 오프라인 우선 노트 및 생산성 앱</string>
+    <string name="settings_about_cloud_unlocked">이 기기에서 Emberr Cloud가 켜졌어요.</string>
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0에 따라 라이선스가 부여돼요. 어떠한 보증도 없이 제공돼요.</string>
     <string name="settings_footer_support_us">여기에서 응원해 주세요</string>

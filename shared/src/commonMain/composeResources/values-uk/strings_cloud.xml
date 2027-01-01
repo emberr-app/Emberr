@@ -135,7 +135,9 @@
     <string name="cloud_error_update_required">Оновіть Emberr, щоб користуватися Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">На цьому пристрої вихід уже виконано.</string>
     <string name="cloud_error_email_already_used">Ця електронна пошта вже використовується іншим обліковим записом.</string>
-    <string name="cloud_error_server_unreachable">Не вдається зв'язатися із сервером %1$s.</string>
+    <string name="cloud_error_address_unreachable">Не вдається зв'язатися із сервером %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">Не вдається зв'язатися з Emberr Cloud. Перевірте підключення до інтернету та спробуйте ще раз.</string>
+    <string name="cloud_error_invite_only">Emberr Cloud поки що доступний лише за запрошенням. Використайте електронну пошту, на яку надійшло запрошення, або увійдіть, якщо вже маєте обліковий запис.</string>
     <string name="cloud_error_invalid_recovery_words">Ці слова не є дійсним ключем відновлення. Переконайтеся, що слів 24, і перевірте написання кожного.</string>
     <string name="cloud_error_recovery_words_other_account">Ці слова належать іншому обліковому запису.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Ваш обліковий запис видалено, але нотатки на цьому пристрої не вдалося стерти.</string>

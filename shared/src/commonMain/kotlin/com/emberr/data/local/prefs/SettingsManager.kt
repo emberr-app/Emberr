@@ -3,9 +3,7 @@ package com.emberr.data.local.prefs
 
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Multiplatform contract for handling user preferences.
- */
+/** Reads and saves the user's preferences, with one implementation per platform. */
 interface SettingsManager {
     val activeSpaceIdFlow: Flow<String>
     fun getActiveSpaceId(): String
@@ -78,8 +76,15 @@ interface SettingsManager {
     fun getSelfHostSyncNetwork(): String
     fun saveSelfHostSyncNetwork(choice: String)
 
+    /** The address saved for debug builds; requests use cloudServerAddressToUse instead. */
     fun getCloudServerAddress(): String
+    /** Saves the address typed into the address box of debug builds. */
     fun saveCloudServerAddress(address: String)
+
+    /** True once a beta tester unlocked Emberr Cloud here; it stays on this device and is never synced. */
+    fun isCloudUnlocked(): Boolean
+    /** Remembers that Emberr Cloud is unlocked on this device. */
+    fun saveCloudUnlocked()
 
     /** The record of which credential key ids Emberr Cloud has; it never holds key values. */
     fun getCloudCredentialKeyIdsRecord(): String?

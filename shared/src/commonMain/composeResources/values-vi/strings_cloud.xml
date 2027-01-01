@@ -126,7 +126,9 @@
     <string name="cloud_error_update_required">Hãy cập nhật Emberr để dùng Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">Thiết bị đó đã được đăng xuất rồi.</string>
     <string name="cloud_error_email_already_used">Email này đã được một tài khoản khác sử dụng.</string>
-    <string name="cloud_error_server_unreachable">Không kết nối được máy chủ tại %1$s.</string>
+    <string name="cloud_error_address_unreachable">Không kết nối được máy chủ tại %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">Không kết nối được Emberr Cloud. Hãy kiểm tra kết nối internet rồi thử lại.</string>
+    <string name="cloud_error_invite_only">Hiện tại Emberr Cloud chỉ dành cho người được mời. Hãy dùng email đã được mời, hoặc đăng nhập nếu bạn đã có tài khoản.</string>
     <string name="cloud_error_invalid_recovery_words">Các từ này không phải khóa khôi phục hợp lệ. Hãy đảm bảo có đủ 24 từ và kiểm tra chính tả từng từ.</string>
     <string name="cloud_error_recovery_words_other_account">Các từ này thuộc về một tài khoản khác.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Tài khoản đã bị xóa, nhưng không xóa được ghi chú trên thiết bị này.</string>

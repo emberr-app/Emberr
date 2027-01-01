@@ -39,7 +39,8 @@
     <string name="settings_erase_cloud_too_many_tries">Demasiadas tentativas. Aguarda um pouco e tenta novamente.</string>
     <string name="settings_erase_cloud_signed_out">A tua sessão no Emberr Cloud foi terminada. Nada foi apagado.</string>
     <string name="settings_erase_cloud_something_went_wrong">Algo correu mal. Nada foi apagado.</string>
-    <string name="settings_erase_cloud_server_unreachable">Não foi possível aceder ao servidor em %1$s. Nada foi apagado.</string>
+    <string name="settings_erase_cloud_address_unreachable">Não foi possível aceder ao servidor em %1$s. Nada foi apagado.</string>
+    <string name="settings_erase_cloud_unreachable">Não foi possível aceder ao Emberr Cloud. Nada foi apagado. Verifica a tua ligação à internet e tenta novamente.</string>
     <string name="settings_paper_texture_area_whole_app">App inteira</string>
     <string name="settings_toolbar_empty">Ainda nenhum botão. Adiciona alguns da lista abaixo.</string>
     <string name="settings_toolbar_reorder_footnote">Arrasta a pega para reordenar. O botão de fechar o teclado fica sempre à direita.</string>

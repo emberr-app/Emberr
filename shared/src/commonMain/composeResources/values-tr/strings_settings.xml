@@ -179,7 +179,8 @@
     <string name="settings_erase_cloud_too_many_tries">Çok fazla deneme. Biraz bekleyip yeniden deneyin.</string>
     <string name="settings_erase_cloud_signed_out">Emberr Cloud oturumunuz kapatıldı. Hiçbir şey silinmedi.</string>
     <string name="settings_erase_cloud_something_went_wrong">Bir sorun oluştu. Hiçbir şey silinmedi.</string>
-    <string name="settings_erase_cloud_server_unreachable">Sunucuya ulaşılamıyor: %1$s. Hiçbir şey silinmedi.</string>
+    <string name="settings_erase_cloud_address_unreachable">Sunucuya ulaşılamıyor: %1$s. Hiçbir şey silinmedi.</string>
+    <string name="settings_erase_cloud_unreachable">Emberr Cloud'a ulaşılamıyor. Hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
 
     <string name="settings_theme_mode">Mod</string>
     <string name="settings_theme_mode_system">Sistem</string>
@@ -231,6 +232,7 @@
     <string name="settings_about_open_source_licenses">Açık kaynak lisansları</string>
     <string name="settings_about_third_party_services">Üçüncü taraf hizmetler</string>
     <string name="settings_about_tagline">Açık kaynaklı, çevrimdışı öncelikli not ve verimlilik uygulaması</string>
+    <string name="settings_about_cloud_unlocked">Emberr Cloud bu cihazda açık.</string>
     <string name="settings_about_copyright">Telif hakkı © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0 lisansı altındadır. Hiçbir garanti olmadan sunulur.</string>
     <string name="settings_footer_support_us">Bizi destekleyin</string>

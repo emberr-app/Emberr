@@ -1,3 +1,4 @@
+// The app's root screen: its navigation, bottom bar and the screens they open.
 package com.emberr.presentation
 
 import androidx.compose.animation.*
@@ -35,10 +36,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.emberr.domain.backup.manual.BackupContentChoice
+import com.emberr.domain.cloud.CloudAvailability
 import com.emberr.domain.util.eventbus.AiEventBus
 import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.domain.util.system.appVersionName
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
@@ -112,6 +113,7 @@ val LocalDocumentPicker = staticCompositionLocalOf<(onPathSelected: (String) -> 
 val LocalFileOpener = staticCompositionLocalOf<(filePath: String, mimeType: String) -> Unit> { { _, _ -> } }
 val LocalNoteOpener = staticCompositionLocalOf<((noteId: String) -> Unit)?> { null }
 
+/** Shows the whole app: onboarding or the screens, with the bottom bar, AI chat and dialogs above them. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun EmberrApp(
@@ -140,12 +142,14 @@ fun EmberrApp(
 
     ContactImportResultToasts()
 
+    // Uses the plain fade instead of blur while that top bar style is chosen.
     LaunchedEffect(settingsManager) {
         settingsManager.topBarFadeStyleFlow.collect { styleName ->
             isBlurFallbackForced.value = styleName == TopBarFadeStyle.FALLBACK.name
         }
     }
 
+    // Opens the screen a tapped widget asked for.
     LaunchedEffect(Unit) {
         com.emberr.domain.util.eventbus.WidgetNavigationBus.requestedRoutes.collect { requestedRoute ->
             com.emberr.domain.util.eventbus.WidgetNavigationBus.consumeRequestedRoute()
@@ -185,6 +189,7 @@ fun EmberrApp(
     val voiceTaskViewModel: VoiceTaskViewModel = koinViewModel()
     val voiceTaskSessionState by voiceTaskViewModel.sessionState.collectAsState()
     val defaultVoiceTaskText = stringResource(Res.string.voice_default_task_text)
+    // Gives voice tasks their default text in the current language.
     LaunchedEffect(defaultVoiceTaskText) { voiceTaskViewModel.setDefaultTaskText(defaultVoiceTaskText) }
     var isVoiceTaskDialogOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -195,6 +200,7 @@ fun EmberrApp(
     val hasMicPermission = micPermissionCoordinator.isGranted(AppPermission.Microphone)
     var isMicPermissionPending by remember { mutableStateOf(false) }
 
+    // Starts listening once the microphone permission that was asked for is granted.
     LaunchedEffect(hasMicPermission) {
         if (isMicPermissionPending && hasMicPermission) {
             isMicPermissionPending = false
@@ -238,6 +244,7 @@ fun EmberrApp(
         searchViewModel.onQueryChange("")
     }
 
+    // Remembers the open tab and shows the full bottom bar after moving to another screen.
     LaunchedEffect(currentRoute) {
         if (currentRoute == Screen.Daily.route || currentRoute == Screen.Home.route) {
             activeTab = currentRoute
@@ -269,6 +276,7 @@ fun EmberrApp(
     var measuredBottomBarHeight by remember { mutableStateOf<Dp?>(null) }
     val bottomBarHeightDp = measuredBottomBarHeight ?: expectedBottomBarHeight
     var suppressBottomBarEnterAnimation by remember { mutableStateOf(true) }
+    // Lets the bottom bar animate in after it was shown once.
     LaunchedEffect(isBottomBarVisible) {
         if (isBottomBarVisible) suppressBottomBarEnterAnimation = false
     }
@@ -285,6 +293,7 @@ fun EmberrApp(
     val dismissAiChat: () -> Unit = {
         showAiChatOverlay = false
         pendingAiChatClearJob?.cancel()
+        // Clears the chat shortly after it closes, once it is out of sight.
         pendingAiChatClearJob = aiChatCoroutineScope.launch {
             delay(2000.milliseconds)
             ragViewModel.clearChat()
@@ -317,6 +326,7 @@ fun EmberrApp(
         }
     }
 
+    // Closes and clears the AI chat when AI features are turned off.
     LaunchedEffect(isAiDisabled) {
         if (isAiDisabled) {
             showAiChatOverlay = false
@@ -330,9 +340,11 @@ fun EmberrApp(
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
         val statusBarInsetTopPx = WindowInsets.statusBars.getTop(density)
+        // Marks the status bar height as known once the system reports it.
         LaunchedEffect(statusBarInsetTopPx) {
             if (statusBarInsetTopPx > 0) isStatusBarInsetReady = true
         }
+        // Stops waiting for the status bar height on phones that report none.
         LaunchedEffect(Unit) {
             delay(500.milliseconds)
             isStatusBarInsetReady = true
@@ -353,6 +365,7 @@ fun EmberrApp(
             var hasSplashFinished by remember { mutableStateOf(false) }
             var hasFirstFrameRendered by remember { mutableStateOf(false) }
 
+            // Waits for the first frame before the splash may fade out.
             LaunchedEffect(Unit) {
                 withFrameNanos { }
                 hasFirstFrameRendered = true
@@ -434,6 +447,7 @@ fun EmberrApp(
         val shareSpaces by spaceViewModel.spaces.collectAsState()
         val shareActiveSpaceId by spaceViewModel.activeSpaceId.collectAsState()
 
+        // Opens the note that shared content was added to.
         LaunchedEffect(shareNavigateToNoteId) {
             shareNavigateToNoteId?.let { id ->
                 navController.navigate(Screen.Note.createRoute(id))
@@ -721,9 +735,12 @@ fun EmberrApp(
                                     noteId = routedNoteId,
                                     onNavigateBack = leaveNote
                                 )
-                                NoteKind.PERSON -> LaunchedEffect(routedNoteId) {
-                                    leaveNote()
-                                    openedPersonNoteId = routedNoteId
+                                NoteKind.PERSON -> {
+                                    // Leaves the note screen and opens the person instead.
+                                    LaunchedEffect(routedNoteId) {
+                                        leaveNote()
+                                        openedPersonNoteId = routedNoteId
+                                    }
                                 }
                                 NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
                                     noteId = routedNoteId,
@@ -819,6 +836,7 @@ fun EmberrApp(
                                 onOpenSourceNote = { task ->
                                     val noteId = task.taskNoteId
                                     if (noteId != null && task.taskSource == com.emberr.data.local.room.entity.TaskSource.DAILY) {
+                                        // Finds the day of the daily note and opens that day.
                                         sourceNoteScope.launch {
                                             val dailyDateString = runCatching { noteRepository.getNoteById(noteId)?.dateString }.getOrNull()
                                             if (dailyDateString != null) {
@@ -1227,11 +1245,13 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            if (isDebugBuild) {
+                            val isCloudAvailable by koinInject<CloudAvailability>().isAvailable.collectAsState()
+                            if (isCloudAvailable) {
                                 com.emberr.presentation.settings.sync.cloud.CloudAccountScreen(
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             } else {
+                                // Sends the user back to Settings while Emberr Cloud is hidden.
                                 LaunchedEffect(Unit) {
                                     navController.navigate(Screen.Settings.route) {
                                         popUpTo(Screen.EmberrCloud.route) { inclusive = true }
@@ -1406,9 +1426,11 @@ fun EmberrApp(
                                 )
                             }
                         ) {
+                            // Clears the chat after the AI screen closes.
                             DisposableEffect(Unit) {
                                 onDispose {
                                     pendingAiChatClearJob?.cancel()
+                                    // Waits for the closing animation to end before clearing the chat.
                                     pendingAiChatClearJob = aiChatCoroutineScope.launch {
                                         delay(2000.milliseconds)
                                         ragViewModel.clearChat()

@@ -129,7 +129,9 @@
     <string name="cloud_error_update_required">Actualiza Emberr para usar Emberr Cloud.</string>
     <string name="cloud_error_device_already_signed_out">Ese dispositivo ya había cerrado sesión.</string>
     <string name="cloud_error_email_already_used">Otra cuenta ya usa este correo.</string>
-    <string name="cloud_error_server_unreachable">No se puede conectar con el servidor en %1$s.</string>
+    <string name="cloud_error_address_unreachable">No se puede conectar con el servidor en %1$s.</string>
+    <string name="cloud_error_cloud_unreachable">No se puede conectar con Emberr Cloud. Revisa tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="cloud_error_invite_only">Por ahora, Emberr Cloud es solo por invitación. Usa el correo que recibió la invitación o inicia sesión si ya tienes una cuenta.</string>
     <string name="cloud_error_invalid_recovery_words">Esas palabras no son una clave de recuperación válida. Asegúrate de que sean 24 palabras y revisa cómo está escrita cada una.</string>
     <string name="cloud_error_recovery_words_other_account">Estas palabras pertenecen a otra cuenta.</string>
     <string name="cloud_account_deleted_notes_not_cleared">Tu cuenta se eliminó, pero no se pudieron borrar las notas de este dispositivo.</string>
