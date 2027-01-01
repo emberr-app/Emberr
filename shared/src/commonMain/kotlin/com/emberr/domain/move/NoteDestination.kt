@@ -4,6 +4,7 @@ package com.emberr.domain.move
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.domain.folder.shownFolderId
 
 /** One place a note can go: a space's top level when folderId and noteId are null, a folder, or a note it becomes a page inside when noteId is set. */
 data class NoteDestination(
@@ -38,18 +39,20 @@ data class NoteDestinationChoices(
 /** The choices while no note is loaded: nowhere to move or copy it. */
 val NO_NOTE_DESTINATION_CHOICES = NoteDestinationChoices(emptyList(), currentDestination = null, emptyList())
 
-/** Lists the space's top level, then its live folders sorted by name with their notes after their subfolders and pages after their note; notes in leftOutNoteIds and the pages inside them are skipped. */
+/** Lists the space's top level, then its live folders sorted by name with their notes after their subfolders and pages after their note; what sits in a deleted folder is listed at the top level, and notes in leftOutNoteIds and the pages inside them are skipped. */
 fun destinationsInSpace(
     space: SpaceEntity,
     folders: List<FolderEntity>,
     notes: List<NoteTarget> = emptyList(),
     leftOutNoteIds: Set<String> = emptySet()
 ): List<NoteDestination> {
-    val foldersByParentId = folders
-        .filter { folder -> folder.spaceId == space.spaceId && !folder.isDeleted }
-        .groupBy { folder -> folder.parentFolderId }
+    val foldersInSpace = folders.filter { folder -> folder.spaceId == space.spaceId && !folder.isDeleted }
+    val liveFolderIds = foldersInSpace.map { folder -> folder.folderId }.toSet()
+    val foldersByParentId = foldersInSpace.groupBy { folder -> shownFolderId(folder.parentFolderId, liveFolderIds) }
     val notesInSpace = notes.filter { note -> note.spaceId == space.spaceId && note.noteId !in leftOutNoteIds }
-    val notesByFolderId = notesInSpace.filter { note -> note.parentNoteId == null }.groupBy { note -> note.folderId }
+    val notesByFolderId = notesInSpace
+        .filter { note -> note.parentNoteId == null }
+        .groupBy { note -> shownFolderId(note.folderId, liveFolderIds) }
     val pagesByParentNoteId = notesInSpace.filter { note -> note.parentNoteId != null }.groupBy { note -> note.parentNoteId }
     val addedNoteIds = HashSet<String>()
     val destinations = mutableListOf(
@@ -77,10 +80,16 @@ fun destinationsInSpace(
     return destinations
 }
 
-/** Finds the folder or top level every one of the notes already sits in, or null when they sit in different folders. */
+/** Finds the listed folder with this id, or the top level when the folder is deleted or missing; null while nothing is listed. */
+fun List<NoteDestination>.placeOfFolder(folderId: String?): NoteDestination? {
+    val listedFolder = firstOrNull { destination -> destination.folderId != null && destination.folderId == folderId }
+    if (listedFolder != null) return listedFolder
+    return firstOrNull { destination -> destination.isSpaceTopLevel }
+}
+
+/** Finds the folder or top level every one of the notes is shown in, or null when they are shown in different ones. */
 fun List<NoteDestination>.currentPlaceOf(notes: Collection<NoteMetadataEntity>): NoteDestination? {
-    if (notes.isEmpty()) return null
-    val folderId = notes.first().folderId
-    if (notes.any { note -> note.folderId != folderId }) return null
-    return firstOrNull { destination -> destination.noteId == null && destination.folderId == folderId }
+    val savedFolderIds = notes.map { note -> note.folderId }.distinct()
+    val places = savedFolderIds.map { folderId -> placeOfFolder(folderId) }.distinct()
+    return places.singleOrNull()
 }

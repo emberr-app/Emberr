@@ -17,6 +17,9 @@ import com.emberr.domain.database.RepeatingTemplateSchedule
 import com.emberr.domain.database.localNow
 import com.emberr.domain.database.millisecondsUntil
 import com.emberr.domain.duplicate.NoteDuplicator
+import com.emberr.domain.folder.liveFolderIdsBySpace
+import com.emberr.domain.folder.shownFolderId
+import com.emberr.domain.folder.shownParentFolderId
 import com.emberr.domain.media.LocalMediaGarbageCollector
 import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.move.NotePlaces
@@ -36,6 +39,7 @@ import com.emberr.domain.template.DefaultTemplateSeeder
 import com.emberr.domain.template.TemplatePlaceholderValuesProvider
 import com.emberr.domain.template.withTemplatePlaceholdersFilled
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.text.INBOX_NOTE_TITLE
 import com.emberr.presentation.shared.components.text.couldNotMoveToTrashMessage
 import com.emberr.presentation.shared.components.text.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
@@ -206,19 +210,22 @@ class HomeViewModel(
         settingsManager.saveExpandedFolderIdsJson(expandedFolderJson.encodeToString(_expandedFolderIds.value))
     }
 
+    /** The folder a row is shown in, where null is the top level. */
     private data class RowParent(val parentFolderId: String?)
 
-    private suspend fun findRowParent(rowKey: String): RowParent? = when {
-        HomeItemKey.isFolder(rowKey) ->
-            _allFolders.value
-                .find { it.folderId == HomeItemKey.folderIdOf(rowKey) }
-                ?.let { RowParent(it.parentFolderId) }
-
-        HomeItemKey.isNote(rowKey) ->
-            repository.getNoteById(HomeItemKey.noteIdOf(rowKey))
-                ?.let { RowParent(it.folderId) }
-
-        else -> null
+    /** Finds the folder a row is shown in, never a deleted one, or null when the row is gone. */
+    private suspend fun findRowParent(rowKey: String): RowParent? {
+        val folders = _allFolders.value
+        val liveFolderIdsPerSpace = liveFolderIdsBySpace(folders)
+        if (HomeItemKey.isFolder(rowKey)) {
+            val folder = folders.find { it.folderId == HomeItemKey.folderIdOf(rowKey) } ?: return null
+            return RowParent(folder.shownParentFolderId(liveFolderIdsPerSpace))
+        }
+        if (HomeItemKey.isNote(rowKey)) {
+            val note = repository.getNoteById(HomeItemKey.noteIdOf(rowKey)) ?: return null
+            return RowParent(note.shownFolderId(liveFolderIdsPerSpace))
+        }
+        return null
     }
 
     /** Tells whether the candidate is the ancestor folder itself or sits anywhere inside it; stops on a parent loop from bad synced data. */
@@ -355,7 +362,7 @@ class HomeViewModel(
 
     val recentNotes = repository.getAllLinkableNotes()
         .map { notes ->
-            notes.filter { !it.title.equals("Inbox", ignoreCase = true) }
+            notes.filter { !it.title.equals(INBOX_NOTE_TITLE, ignoreCase = true) }
                 .sortedByDescending { it.updatedAt }.take(MAXIMUM_RECENT_NOTES_SHOWN)
         }
         .marksHomeListLoaded(HomeList.RECENTS)
@@ -394,14 +401,16 @@ class HomeViewModel(
         favoriteNoteOrderStore.saveOrder(reordered)
     }
 
+    /** The open space's live folders, sorted and grouped by the folder they are shown in, with the top level under null. */
     val foldersByParent: StateFlow<Map<String?, List<FolderEntity>>> =
         combine(
             _allFolders,
             sortType,
             sortOrder
-        ) { all: List<FolderEntity>, type: SortType, order: SortOrder ->
-            applyFolderSort(all.filter { !it.isDeleted }, type, order)
-                .groupBy { it.parentFolderId }
+        ) { allFolders: List<FolderEntity>, type: SortType, order: SortOrder ->
+            val liveFolderIdsPerSpace = liveFolderIdsBySpace(allFolders)
+            applyFolderSort(allFolders, type, order)
+                .groupBy { folder -> folder.shownParentFolderId(liveFolderIdsPerSpace) }
         }.stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -414,7 +423,7 @@ class HomeViewModel(
         sortType,
         sortOrder
     ) { noteList, query, activeSortType, activeSortOrder ->
-        val visibleNotes = noteList.filter { !it.title.equals("Inbox", ignoreCase = true) }
+        val visibleNotes = noteList.filter { !it.title.equals(INBOX_NOTE_TITLE, ignoreCase = true) }
         val folderFiltered = if (query.isNotBlank()) visibleNotes else visibleNotes.filter { it.folderId == _selectedFolderId.value }
 
         val finalFilteredList = if (query.isBlank()) {
@@ -463,15 +472,25 @@ class HomeViewModel(
     }.flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    // All non-trashed notes grouped by folderId, sorted per the active sort setting.
-    // Root notes live under the null key. Drives the desktop sidebar tree.
+    /** The ids of every space's live folders, updating only when a folder is added, deleted or restored. */
+    private val liveFolderIdsPerSpaceFlow: Flow<Map<String, Set<String>>> =
+        repository.observeFoldersInEverySpace()
+            .map { folders -> liveFolderIdsBySpace(folders) }
+            .distinctUntilChanged()
+
+    /** The open space's notes except favorites and the Inbox, sorted and grouped by the folder they are shown in; null is the top level. */
     val notesByFolder: StateFlow<Map<String?, List<NoteMetadataEntity>>> =
-        combine(repository.getAllNotes(), sortType, sortOrder) { allNotes, type, order ->
+        combine(
+            repository.getAllNotes(),
+            liveFolderIdsPerSpaceFlow,
+            sortType,
+            sortOrder
+        ) { allNotes, liveFolderIdsPerSpace, type, order ->
             applyNoteSort(
-                allNotes.filter { !it.isFavorite && !it.title.equals("Inbox", ignoreCase = true) },
+                allNotes.filter { !it.isFavorite && !it.title.equals(INBOX_NOTE_TITLE, ignoreCase = true) },
                 type,
                 order
-            ).groupBy { it.folderId }
+            ).groupBy { note -> note.shownFolderId(liveFolderIdsPerSpace) }
         }.flowOn(Dispatchers.IO)
             .marksHomeListLoaded(HomeList.NOTES)
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())

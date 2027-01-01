@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 private const val UNTITLED_NOTE_TITLE = "Untitled"
-private const val INBOX_NOTE_TITLE = "Inbox"
+const val INBOX_NOTE_TITLE = "Inbox"
 const val OTHERS_FOLDER_NAME = "Others"
 const val NEW_CHAT_TITLE = "New Chat"
 const val CANVAS_GROUP_DEFAULT_TITLE = "Group"

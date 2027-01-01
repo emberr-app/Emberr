@@ -49,7 +49,7 @@ class NoteDestinationLister(
     /** Watches where a note in spaceId and folderId can move to inside its space and be copied to in the others; a page inside a note sits in none of the folders. */
     private fun observeChoicesFor(spaceId: String, folderId: String?, isInsideNote: Boolean): Flow<NoteDestinationChoices> =
         combine(observeDestinationsIn(spaceId), observeDestinationsOutside(spaceId)) { moveDestinations, otherSpaceDestinations ->
-            val currentDestination = if (isInsideNote) null else moveDestinations.firstOrNull { destination -> destination.folderId == folderId }
+            val currentDestination = if (isInsideNote) null else moveDestinations.placeOfFolder(folderId)
             NoteDestinationChoices(
                 moveDestinations = moveDestinations,
                 currentDestination = currentDestination,
