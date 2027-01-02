@@ -1,3 +1,4 @@
+// Shows short messages at the bottom of a desktop window.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.AnimatedVisibility
@@ -23,16 +24,27 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
+private val SHORT_MESSAGE_TIME = 2.seconds
+private val LONG_MESSAGE_TIME = 4.seconds
+
+/** Fades the current message in, and out again once its time is over. */
 @Composable
 fun DesktopToastHost() {
     val toast by DesktopToastBus.currentToast.collectAsState()
     var isShowing by remember { mutableStateOf(false) }
+    var shownMessage by remember { mutableStateOf("") }
 
+    // Shows each message for its time, then removes it everywhere.
     LaunchedEffect(toast) {
-        val shownToast = toast ?: return@LaunchedEffect
+        val currentToast = toast
+        if (currentToast == null) {
+            isShowing = false
+            return@LaunchedEffect
+        }
+        shownMessage = currentToast.message
         isShowing = true
-        delay(if (shownToast.staysLonger) 4.seconds else 2.seconds)
-        isShowing = false
+        delay(if (currentToast.staysLonger) LONG_MESSAGE_TIME else SHORT_MESSAGE_TIME)
+        DesktopToastBus.forget(currentToast)
     }
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
@@ -43,7 +55,7 @@ fun DesktopToastHost() {
             modifier = Modifier.padding(bottom = 32.dp)
         ) {
             Text(
-                text = toast?.message.orEmpty(),
+                text = shownMessage,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 modifier = Modifier
