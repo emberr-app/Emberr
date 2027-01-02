@@ -146,6 +146,7 @@
     <string name="cloud_sync_busy">另一个同步正在进行，请稍后再试。</string>
     <string name="cloud_sync_update_required">请更新 Emberr 以继续与 Emberr Cloud 同步。</string>
     <string name="cloud_sync_other_method_on">已开启另一种同步方式。请断开自托管或解除局域网同步配对，以继续使用 Emberr Cloud。</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud 只同步你账户中的数据，不同步此设备上的数据。</string>
     <string name="cloud_disconnect_self_host_first">请先断开自托管，再使用 Emberr Cloud。</string>
     <string name="cloud_unpair_lan_sync_first">请先解除局域网同步配对，再使用 Emberr Cloud。</string>
 </resources>

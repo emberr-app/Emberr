@@ -287,7 +287,7 @@ abstract class BaseEditorViewModel(
     bookTitleSource: BookTitleSource,
     peopleRepository: PeopleRepository,
     protected val newItemDefaultsRepository: NewItemDefaultsRepository
-) : ViewModel() {
+) : ViewModel(), UnsavedWorkHolder {
 
     // AI event bus
     init {
@@ -316,7 +316,7 @@ abstract class BaseEditorViewModel(
                 try {
                     performIndexing()
                     lastIndexedContentHash = currentHash
-                    isAiIndexDirty = false
+                    hasEditsSinceLastIndexing = false
                     AiEventBus.notifyIndexComplete()
                 } catch (_: Exception) {
                     // Handle error
@@ -532,11 +532,11 @@ abstract class BaseEditorViewModel(
         }
     }
 
-    protected var isAiIndexDirty = false
+    protected var hasEditsSinceLastIndexing = false
 
     /** Saves one second after the last edit; the next save is stored before the old one is cancelled, so a waiting refresh always sees it. */
     open fun scheduleAutosave() {
-        isAiIndexDirty = true
+        hasEditsSinceLastIndexing = true
 
         val replacedAutosaveJob = autosaveJob
         // Waits for a pause in typing, then saves
@@ -552,6 +552,15 @@ abstract class BaseEditorViewModel(
             autosaveJob?.cancel()
             performSave()
         }
+    }
+
+    /** Writes the table rows and then the page; an edited page that could not be stored counts as unsaved. */
+    override suspend fun saveUnsavedWork(): Boolean {
+        if (isDiscarded) return true
+        val areTableRowsSaved = databaseBlockEditor.finishWritesAndReport()
+        autosaveJob?.cancel()
+        val isPageSaved = performSave() || !hasEditsSinceLastIndexing
+        return areTableRowsSaved && isPageSaved
     }
 
     private var isDiscarded = false

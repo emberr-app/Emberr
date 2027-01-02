@@ -149,6 +149,7 @@
     <string name="cloud_sync_busy">Başka bir eşitleme çalışıyor. Birazdan yeniden deneyin.</string>
     <string name="cloud_sync_update_required">Emberr Cloud ile eşitlemeye devam etmek için Emberr'ı güncelleyin.</string>
     <string name="cloud_sync_other_method_on">Başka bir eşitleme yöntemi açık. Emberr Cloud'u kullanmaya devam etmek için Kendi sunucunuz bağlantısını kesin veya LAN eşitleme eşlemesini kaldırın.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud bu cihazdaki verileri değil, yalnızca hesabınızdaki verileri eşitler.</string>
     <string name="cloud_disconnect_self_host_first">Emberr Cloud'u kullanmak için Kendi sunucunuz bağlantısını kesin.</string>
     <string name="cloud_unpair_lan_sync_first">Emberr Cloud'u kullanmak için LAN eşitleme eşlemesini kaldırın.</string>
 </resources>

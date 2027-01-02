@@ -1,6 +1,6 @@
+// Draws a note as a PDF on desktop.
 package com.emberr.domain.util.export
 
-import com.emberr.core.desktop.DesktopAppStorage
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -25,8 +25,9 @@ import java.awt.Color
 import java.io.File
 import kotlin.text.ifEmpty
 
+/** Writes the note as a PDF into the file, taking its images from the media folder. */
 @Throws(Exception::class)
-fun generateDesktopPdf(file: File, title: String, blocks: List<NoteBlock>) {
+fun generateDesktopPdf(file: File, title: String, blocks: List<NoteBlock>, mediaDirectory: File) {
     val document = PDDocument()
     document.use { document ->
         var page = PDPage()
@@ -212,7 +213,7 @@ fun generateDesktopPdf(file: File, title: String, blocks: List<NoteBlock>) {
                     val imgFile = if (cleanPath.contains("/") || cleanPath.contains("\\")) {
                         File(cleanPath)
                     } else {
-                        File(DesktopAppStorage.mediaDirectory, cleanPath)
+                        File(mediaDirectory, cleanPath)
                     }
 
                     if (imgFile.exists()) {

@@ -8,6 +8,7 @@ import com.emberr.data.local.room.entity.DEFAULT_SPACE_NAME
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.ai.chat.ChatSessionRepository
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.sync.AutoSyncTrigger
 import kotlinx.coroutines.flow.Flow
@@ -15,27 +16,31 @@ import java.util.UUID
 
 private const val SHORT_SPACE_ID_LENGTH = 8
 
+/** Keeps the list of spaces and which one is active. */
 class SpaceRepository(
     private val spaceDao: SpaceDao,
     private val activeSpaceStore: ActiveSpaceStore,
     private val noteRepository: NoteRepository,
-    private val chatSessionRepository: ChatSessionRepository
+    private val chatSessionRepository: ChatSessionRepository,
+    private val dataSide: DataSide
 ) {
 
     fun observeSpaces(): Flow<List<SpaceEntity>> = spaceDao.getAllSpaces()
 
     suspend fun getSpace(spaceId: String): SpaceEntity? = spaceDao.getSpaceById(spaceId)
 
+    /** Makes sure there is a space and that the active one exists; the account's first space is a placeholder any real one replaces. */
     suspend fun prepareSpacesForLaunch() {
         val existingSpaces = spaceDao.getAllSpacesOnce()
         if (existingSpaces.isEmpty()) {
             val now = System.currentTimeMillis()
+            val isPlaceholder = dataSide == DataSide.CLOUD_ACCOUNT
             spaceDao.insertOrUpdateSpace(
                 SpaceEntity(
                     spaceId = DEFAULT_SPACE_ID,
                     displayName = DEFAULT_SPACE_NAME,
                     createdAt = now,
-                    updatedAt = now
+                    updatedAt = if (isPlaceholder) PLACEHOLDER_SPACE_UPDATED_AT else now
                 )
             )
             activeSpaceStore.setActiveSpace(DEFAULT_SPACE_ID)

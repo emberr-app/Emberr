@@ -18,6 +18,9 @@ import com.emberr.domain.template.TemplatePlaceholderValuesProvider
 import com.emberr.domain.template.templatePlaceholderValuesNow
 import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.data.local.room.AppDatabase
+import com.emberr.domain.dataside.DataSide
+import com.emberr.domain.dataside.SyncMethodRule
+import com.emberr.domain.dataside.SyncMethodRuleForSharedData
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BookmarkBlockDao
 import com.emberr.data.local.room.dao.MovieBlockDao
@@ -85,6 +88,10 @@ import org.koin.dsl.module
 import kotlin.time.Duration.Companion.milliseconds
 
 val androidModule = module {
+
+    // The set of data that is open
+    single { DataSide.ON_THIS_DEVICE }
+    single<SyncMethodRule> { SyncMethodRuleForSharedData(selfHostConnectionState = get(), syncPairingState = get()) }
 
     // Platform implementations
     single<MediaStorageHelper> { AndroidMediaStorageHelper(androidContext()) }
@@ -452,7 +459,8 @@ val androidModule = module {
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
             pluginSettingsRepository = get(),
-            newItemDefaultsRepository = get()
+            newItemDefaultsRepository = get(),
+            syncMethodRule = get()
         )
     }
     single<com.emberr.domain.sync.LanSyncServerController> {

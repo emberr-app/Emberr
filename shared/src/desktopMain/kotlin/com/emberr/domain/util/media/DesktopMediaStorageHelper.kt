@@ -1,6 +1,6 @@
+// Saves, finds and deletes media files on desktop.
 package com.emberr.domain.util.media
 
-import com.emberr.core.desktop.DesktopAppStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okio.Source
@@ -8,12 +8,14 @@ import java.io.File
 import java.nio.file.Files
 import java.util.UUID
 
-class DesktopMediaStorageHelper : MediaStorageHelper {
+/** Stores the media files of one set of data in its media folder. */
+class DesktopMediaStorageHelper(private val mediaDirectory: File) : MediaStorageHelper {
 
-    private val mediaStorageDir = DesktopAppStorage.mediaDirectory.apply {
-        mkdirs()
+    init {
+        mediaDirectory.mkdirs()
     }
 
+    /** Copies a picked file into the media folder under a new name, or returns null when that fails. */
     override suspend fun copyUriToInternalStorage(uriString: String): MediaInfo? = withContext(Dispatchers.IO) {
         try {
             val sourceFile = File(uriString)
@@ -24,11 +26,11 @@ class DesktopMediaStorageHelper : MediaStorageHelper {
             val size = sourceFile.length()
 
             val localFileName = "media_${UUID.randomUUID()}${if (extension.isNotEmpty()) ".$extension" else ""}"
-            val destFile = File(mediaStorageDir, localFileName)
+            val destinationFile = File(mediaDirectory, localFileName)
 
-            sourceFile.copyTo(destFile, overwrite = true)
+            sourceFile.copyTo(destinationFile, overwrite = true)
 
-            val mimeType = Files.probeContentType(destFile.toPath()) ?: "application/octet-stream"
+            val mimeType = Files.probeContentType(destinationFile.toPath()) ?: "application/octet-stream"
 
             MediaInfo(
                 localFileName = localFileName,
@@ -42,18 +44,19 @@ class DesktopMediaStorageHelper : MediaStorageHelper {
         }
     }
 
+    /** Saves these bytes as a new media file, or returns null when that fails. */
     override suspend fun saveBytesToInternalStorage(bytes: ByteArray, extension: String, mimeType: String): MediaInfo? =
         withContext(Dispatchers.IO) {
             try {
                 val localFileName = "media_${UUID.randomUUID()}${if (extension.isNotEmpty()) ".$extension" else ""}"
-                val destFile = File(mediaStorageDir, localFileName)
-                destFile.writeBytes(bytes)
+                val destinationFile = File(mediaDirectory, localFileName)
+                destinationFile.writeBytes(bytes)
 
                 MediaInfo(
                     localFileName = localFileName,
                     originalName = localFileName,
                     mimeType = mimeType,
-                    sizeBytes = destFile.length()
+                    sizeBytes = destinationFile.length()
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -61,6 +64,7 @@ class DesktopMediaStorageHelper : MediaStorageHelper {
             }
         }
 
+    /** Saves a stream as a new media file, and leaves no half-written file when that fails. */
     override suspend fun saveStreamToInternalStorage(
         openSource: () -> Source,
         extension: String,
@@ -69,31 +73,33 @@ class DesktopMediaStorageHelper : MediaStorageHelper {
     ): MediaInfo? =
         withContext(Dispatchers.IO) {
             val localFileName = "media_${UUID.randomUUID()}${if (extension.isNotEmpty()) ".$extension" else ""}"
-            val destFile = File(mediaStorageDir, localFileName)
+            val destinationFile = File(mediaDirectory, localFileName)
             try {
-                copySourceIntoFile(openSource, destFile, onBytesCopied)
+                copySourceIntoFile(openSource, destinationFile, onBytesCopied)
 
                 MediaInfo(
                     localFileName = localFileName,
                     originalName = localFileName,
                     mimeType = mimeType,
-                    sizeBytes = destFile.length()
+                    sizeBytes = destinationFile.length()
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
-                destFile.delete()
+                destinationFile.delete()
                 null
             }
         }
 
+    /** The full path of a media file, whether or not it exists. */
     override fun getAbsoluteMediaPath(fileName: String): String {
         // Clean any accidental slashes from the DB string to prevent duplicate "media/" paths
         val cleanName = mediaFileNameOnly(fileName)
-        return File(mediaStorageDir, cleanName).absolutePath
+        return File(mediaDirectory, cleanName).absolutePath
     }
 
+    /** The names of all files in the media folder. */
     override fun listAllMediaFileNames(): List<String> {
-        return mediaStorageDir.listFiles()?.mapNotNull { if (it.isFile) it.name else null } ?: emptyList()
+        return mediaDirectory.listFiles()?.mapNotNull { if (it.isFile) it.name else null } ?: emptyList()
     }
 
     override suspend fun deleteMediaFile(fileName: String) {

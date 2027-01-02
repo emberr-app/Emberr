@@ -1,12 +1,14 @@
 // Sets and cancels reminder timers on desktop.
 package com.emberr.domain.reminders
 
+import com.emberr.core.coroutines.stopAndWait
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
@@ -27,11 +29,15 @@ class DesktopReminderScheduler(
         val delay = timestamp - System.currentTimeMillis()
         if (delay <= 0) return
 
-        val task = scheduler.schedule({
-            activeTasks.remove(reminderId)
-            // Shows the notification off the timer thread, so other reminders ring on time.
-            reminderScope.launch { ringReminder(notification) }
-        }, delay, TimeUnit.MILLISECONDS)
+        val task = try {
+            scheduler.schedule({
+                activeTasks.remove(reminderId)
+                // Shows the notification off the timer thread, so other reminders ring on time.
+                reminderScope.launch { ringReminder(notification) }
+            }, delay, TimeUnit.MILLISECONDS)
+        } catch (_: RejectedExecutionException) {
+            return
+        }
 
         activeTasks[reminderId] = task
     }
@@ -40,6 +46,13 @@ class DesktopReminderScheduler(
     override fun cancel(reminderId: String) {
         activeTasks[reminderId]?.cancel(false)
         activeTasks.remove(reminderId)
+    }
+
+    /** Stops every timer and every reminder that is about to show, and sets no timer after that. */
+    suspend fun stopForGood() {
+        scheduler.shutdownNow()
+        activeTasks.clear()
+        reminderScope.stopAndWait()
     }
 
     /** Shows the reminder, unless it was snoozed and is no longer due. */

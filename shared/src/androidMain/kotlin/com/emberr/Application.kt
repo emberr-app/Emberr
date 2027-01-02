@@ -51,7 +51,7 @@ class EmberrApplication : Application() {
         startKoin {
             androidContext(this@EmberrApplication)
             workManagerFactory()
-            modules(sharedModule, androidModule)
+            modules(sharedModule(), androidModule)
         }
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

@@ -1,6 +1,7 @@
 // Syncs notes, lists and media with the user's own WebDAV server.
 package com.emberr.domain.selfhost.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BlockMergeBaseDao
@@ -42,8 +43,8 @@ import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.calendar.mergeCalendarEventSyncPayloads
 import com.emberr.domain.canvas.CanvasRepository
-import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.credentials.CredentialVault
+import com.emberr.domain.dataside.SyncMethodRule
 import com.emberr.domain.model.BookmarkCategoryOrderBySpace
 import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.FavoriteNoteOrderBySpace
@@ -104,6 +105,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -180,7 +182,8 @@ class SelfHostSyncEngine(
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
     private val pluginSettingsRepository: PluginSettingsRepository,
-    private val newItemDefaultsRepository: NewItemDefaultsRepository
+    private val newItemDefaultsRepository: NewItemDefaultsRepository,
+    private val syncMethodRule: SyncMethodRule
 ) {
 
     private val database by lazyDatabase
@@ -332,9 +335,16 @@ class SelfHostSyncEngine(
         isPausedUntilAppRestart = false
     }
 
+    /** Stops the running sync passes without waiting for them. */
     fun stopRunningSync() {
         SelfHostSyncLog.d("Stopping every running sync pass")
         syncPassScope.coroutineContext.cancelChildren()
+    }
+
+    /** Stops the sync passes and single file downloads, waits until they have stopped, and lets no other one start. */
+    suspend fun stopForGood() {
+        syncPassScope.stopAndWait()
+        mediaRetryScope.stopAndWait()
     }
 
     private fun rememberProblemOf(result: SelfHostSyncResult, lastProblem: MutableStateFlow<SelfHostSyncResult?>) {
@@ -345,9 +355,10 @@ class SelfHostSyncEngine(
         }
     }
 
+    /** Runs the pass in a job the user can stop, unless this data may not sync with the user's server. */
     private suspend fun runAsCancellablePass(pass: suspend () -> SelfHostSyncResult): SelfHostSyncResult {
-        if (CloudSignInSignal.isSignedIn.value) {
-            SelfHostSyncLog.d("Sync pass skipped, this device is signed in to Emberr Cloud")
+        if (!syncMethodRule.lanAndSelfHostMaySync()) {
+            SelfHostSyncLog.d("Sync pass skipped, Emberr Cloud syncs this data")
             return SelfHostSyncResult.NotConfigured
         }
         if (isPausedUntilAppRestart) {
@@ -364,14 +375,13 @@ class SelfHostSyncEngine(
         }
     }
 
-    // Lets UI explicitly retry one specific file on demand (e.g. a "tap to retry" affordance on a
-    // failed block) rather than only waiting for the next scheduled/foreground-polled media sync.
-    // Fire-and-forget and independent of the sync locks above, mirroring SyncRepositoryImpl's LAN
-    // equivalent, so a single retry tap can't block on or be blocked by a whole sync pass.
+    /** Downloads one missing file right away, independent of the sync locks so a tap never waits for a whole pass. */
     fun retryMediaDownload(fileName: String) {
+        if (!syncMethodRule.lanAndSelfHostMaySync()) return
         val file = File(mediaStorageHelper.getAbsoluteMediaPath(fileName))
         if (file.exists()) return
         file.parentFile?.mkdirs()
+        // Finds the file on the server and downloads it, showing its progress.
         mediaRetryScope.launch {
             MediaTransferStatusBus.markStarted(fileName, MediaTransferPhase.DOWNLOADING)
             var succeeded = false

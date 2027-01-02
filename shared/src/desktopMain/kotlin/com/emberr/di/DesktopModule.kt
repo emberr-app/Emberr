@@ -1,12 +1,11 @@
 // Koin setup for the desktop app: databases, platform services and desktop-only classes.
 package com.emberr.di
 
-import com.emberr.core.desktop.DesktopAppStorage
+import com.emberr.core.desktop.dataside.DesktopDeviceServices
+import com.emberr.core.desktop.dataside.DesktopOtherSideAiCleanup
+import com.emberr.core.desktop.dataside.DesktopSideStorage
 import com.emberr.core.security.AesGcmEncryptionManager
 import com.emberr.core.security.secrets.DesktopSecretStore
-import com.emberr.core.security.secrets.PlaintextSecretBackend
-import com.emberr.core.security.secrets.SecretBackendProbe
-import com.emberr.core.security.secrets.SecretBackendSelector
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.data.local.prefs.DesktopSettingsManager
 import com.emberr.data.local.prefs.SettingsManager
@@ -39,13 +38,16 @@ import com.emberr.domain.selfhost.crypto.SecureSyncKeyStorage
 import com.emberr.domain.cloud.account.CloudAccountStorage
 import com.emberr.domain.cloud.account.DesktopCloudAccountStorage
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
+import com.emberr.domain.dataside.DataSide
+import com.emberr.domain.dataside.DataSideSwitcher
+import com.emberr.domain.dataside.OtherSideAiCleanup
+import com.emberr.domain.dataside.SyncMethodRule
+import com.emberr.domain.dataside.SyncMethodRuleForSide
 import com.emberr.domain.selfhost.sync.DesktopMeteredNetworkChecker
 import com.emberr.domain.selfhost.sync.MeteredNetworkChecker
 import com.emberr.domain.selfhost.sync.SelfHostSyncScheduler
 import com.emberr.domain.sync.SyncRepository
 import com.emberr.domain.update.AppUpdateController
-import com.emberr.domain.update.AppUpdateDownloader
-import com.emberr.domain.update.detectUpdatableInstallation
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.domain.util.voice.DesktopAudioRecorder
@@ -70,21 +72,34 @@ import com.emberr.domain.sync.discovery.DesktopDiscoveryManager
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
 import com.emberr.domain.util.time.ClockFormatProvider
 import com.emberr.database.EmberrDatabase
+import com.emberr.domain.dataside.otherSide
+import org.koin.core.module.Module
 import org.koin.dsl.module
 
-// Everything Emberr keeps on disk lives under this one folder.
-private val emberrDirectory = DesktopAppStorage.emberrDirectory
+/** Lists the desktop classes, built for one set of data. */
+fun desktopModule(
+    sideStorage: DesktopSideStorage,
+    deviceServices: DesktopDeviceServices,
+    dataSideSwitcher: DataSideSwitcher
+): Module = module {
 
-val desktopModule = module {
+    // The set of data that is open
+    single<DesktopSideStorage> { sideStorage }
+    single<DataSide> { sideStorage.side }
+    single<DataSideSwitcher> { dataSideSwitcher }
+    single<SyncMethodRule> { SyncMethodRuleForSide(sideStorage.side) }
+    single<OtherSideAiCleanup> {
+        DesktopOtherSideAiCleanup(deviceServices.storageOf(sideStorage.side.otherSide), deviceServices.sharedPreferences)
+    }
 
     // Room
     single<AppDatabase> {
         backUpDatabaseWhenAppVersionChanges(
-            databaseFile = java.io.File(emberrDirectory, "emberr_database.db"),
-            backupsDirectory = java.io.File(emberrDirectory, "database-backups"),
+            databaseFile = sideStorage.databaseFile,
+            backupsDirectory = sideStorage.databaseBackupsDirectory,
             installedVersion = appVersionName
         )
-        val builder = com.emberr.data.local.room.getDatabaseBuilder()
+        val builder = com.emberr.data.local.room.getDatabaseBuilder(sideStorage.databaseFile)
         com.emberr.data.local.room.getRoomDatabase(builder)
     }
     single<com.emberr.data.local.room.dao.SpaceDao> { get<AppDatabase>().spaceDao() }
@@ -120,35 +135,40 @@ val desktopModule = module {
     single<VoiceRecognizer> { DesktopVoiceRecognizer() }
 
     // SQLDelight
-    single { DatabaseDriverFactory().createDriver() }
+    single { DatabaseDriverFactory(sideStorage.aiIndexFile).createDriver() }
     single { EmberrDatabase(get()) }
 
     // AI
     single { LocalAiEngine(aiSettingsRepository = get()) }
     single { RagRepository(inject(), get(), get(), get(), get()) }
     single<com.emberr.domain.ai.external.SecureAiKeyStorage> {
-        com.emberr.domain.ai.external.SecureAiKeyStorage(get())
+        com.emberr.domain.ai.external.SecureAiKeyStorage(get(), sideStorage.secretNamePrefix)
     }
     single { com.emberr.domain.ai.models.LocalModelUploadManager() }
     single { com.emberr.domain.ai.models.ModelDownloadScheduler(modelDownloadManager = get()) }
     factory { RagViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 
     // Secret storage
-    single { SecretBackendProbe() }
-    single { PlaintextSecretBackend(DesktopAppStorage.emberrDirectory) }
-    single { SecretBackendSelector(probe = get(), plaintextBackend = get()) }
-    single { DesktopSecretStore(backendSelector = get(), plaintextBackend = get()) }
+    single<DesktopSecretStore> { deviceServices.secretStore }
     single<com.emberr.domain.credentials.SecureCredentialKeyStorage> {
-        com.emberr.domain.credentials.SecureCredentialKeyStorage(get(), DesktopAppStorage.emberrDirectory)
+        com.emberr.domain.credentials.SecureCredentialKeyStorage(get(), sideStorage.directory, sideStorage.secretNamePrefix)
     }
 
     // Platform implementations
-    single<SettingsManager> { DesktopSettingsManager(get()) }
+    single<SettingsManager> {
+        DesktopSettingsManager(
+            secretStore = get(),
+            sharedPreferences = deviceServices.sharedPreferences,
+            sidePreferences = deviceServices.preferencesOf(sideStorage.side)
+        )
+    }
     single { DesktopReminderNotifications(lazyReminderButtonActions = lazy { get() }) }
-    single<ReminderScheduler> { DesktopReminderScheduler(desktopReminderNotifications = get(), snoozedReminderChecker = get()) }
-    single<MediaStorageHelper> { DesktopMediaStorageHelper() }
+    single { DesktopReminderScheduler(desktopReminderNotifications = get(), snoozedReminderChecker = get()) }
+    single<ReminderScheduler> { get<DesktopReminderScheduler>() }
+    single<MediaStorageHelper> { DesktopMediaStorageHelper(sideStorage.mediaDirectory) }
     single<ImageDownloader> { DesktopImageDownloader() }
-    single<AudioRecorder> { DesktopAudioRecorder() }
+    single { DesktopAudioRecorder(sideStorage.mediaDirectory) }
+    single<AudioRecorder> { get<DesktopAudioRecorder>() }
     single<ImportFileReader> { DesktopImportFileReader() }
     single<NearbyFileReader> { DesktopNearbyFileReader() }
     single<CalendarFileReader> { DesktopCalendarFileReader() }
@@ -165,7 +185,7 @@ val desktopModule = module {
             templatePlaceholderValuesNow(usesTwentyFourHourClock = clockFormatProvider.usesTwentyFourHourClock())
         }
     }
-    single<com.emberr.domain.backup.manual.EmberrBackupFileReader> { com.emberr.domain.backup.manual.DesktopEmberrBackupFileReader() }
+    single<com.emberr.domain.backup.manual.EmberrBackupFileReader> { com.emberr.domain.backup.manual.DesktopEmberrBackupFileReader(sideStorage.mediaDirectory) }
 
     // Self-hosted WebDAV sync
     single<KeyDerivationManager> { Pbkdf2KeyDerivationManager() }
@@ -175,7 +195,7 @@ val desktopModule = module {
 
     // Emberr Cloud
     single<CloudAccountStorage> { DesktopCloudAccountStorage(get()) }
-    single { CloudSyncScheduler(cloudSyncEngine = get(), cloudAccountRepository = get(), cloudSyncPoller = get()) }
+    single { CloudSyncScheduler(cloudSyncEngine = get(), cloudAccountRepository = get(), cloudSyncPoller = get(), syncMethodRule = get()) }
 
     // Sync
     single<SyncEncryptionManager> { AesGcmEncryptionManager() }
@@ -211,10 +231,11 @@ val desktopModule = module {
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
             pluginSettingsRepository = get(),
-            newItemDefaultsRepository = get()
+            newItemDefaultsRepository = get(),
+            syncMethodRule = get()
         )
     }
-    single<com.emberr.domain.sync.LanSyncServerController> {
+    single {
         com.emberr.domain.sync.DesktopLanSyncServerController(
             settingsManager = get(),
             syncRepository = get(),
@@ -223,24 +244,19 @@ val desktopModule = module {
             pairingState = get(),
             serverAvailability = get(),
             discoveryManager = get(),
-            lastSyncState = get()
+            lastSyncState = get(),
+            mediaDirectory = sideStorage.mediaDirectory
         )
     }
+    single<com.emberr.domain.sync.LanSyncServerController> { get<com.emberr.domain.sync.DesktopLanSyncServerController>() }
     single { com.emberr.domain.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
     factory { SyncViewModel(get(), get(), get(), get(), get(), get(), lazy { get() }, lazy { get() }, get<com.emberr.domain.sync.SyncServerAvailability>().status) }
 
     // Automatic Backup
     single<BackupRescheduler> { DesktopBackupRescheduler() }
 
-    single {
-        AppUpdateController(
-            settingsManager = get(),
-            updateDownloader = AppUpdateDownloader(),
-            installation = detectUpdatableInstallation(),
-            installedVersion = appVersionName
-        )
-    }
+    single<AppUpdateController> { deviceServices.appUpdateController }
 
     // Manual export/import
-    single { DesktopManualBackupExporter(appDatabase = get(), credentialVault = get()) }
+    single { DesktopManualBackupExporter(appDatabase = get(), credentialVault = get(), mediaDirectory = sideStorage.mediaDirectory) }
 }

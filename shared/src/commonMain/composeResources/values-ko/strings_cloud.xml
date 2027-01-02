@@ -146,6 +146,7 @@
     <string name="cloud_sync_busy">다른 동기화가 진행 중이에요. 잠시 후 다시 시도하세요.</string>
     <string name="cloud_sync_update_required">Emberr Cloud와 계속 동기화하려면 Emberr를 업데이트하세요.</string>
     <string name="cloud_sync_other_method_on">다른 동기화 방식이 켜져 있어요. Emberr Cloud를 계속 사용하려면 자체 서버 연결을 해제하거나 LAN 동기화 페어링을 해제하세요.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud는 이 기기의 데이터가 아니라 계정의 데이터만 동기화해요.</string>
     <string name="cloud_disconnect_self_host_first">Emberr Cloud를 사용하려면 자체 서버 연결을 해제하세요.</string>
     <string name="cloud_unpair_lan_sync_first">Emberr Cloud를 사용하려면 LAN 동기화 페어링을 해제하세요.</string>
 </resources>

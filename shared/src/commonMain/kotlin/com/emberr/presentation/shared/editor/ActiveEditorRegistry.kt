@@ -1,3 +1,4 @@
+// Keeps track of the open editors, canvases and to-do lists, so their work can be saved from anywhere.
 package com.emberr.presentation.shared.editor
 
 import com.emberr.domain.model.NoteBlock
@@ -5,10 +6,12 @@ import com.emberr.presentation.shared.canvas.CanvasViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+/** Lets code outside an open editor reach its unsaved changes. */
 object ActiveEditorRegistry {
 
     private val activeEditors = MutableStateFlow<Set<BaseEditorViewModel>>(emptySet())
     private val activeCanvases = MutableStateFlow<Set<CanvasViewModel>>(emptySet())
+    private val otherUnsavedWorkHolders = MutableStateFlow<Set<UnsavedWorkHolder>>(emptySet())
 
     fun register(viewModel: BaseEditorViewModel) {
         activeEditors.update { it + viewModel }
@@ -24,6 +27,27 @@ object ActiveEditorRegistry {
 
     fun unregisterCanvas(viewModel: CanvasViewModel) {
         activeCanvases.update { it - viewModel }
+    }
+
+    /** Adds an open screen that saves into notes without being an editor or a canvas. */
+    fun registerUnsavedWorkHolder(holder: UnsavedWorkHolder) {
+        otherUnsavedWorkHolders.update { it + holder }
+    }
+
+    /** Forgets that screen once it is closed. */
+    fun unregisterUnsavedWorkHolder(holder: UnsavedWorkHolder) {
+        otherUnsavedWorkHolders.update { it - holder }
+    }
+
+    /** Saves the work of every open screen and says whether all of it is stored. */
+    suspend fun saveAllUnsavedWork(): Boolean {
+        val holders: List<UnsavedWorkHolder> =
+            otherUnsavedWorkHolders.value.toList() + activeCanvases.value + activeEditors.value
+        var isEverythingSaved = true
+        holders.forEach { holder ->
+            if (!holder.saveUnsavedWork()) isEverythingSaved = false
+        }
+        return isEverythingSaved
     }
 
     fun rewriteBlocksInOpenEditors(rewrite: (NoteBlock, Long) -> NoteBlock) {

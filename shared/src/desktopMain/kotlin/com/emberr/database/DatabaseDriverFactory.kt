@@ -1,19 +1,20 @@
+// Opens the AI index database on desktop.
 package com.emberr.database
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.emberr.core.desktop.DesktopAppStorage
 import com.emberr.database.EmberrDatabase
 import java.io.File
 
-class DatabaseDriverFactory {
-    fun createDriver(): SqlDriver {
-        val appDir = DesktopAppStorage.emberrDirectory
-        appDir.mkdirs()
+/** Opens the AI index in the given file. */
+class DatabaseDriverFactory(private val aiIndexFile: File) {
 
-        val dbFile = File(appDir, "emberr_ai_index.db")
-        val isNewDatabase = !dbFile.exists()
-        val driver = JdbcSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
+    /** Opens the file, creating it with its tables when it is missing. */
+    fun createDriver(): SqlDriver {
+        aiIndexFile.parentFile?.mkdirs()
+
+        val isNewDatabase = !aiIndexFile.exists()
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${aiIndexFile.absolutePath}")
 
         if (isNewDatabase) {
             EmberrDatabase.Schema.create(driver)

@@ -30,6 +30,7 @@ import emberr.shared.generated.resources.cloud_error_too_many_tries
 import emberr.shared.generated.resources.cloud_error_update_required
 import emberr.shared.generated.resources.cloud_error_wrong_email_or_password
 import emberr.shared.generated.resources.cloud_sync_busy
+import emberr.shared.generated.resources.cloud_sync_not_for_this_device
 import emberr.shared.generated.resources.cloud_sync_other_method_on
 import emberr.shared.generated.resources.cloud_sync_update_required
 import emberr.shared.generated.resources.cloud_synced
@@ -89,6 +90,7 @@ internal fun cloudSyncResultMessage(
     CloudSyncResult.Busy -> CloudText.Phrase(Res.string.cloud_sync_busy)
     CloudSyncResult.UpdateRequired -> CloudText.Phrase(Res.string.cloud_sync_update_required)
     CloudSyncResult.AnotherSyncMethodIsOn -> CloudText.Phrase(Res.string.cloud_sync_other_method_on)
+    CloudSyncResult.NotForDataOnThisDevice -> CloudText.Phrase(Res.string.cloud_sync_not_for_this_device)
     CloudSyncResult.WaitingForAllowedNetwork -> CloudText.Phrase(waitingForNetworkPhrase(syncNetwork))
     is CloudSyncResult.Failed -> result.problem.asCloudText()
 }

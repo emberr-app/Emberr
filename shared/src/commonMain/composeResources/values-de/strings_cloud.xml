@@ -149,6 +149,7 @@
     <string name="cloud_sync_busy">Eine andere Synchronisierung läuft. Versuche es gleich noch einmal.</string>
     <string name="cloud_sync_update_required">Aktualisiere Emberr, um weiter mit Emberr Cloud zu synchronisieren.</string>
     <string name="cloud_sync_other_method_on">Eine andere Sync-Methode ist aktiv. Trenne den eigenen Server oder hebe die LAN-Kopplung auf, um Emberr Cloud weiter zu nutzen.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud synchronisiert nicht die Daten auf diesem Gerät, sondern nur die deines Kontos.</string>
     <string name="cloud_disconnect_self_host_first">Trenne den eigenen Server, um Emberr Cloud zu nutzen.</string>
     <string name="cloud_unpair_lan_sync_first">Hebe die LAN-Kopplung auf, um Emberr Cloud zu nutzen.</string>
 </resources>

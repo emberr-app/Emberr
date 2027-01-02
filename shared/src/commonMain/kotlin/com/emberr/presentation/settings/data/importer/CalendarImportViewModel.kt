@@ -1,3 +1,4 @@
+// Reads a picked calendar file or link, shows what is in it and imports it.
 package com.emberr.presentation.settings.data.importer
 
 import androidx.lifecycle.ViewModel
@@ -51,6 +52,7 @@ sealed interface CalendarImportProgress {
     data object Failed : CalendarImportProgress
 }
 
+/** Holds the picked calendars and how their import goes. */
 class CalendarImportViewModel(
     private val calendarFileReader: CalendarFileReader,
     private val calendarLinkDownloader: CalendarLinkDownloader,
@@ -140,23 +142,16 @@ class CalendarImportViewModel(
         importCalendars(lastImportedCalendarFiles, bringsBackDeletedEvents = true)
     }
 
+    /** Imports the files and shows the outcome. */
     private fun importCalendars(calendarFiles: List<PickedCalendarFile>, bringsBackDeletedEvents: Boolean) {
         if (calendarFiles.isEmpty()) return
         lastImportedCalendarFiles = calendarFiles
         _importProgress.value = CalendarImportProgress.Importing
+        // Imports in the app scope, so closing the sheet doesn't stop it.
         appScope.launch {
             _importProgress.value = try {
                 val repeatNote = getString(Res.string.import_calendar_repeat_note)
-                val results = calendarFiles.map { file ->
-                    calendarImporter.importCalendar(file.text, file.name, repeatNote, bringsBackDeletedEvents)
-                }
-                CalendarImportProgress.Finished(
-                    CalendarImportResult(
-                        addedCount = results.sumOf { it.addedCount },
-                        updatedCount = results.sumOf { it.updatedCount },
-                        keptDeletedCount = results.sumOf { it.keptDeletedCount }
-                    )
-                )
+                CalendarImportProgress.Finished(calendarImporter.importCalendars(calendarFiles, repeatNote, bringsBackDeletedEvents))
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {

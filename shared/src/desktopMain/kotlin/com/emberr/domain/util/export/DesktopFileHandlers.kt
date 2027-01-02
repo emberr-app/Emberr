@@ -1,5 +1,7 @@
+// Asks where to save an export on desktop, writes it and says how it went.
 package com.emberr.domain.util.export
 
+import com.emberr.core.desktop.dataside.DesktopSideStorage
 import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.backup.manual.DesktopManualBackupExporter
 import com.emberr.domain.model.NoteBlock
@@ -75,6 +77,7 @@ fun handleExportMarkdown(window: Frame, export: MarkdownExport) {
     }
 }
 
+/** Asks where to save the note as a PDF, writes it there and says how it went. */
 fun handleExportPdf(window: Frame, fileName: String, title: String, blocks: List<NoteBlock>) {
     try {
         val dialog = FileDialog(window, phrase(Res.string.message_export_pdf_title), FileDialog.SAVE)
@@ -94,7 +97,8 @@ fun handleExportPdf(window: Frame, fileName: String, title: String, blocks: List
             saveFile = java.io.File(saveFile.absolutePath + ".pdf")
         }
 
-        generateDesktopPdf(saveFile, title, blocks)
+        val mediaDirectory = GlobalContext.get().get<DesktopSideStorage>().mediaDirectory
+        generateDesktopPdf(saveFile, title, blocks, mediaDirectory)
 
         val savedMessage = phrase(Res.string.message_pdf_saved_as, saveFile.name)
         val successTitle = phrase(Res.string.message_dialog_success_title)

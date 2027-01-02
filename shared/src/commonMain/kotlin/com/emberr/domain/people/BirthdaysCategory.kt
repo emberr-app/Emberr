@@ -1,3 +1,4 @@
+// Keeps the Birthdays calendar category in place while someone has a birthday.
 package com.emberr.domain.people
 
 import com.emberr.data.local.room.dao.CategoryDao
@@ -5,6 +6,7 @@ import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.domain.model.PersonDetailKind
 import com.emberr.domain.sync.AutoSyncTrigger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -34,6 +36,7 @@ fun birthdaysCategoryRowToSave(existingRow: CategoryEntity?, nowMillis: Long): C
 fun PersonWithDetails.hasBirthday(): Boolean =
     details.any { detail -> detail.kind == PersonDetailKind.BIRTHDAY && readPersonBirthday(detail.value) != null }
 
+/** Creates the category, or brings it back, when a person gets a birthday. */
 class BirthdaysCategoryKeeper(
     private val peopleRepository: PeopleRepository,
     private val categoryDao: CategoryDao,
@@ -41,8 +44,10 @@ class BirthdaysCategoryKeeper(
 ) {
     private var keepingJob: Job? = null
 
+    /** Starts watching the people, unless it already does. */
     fun start() {
         if (keepingJob != null) return
+        // Saves the category each time it is needed and missing.
         keepingJob = appScope.launch {
             try {
                 val someoneHasABirthday = peopleRepository.observePeopleWithDetails()
@@ -53,16 +58,21 @@ class BirthdaysCategoryKeeper(
                 }.collect { rowToSave ->
                     if (rowToSave != null) saveBirthdaysCategory(rowToSave)
                 }
+            } catch (cause: CancellationException) {
+                throw cause
             } catch (cause: Exception) {
                 cause.printStackTrace()
             }
         }
     }
 
+    /** Saves the category and asks for a sync. */
     private suspend fun saveBirthdaysCategory(row: CategoryEntity) {
         try {
             categoryDao.insertOrUpdateCategory(row)
             AutoSyncTrigger.requestSync()
+        } catch (cause: CancellationException) {
+            throw cause
         } catch (cause: Exception) {
             cause.printStackTrace()
         }

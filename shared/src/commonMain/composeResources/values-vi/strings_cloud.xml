@@ -146,6 +146,7 @@
     <string name="cloud_sync_busy">Đang có lần đồng bộ khác. Hãy thử lại sau giây lát.</string>
     <string name="cloud_sync_update_required">Hãy cập nhật Emberr để tiếp tục đồng bộ với Emberr Cloud.</string>
     <string name="cloud_sync_other_method_on">Một phương thức đồng bộ khác đang bật. Hãy ngắt kết nối máy chủ riêng hoặc hủy ghép nối đồng bộ LAN để tiếp tục dùng Emberr Cloud.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud không đồng bộ dữ liệu trên thiết bị này, chỉ đồng bộ dữ liệu trong tài khoản của bạn.</string>
     <string name="cloud_disconnect_self_host_first">Ngắt kết nối máy chủ riêng để dùng Emberr Cloud.</string>
     <string name="cloud_unpair_lan_sync_first">Hủy ghép nối đồng bộ LAN để dùng Emberr Cloud.</string>
 </resources>

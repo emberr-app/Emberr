@@ -146,6 +146,7 @@
     <string name="cloud_sync_busy">Sinkronisasi lain sedang berjalan. Coba lagi sebentar lagi.</string>
     <string name="cloud_sync_update_required">Perbarui Emberr agar tetap dapat menyinkronkan dengan Emberr Cloud.</string>
     <string name="cloud_sync_other_method_on">Metode sinkronisasi lain sedang aktif. Putuskan server sendiri atau putuskan pasangan sinkronisasi LAN agar tetap dapat memakai Emberr Cloud.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud tidak menyinkronkan data di perangkat ini, hanya data akun Anda.</string>
     <string name="cloud_disconnect_self_host_first">Putuskan server sendiri untuk memakai Emberr Cloud.</string>
     <string name="cloud_unpair_lan_sync_first">Putuskan pasangan sinkronisasi LAN untuk memakai Emberr Cloud.</string>
 </resources>

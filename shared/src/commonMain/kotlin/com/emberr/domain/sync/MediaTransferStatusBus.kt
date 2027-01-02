@@ -1,3 +1,4 @@
+// Which media files are being sent or fetched, and which ones failed.
 package com.emberr.domain.sync
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,8 +11,7 @@ enum class MediaTransferPhase { DOWNLOADING, UPLOADING }
 
 data class MediaTransferBytes(val done: Long, val total: Long)
 
-// Tracks real-time media transfer states (downloading/uploading/failed) keyed by file name
-// so UI components can reflect in-flight status directly.
+/** Holds the transfer state of each file by its name, so the screens can show it live. */
 object MediaTransferStatusBus {
     // Requires multiple consecutive failures before flagging a file as failed in the UI
     // to prevent transient transfer delays or race conditions from flashing false errors.
@@ -56,6 +56,15 @@ object MediaTransferStatusBus {
         if (failureCount >= CONSECUTIVE_FAILURES_BEFORE_SHOWING_FAILED) {
             _failed.update { it + fileName }
         }
+    }
+
+    /** Forgets every file, for when another set of data opens. */
+    fun forgetAll() {
+        consecutiveFailureCounts.clear()
+        _inProgress.value = emptyMap()
+        _failed.value = emptySet()
+        _bytes.value = emptyMap()
+        _waitingForUpload.value = emptySet()
     }
 
     // Handles deferred transfers (e.g. peer still uploading via HTTP 425),

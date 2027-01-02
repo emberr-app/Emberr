@@ -1,3 +1,4 @@
+// Turns the AI features off and deletes everything they saved.
 package com.emberr.domain.ai
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -11,9 +12,11 @@ import com.emberr.domain.ai.models.cleanupPendingModelDeletions
 import com.emberr.domain.ai.models.clearCachedExpectedModelSize
 import com.emberr.domain.ai.models.purgeModelFileCompletely
 import com.emberr.database.EmberrDatabase
+import com.emberr.domain.dataside.OtherSideAiCleanup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** What was deleted when AI was turned off, and what could not be. */
 data class AiPurgeReport(
     val bytesFreed: Long,
     val undeletablePaths: List<String>,
@@ -22,19 +25,23 @@ data class AiPurgeReport(
     val isFullySuccessful: Boolean get() = undeletablePaths.isEmpty() && survivingPaths.isEmpty()
 }
 
+/** Deletes models, keys and the AI index; otherSideAiCleanup is null where there is only one set of data. */
 class DisableAiFeaturesUseCase(
     lazyDatabase: Lazy<EmberrDatabase>,
     private val settingsManager: SettingsManager,
     private val aiSettingsRepository: AiSettingsRepository,
     private val secureAiKeyStorage: SecureAiKeyStorage,
     private val localAiEngine: LocalAiEngine,
-    private val modelDownloadScheduler: ModelDownloadScheduler
+    private val modelDownloadScheduler: ModelDownloadScheduler,
+    private val otherSideAiCleanup: OtherSideAiCleanup?
 ) {
 
     private val database by lazyDatabase
 
+    /** Turns AI off, cleans the open data right away and has the closed data cleaned when it opens. */
     suspend fun execute(): AiPurgeReport {
         settingsManager.saveAiFeaturesDisabled(true)
+        otherSideAiCleanup?.rememberAiWasTurnedOff()
 
         runCatching { modelDownloadScheduler.cancelEmbeddingModelDownload() }
         runCatching { modelDownloadScheduler.cancelGeneratorModelDownload() }
@@ -80,7 +87,21 @@ class DisableAiFeaturesUseCase(
         }
     }
 
+    /** Deletes the keys, provider settings and AI index of data that was closed when AI was turned off. */
+    suspend fun cleanDataOfOpenedSide(turnedOffAtMillis: Long) {
+        ExternalAiProvider.entries
+            .filter { provider -> aiSettingsRepository.getProviderConfig(provider) != null }
+            .forEach { provider -> aiSettingsRepository.applyRemoteProviderConfigDeletion(provider, turnedOffAtMillis) }
+        withContext(Dispatchers.IO) {
+            secureAiKeyStorage.clearAll()
+            settingsManager.saveAiGenerationMode(SyncConstants.DEFAULT_AI_GENERATION_MODE)
+            database.vectorStoreQueries.deleteAllBlocks()
+        }
+    }
+
+    /** Turns AI on again; data that was still waiting to be cleaned stays. */
     fun enableAiFeatures() {
         settingsManager.saveAiFeaturesDisabled(false)
+        otherSideAiCleanup?.forget()
     }
 }

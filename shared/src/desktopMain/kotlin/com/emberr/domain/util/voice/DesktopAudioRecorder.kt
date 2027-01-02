@@ -1,6 +1,6 @@
+// Records and plays voice notes on desktop.
 package com.emberr.domain.util.voice
 
-import com.emberr.core.desktop.DesktopAppStorage
 import com.emberr.domain.util.media.mediaFileNameOnly
 import kotlinx.coroutines.*
 import java.io.ByteArrayOutputStream
@@ -12,19 +12,21 @@ import javax.sound.sampled.*
 private const val READ_CHUNK_BYTES = VOICE_SAMPLE_RATE / 10 * 2
 private const val SOUND_CHECK_BYTES = VOICE_SAMPLE_RATE / 2 * 2
 
-class DesktopAudioRecorder : AudioRecorder {
+/** Records into and plays from the media folder of one set of data. */
+class DesktopAudioRecorder(private val mediaDirectory: File) : AudioRecorder {
 
     private class OpenMicrophone(val line: TargetDataLine, val firstAudio: ByteArray)
 
-    private val audioDir = DesktopAppStorage.mediaDirectory.apply {
-        mkdirs()
+    init {
+        mediaDirectory.mkdirs()
     }
 
     private val recordingFormat = AudioFormat(VOICE_SAMPLE_RATE.toFloat(), 16, 1, true, false)
     private val microphoneLineInfo = DataLine.Info(TargetDataLine::class.java, recordingFormat)
 
     @Volatile
-    private var isRecording = false
+    var isRecording = false
+        private set
     private var currentFile: File? = null
     private var recordingStartTime = 0L
     private var recordingJob: Job? = null
@@ -32,12 +34,14 @@ class DesktopAudioRecorder : AudioRecorder {
 
     private var currentClip: Clip? = null
 
+    /** Starts recording into a new file. */
     override fun startRecording() {
-        val file = File(audioDir, "voice_${UUID.randomUUID()}.wav")
+        val file = File(mediaDirectory, "voice_${UUID.randomUUID()}.wav")
         currentFile = file
         isRecording = true
         recordingStartTime = System.currentTimeMillis()
 
+        // Records until recording is stopped.
         recordingJob = scope.launch {
             try {
                 recordInto(file)
@@ -131,11 +135,12 @@ class DesktopAudioRecorder : AudioRecorder {
         return Pair(file.name, durationSecs)
     }
 
+    /** Plays a voice note, stopping the one that plays, and calls onCompletion at the end. */
     override fun play(fileName: String, onCompletion: () -> Unit) {
         stopPlaying()
 
         try {
-            val file = File(audioDir, mediaFileNameOnly(fileName))
+            val file = File(mediaDirectory, mediaFileNameOnly(fileName))
             if (!file.exists()) {
                 println("Error: Audio file not found at ${file.absolutePath}")
                 onCompletion()

@@ -1,5 +1,7 @@
+// Runs the AI models that are downloaded to this device.
 package com.emberr.domain.ai
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.domain.ai.chat.ChatTurn
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.ai.models.ModelFileNames
@@ -26,6 +28,7 @@ import kotlin.time.Duration.Companion.seconds
 
 internal const val MAX_EMBEDDING_INPUT_CHARACTERS = 500
 
+/** Loads one model at a time and frees it again when it is idle. */
 class LocalAiEngine(
     private val aiSettingsRepository: AiSettingsRepository
 ) : AiGenerationEngine {
@@ -102,6 +105,13 @@ class LocalAiEngine(
         awaitClose { LlamaBridge.nativeCancelGenerate() }
     }.flowOn(Dispatchers.Default)
 
+    /** Frees the loaded model and stops the timer that would do it later, for when the open data closes. */
+    suspend fun stopForGood() {
+        modelUnloadScope.stopAndWait()
+        shutdown()
+    }
+
+    /** Frees the memory of the loaded model. */
     suspend fun shutdown() = nativeMutex.withLock {
         if (loadedModel != LoadedModel.NONE) {
             LlamaBridge.shutdown()

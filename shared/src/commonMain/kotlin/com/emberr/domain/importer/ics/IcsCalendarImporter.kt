@@ -1,3 +1,4 @@
+// Imports calendar files and keeps what was imported before up to date.
 package com.emberr.domain.importer.ics
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -10,6 +11,7 @@ import com.emberr.domain.repository.NoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 
 internal const val IMPORTED_EVENT_ID_PREFIX = "ics-"
 private const val FINGERPRINT_START = 0xcbf29ce484222325uL
@@ -36,12 +38,39 @@ private fun fingerprintHexOf(text: String): String {
     return fingerprint.toString(16).padStart(FINGERPRINT_HEX_LENGTH, '0')
 }
 
+/** Saves the events of calendar files into Emberr's calendar. */
 class IcsCalendarImporter(
     private val repository: NoteRepository,
     private val calendarEventRepository: CalendarEventRepository,
     private val taskToEventConverter: TaskToEventConverter
 ) {
 
+    @Volatile
+    var isImporting = false
+        private set
+
+    /** Imports the files one after the other and adds up what happened. */
+    suspend fun importCalendars(
+        calendarFiles: List<PickedCalendarFile>,
+        unsupportedRepeatNote: String,
+        bringsBackDeletedEvents: Boolean
+    ): CalendarImportResult {
+        isImporting = true
+        try {
+            val results = calendarFiles.map { file ->
+                importCalendar(file.text, file.name, unsupportedRepeatNote, bringsBackDeletedEvents)
+            }
+            return CalendarImportResult(
+                addedCount = results.sumOf { it.addedCount },
+                updatedCount = results.sumOf { it.updatedCount },
+                keptDeletedCount = results.sumOf { it.keptDeletedCount }
+            )
+        } finally {
+            isImporting = false
+        }
+    }
+
+    /** Imports one file; events that were deleted here stay deleted unless they are asked back. */
     suspend fun importCalendar(
         icsText: String,
         fileName: String,

@@ -12,6 +12,7 @@ import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.domain.ai.chat.ChatSessionRepository
 import com.emberr.domain.canvas.CanvasRepository
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.importer.ImportFileReader
 import com.emberr.domain.importer.MarkdownNotesImporter
 import com.emberr.domain.importer.PickedImportFiles
@@ -42,6 +43,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
+/** Runs the import view model against stand-ins for files and storage. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ImportViewModelTest {
 
@@ -101,6 +103,7 @@ class ImportViewModelTest {
         }
     }
 
+    /** Builds the view model with parts that fail the test when they are used unexpectedly. */
     private fun importViewModel(): ImportViewModel {
         val settings: SettingsManager = stubOf { methodName ->
             when (methodName) {
@@ -124,7 +127,8 @@ class ImportViewModelTest {
                 spaceDao = spaceDao,
                 activeSpaceStore = activeSpaceStore,
                 noteRepository = noteRepository,
-                chatSessionRepository = neverCalledStub<ChatSessionRepository>()
+                chatSessionRepository = neverCalledStub<ChatSessionRepository>(),
+                dataSide = DataSide.ON_THIS_DEVICE
             ),
             activeSpaceStore = activeSpaceStore,
             importFileReader = fileReader,

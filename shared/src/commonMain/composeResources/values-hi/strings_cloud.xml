@@ -149,6 +149,7 @@
     <string name="cloud_sync_busy">एक और सिंक चल रहा है। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="cloud_sync_update_required">Emberr Cloud के साथ सिंक जारी रखने के लिए Emberr अपडेट करें।</string>
     <string name="cloud_sync_other_method_on">सिंक का कोई दूसरा तरीका चालू है। Emberr Cloud इस्तेमाल करते रहने के लिए अपना सर्वर डिस्कनेक्ट करें या LAN सिंक अनपेयर करें।</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud इस डिवाइस का डेटा सिंक नहीं करता, सिर्फ़ आपके खाते का डेटा सिंक करता है।</string>
     <string name="cloud_disconnect_self_host_first">Emberr Cloud इस्तेमाल करने के लिए अपना सर्वर डिस्कनेक्ट करें।</string>
     <string name="cloud_unpair_lan_sync_first">Emberr Cloud इस्तेमाल करने के लिए LAN सिंक अनपेयर करें।</string>
 </resources>

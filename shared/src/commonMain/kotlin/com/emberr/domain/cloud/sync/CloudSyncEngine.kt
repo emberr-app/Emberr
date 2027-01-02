@@ -1,6 +1,7 @@
 // Runs a full Emberr Cloud sync: pulls and applies what changed, then sends this device's changes.
 package com.emberr.domain.cloud.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.data.local.room.dao.CloudItemDao
 import com.emberr.data.local.room.dao.CloudMediaLockDao
 import com.emberr.data.local.room.dao.CloudSpaceDao
@@ -32,17 +33,16 @@ import com.emberr.domain.cloud.crypto.CloudDecryptionException
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudItemType
+import com.emberr.domain.dataside.SyncMethodRule
 import com.emberr.domain.repository.AccountMergeResult
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.merge.mergeFolders
 import com.emberr.domain.selfhost.merge.mergeSpaces
-import com.emberr.domain.selfhost.sync.SelfHostConnectionState
 import com.emberr.domain.selfhost.sync.SelfHostSyncProgress
 import com.emberr.domain.selfhost.translation.NotePayloadSyncException
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.sync.SyncNetworkRule
-import com.emberr.domain.sync.SyncPairingState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,8 +94,7 @@ class CloudSyncEngine(
     private val credentialKeySync: CloudCredentialKeySync,
     private val mediaSync: CloudMediaSync,
     private val localChanges: CloudLocalChanges,
-    private val selfHostConnectionState: SelfHostConnectionState,
-    private val syncPairingState: SyncPairingState,
+    private val syncMethodRule: SyncMethodRule,
     private val syncNetworkRule: SyncNetworkRule,
     forgetCloudSyncRecords: suspend () -> Unit
 ) {
@@ -137,7 +136,7 @@ class CloudSyncEngine(
 
     /** Runs a pass when sync is allowed, recovers once from missing spaces, and starts the media pass after it. */
     private suspend fun runPass(waitForRunningPass: Boolean): CloudSyncResult = withContext(Dispatchers.IO) {
-        if (anotherSyncMethodIsOn()) return@withContext rememberResult(CloudSyncResult.AnotherSyncMethodIsOn)
+        if (!syncMethodRule.cloudMaySync()) return@withContext rememberResult(syncMethodRule.resultWhenCloudMayNotSync)
         cloudCopyRemovedResultOrNull()?.let { removed -> return@withContext rememberResult(removed) }
         if (!syncNetworkRule.isOnAllowedNetwork()) return@withContext rememberResult(CloudSyncResult.WaitingForAllowedNetwork)
         val result = when (val outcome = missingSpacesRecovery.runPassAndRecoverOnce { runPassWithLock(waitForRunningPass) }) {
@@ -210,8 +209,9 @@ class CloudSyncEngine(
         }
     }
 
+    /** Sends and fetches media files when sync is allowed and no other media pass runs. */
     private suspend fun runMediaPass(beforeTransferringFiles: suspend () -> Unit) {
-        if (isPausedUntilAppRestart || anotherSyncMethodIsOn() || cloudCopyRemoval.isCloudCopyRemoved()) return
+        if (isPausedUntilAppRestart || !syncMethodRule.cloudMaySync() || cloudCopyRemoval.isCloudCopyRemoved()) return
         if (!CloudMediaPassLock.mutex.tryLock()) return
         try {
             val sessionToken = accountStorage.getSessionToken() ?: return
@@ -246,13 +246,14 @@ class CloudSyncEngine(
     suspend fun syncAutomatically(): CloudSyncResult? =
         if (isPausedUntilAppRestart) null else syncNow()
 
+    /** Runs a pass only when sync is allowed and something changed here or on the server; null when there was nothing to do. */
     suspend fun syncAutomaticallyIfThereIsWork(
         waitForRunningPass: Boolean = false,
         beforeSyncing: suspend () -> Unit = {}
     ): CloudSyncResult? =
         withContext(Dispatchers.IO) {
             if (isPausedUntilAppRestart) return@withContext null
-            if (anotherSyncMethodIsOn()) return@withContext rememberResult(CloudSyncResult.AnotherSyncMethodIsOn)
+            if (!syncMethodRule.cloudMaySync()) return@withContext rememberResult(syncMethodRule.resultWhenCloudMayNotSync)
             cloudCopyRemovedResultOrNull()?.let { removed -> return@withContext rememberResult(removed) }
             if (!syncNetworkRule.isOnAllowedNetwork()) return@withContext rememberResult(CloudSyncResult.WaitingForAllowedNetwork)
             val hasWork = try {
@@ -271,8 +272,10 @@ class CloudSyncEngine(
         mutableStatus.value = CloudSyncStatus()
     }
 
-    private fun anotherSyncMethodIsOn(): Boolean =
-        selfHostConnectionState.isConnected.value || syncPairingState.isPaired.value
+    /** Stops the running media pass, waits until it has stopped, and lets no other one start. */
+    suspend fun stopForGood() {
+        mediaPassScope.stopAndWait()
+    }
 
     /** Whether the server or this device has changes, or the server lost a space this device still has saved. */
     private suspend fun thereIsWorkToSync(): Boolean {

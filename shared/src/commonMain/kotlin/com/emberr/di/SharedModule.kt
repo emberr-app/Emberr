@@ -1,6 +1,8 @@
 // Koin setup for the code shared by Android and Desktop.
 package com.emberr.di
 
+import com.emberr.core.coroutines.createAppScope
+import com.emberr.core.coroutines.forEndlessWork
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.CloudItemDao
 import com.emberr.data.local.room.dao.CloudMediaLockDao
@@ -37,6 +39,7 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.account.summary.AccountSummarySource
 import io.ktor.client.HttpClient
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -80,13 +83,13 @@ import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.trash.TrashViewModel
 import com.emberr.presentation.voice.VoiceTaskViewModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 
-val sharedModule = module {
+/** Lists the classes both platforms build the same way; each call gives a fresh module, so nothing is shared between two app starts. */
+fun sharedModule(): Module = module {
 
-    single<CoroutineScope>(named("AppScope")) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { com.emberr.presentation.shared.editor.blockViews.property.PropertyTagColorStore(repository = get(), appScope = get(named("AppScope"))) }
+    single<CoroutineScope>(named("AppScope")) { createAppScope() }
+    single<CoroutineScope>(named("EndlessWorkScope")) { get<CoroutineScope>(named("AppScope")).forEndlessWork() }
+    single { com.emberr.presentation.shared.editor.blockViews.property.PropertyTagColorStore(repository = get(), appScope = get(named("EndlessWorkScope"))) }
 
     single { com.emberr.domain.space.ActiveSpaceStore(settingsManager = get()) }
 
@@ -95,7 +98,8 @@ val sharedModule = module {
             spaceDao = get(),
             activeSpaceStore = get(),
             noteRepository = get(),
-            chatSessionRepository = get()
+            chatSessionRepository = get(),
+            dataSide = get()
         )
     }
 
@@ -122,7 +126,8 @@ val sharedModule = module {
             aiSettingsRepository = get(),
             secureAiKeyStorage = get(),
             localAiEngine = get(),
-            modelDownloadScheduler = get()
+            modelDownloadScheduler = get(),
+            otherSideAiCleanup = getOrNull()
         )
     }
 
@@ -247,7 +252,7 @@ val sharedModule = module {
             calendarEventRepository = get(),
             peopleRepository = get(),
             settingsManager = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
@@ -271,7 +276,7 @@ val sharedModule = module {
         com.emberr.domain.people.BirthdaysCategoryKeeper(
             peopleRepository = get(),
             categoryDao = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
@@ -279,21 +284,21 @@ val sharedModule = module {
         com.emberr.domain.people.BirthdayReminderSettingsRepository(
             birthdayReminderSettingsDao = get(),
             settingsManager = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
     single {
         com.emberr.domain.plugins.PluginSettingsRepository(
             pluginSettingDao = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
     single {
         com.emberr.domain.calendar.NewItemDefaultsRepository(
             newItemDefaultDao = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
     single { com.emberr.domain.notewidth.OwnNoteWidthCleaner(noteRepository = get(), settingsManager = get()) }
@@ -306,7 +311,7 @@ val sharedModule = module {
             peopleRepository = get(),
             birthdayReminderSettingsRepository = get(),
             inboxItemStateStore = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
@@ -322,7 +327,7 @@ val sharedModule = module {
             syncPairingState = get(),
             selfHostSyncEngine = get(),
             selfHostConnectionState = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
@@ -332,7 +337,7 @@ val sharedModule = module {
             settingsManager = get(),
             birthdayReminderSettingsRepository = get(),
             reminderScheduler = get(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
 
@@ -356,7 +361,8 @@ val sharedModule = module {
         com.emberr.domain.template.DefaultTemplateSeeder(
             repository = get(),
             activeSpaceStore = get(),
-            settingsManager = get()
+            settingsManager = get(),
+            dataSide = get()
         )
     }
 
@@ -367,7 +373,8 @@ val sharedModule = module {
             settingsManager = get(),
             canvasRepository = get(),
             canvasViewPositionStore = get(),
-            favoriteNoteOrderStore = get()
+            favoriteNoteOrderStore = get(),
+            dataSide = get()
         )
     }
 
@@ -549,7 +556,8 @@ val sharedModule = module {
             spaceRepository = get(),
             activeSpaceStore = get(),
             settingsManager = get(),
-            newItemDefaultsRepository = get()
+            newItemDefaultsRepository = get(),
+            appScope = get(named("AppScope"))
         )
     }
     viewModel {
@@ -839,7 +847,8 @@ val sharedModule = module {
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
             pluginSettingsRepository = get(),
-            newItemDefaultsRepository = get()
+            newItemDefaultsRepository = get(),
+            syncMethodRule = get()
         )
     }
     single {
@@ -1041,8 +1050,7 @@ val sharedModule = module {
             credentialKeySync = get(),
             mediaSync = get(),
             localChanges = get(),
-            selfHostConnectionState = get(),
-            syncPairingState = get(),
+            syncMethodRule = get(),
             syncNetworkRule = get(),
             forgetCloudSyncRecords = { forgetCloudSyncRecords(cloudSpaceDao, cloudItemDao, cloudMediaLockDao, noteDao) }
         )
@@ -1054,7 +1062,7 @@ val sharedModule = module {
             cloudAccountRepository = inject(),
             cloudSyncEngine = inject(),
             emailShownAtLastRun = get<SettingsManager>().getCloudShownEmail(),
-            appScope = get(named("AppScope"))
+            appScope = get(named("EndlessWorkScope"))
         )
     }
     viewModel {

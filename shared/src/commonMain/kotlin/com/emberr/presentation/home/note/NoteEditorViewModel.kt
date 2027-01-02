@@ -390,7 +390,7 @@ class NoteEditorViewModel(
                 val metadata = repository.getNoteById(noteId)
                 currentMetadata = metadata
                 if (metadata != null) showLoadedNote(metadata, repository.getNoteContent(noteId))
-                isAiIndexDirty = false
+                hasEditsSinceLastIndexing = false
                 lastIndexedContentHash = 0
             } finally {
                 _isLoading.value = false

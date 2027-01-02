@@ -47,6 +47,7 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.readImagePixelSize
 import com.emberr.presentation.shared.components.text.CANVAS_GROUP_DEFAULT_TITLE
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
+import com.emberr.presentation.shared.editor.UnsavedWorkHolder
 import com.emberr.presentation.shared.move.copiedToSpaceMessage
 import com.emberr.presentation.shared.move.movedToMessage
 import com.emberr.domain.util.sync.SyncCoordinator
@@ -85,6 +86,7 @@ import org.jetbrains.compose.resources.getString
 
 private const val SAVE_DELAY_MILLIS = 500L
 
+/** Loads a canvas, keeps its undo steps and saves its changes. */
 class CanvasViewModel(
     private val canvasRepository: CanvasRepository,
     private val noteRepository: NoteRepository,
@@ -96,7 +98,7 @@ class CanvasViewModel(
     private val noteDuplicator: NoteDuplicator,
     private val noteDestinationLister: NoteDestinationLister,
     private val appScope: CoroutineScope
-) : ViewModel() {
+) : ViewModel(), UnsavedWorkHolder {
 
     private val _canvas = MutableStateFlow(CanvasContent())
     val canvas: StateFlow<CanvasContent> = _canvas.asStateFlow()
@@ -138,6 +140,7 @@ class CanvasViewModel(
     private val edgesBeingSaved = LinkedHashMap<String, CanvasEdgeEntity>()
     private val strokesBeingSaved = LinkedHashMap<String, CanvasStrokeEntity>()
     private var saveJob: Job? = null
+    private var lastStartedSave: Job? = null
     private val history = CanvasHistory()
     private var textEditStepNodeId: String? = null
     private var labelEditStepEdgeId: String? = null
@@ -917,20 +920,42 @@ class CanvasViewModel(
         nodesToSave.forEach { nodesBeingSaved[it.nodeId] = it }
         edgesToSave.forEach { edgesBeingSaved[it.edgeId] = it }
         strokesToSave.forEach { strokesBeingSaved[it.strokeId] = it }
-        return appScope.launch {
+        // Writes on the app scope so closing the canvas can't stop the save, and queues the changes again when it fails.
+        val save = appScope.launch {
+            var isSaved = false
             try {
                 canvasRepository.saveChanges(
                     targetNoteId,
                     CanvasContent(nodes = nodesToSave, edges = edgesToSave, strokes = strokesToSave)
                 )
+                isSaved = true
             } finally {
                 withContext(Dispatchers.Main) {
+                    if (!isSaved && targetNoteId == noteId) queueAgain(nodesToSave, edgesToSave, strokesToSave)
                     nodesToSave.forEach { if (nodesBeingSaved[it.nodeId] === it) nodesBeingSaved.remove(it.nodeId) }
                     edgesToSave.forEach { if (edgesBeingSaved[it.edgeId] === it) edgesBeingSaved.remove(it.edgeId) }
                     strokesToSave.forEach { if (strokesBeingSaved[it.strokeId] === it) strokesBeingSaved.remove(it.strokeId) }
                 }
             }
         }
+        lastStartedSave = save
+        return save
+    }
+
+    /** Puts changes that could not be stored back in the queue, without replacing ones made since. */
+    private fun queueAgain(nodes: List<CanvasNodeEntity>, edges: List<CanvasEdgeEntity>, strokes: List<CanvasStrokeEntity>) {
+        nodes.forEach { node -> if (node.nodeId !in unsavedNodes) unsavedNodes[node.nodeId] = node }
+        edges.forEach { edge -> if (edge.edgeId !in unsavedEdges) unsavedEdges[edge.edgeId] = edge }
+        strokes.forEach { stroke -> if (stroke.strokeId !in unsavedStrokes) unsavedStrokes[stroke.strokeId] = stroke }
+    }
+
+    /** Waits for the save that is running, then stores what is still queued and says whether that worked. */
+    override suspend fun saveUnsavedWork(): Boolean {
+        saveJob?.cancel()
+        lastStartedSave?.join()
+        val save = saveUnsavedChanges() ?: return true
+        save.join()
+        return !save.isCancelled
     }
 
     /** Reloads the canvas from the database, laying unsaved and still-saving changes on top so no edits are lost. */

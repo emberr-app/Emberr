@@ -155,6 +155,7 @@
     <string name="cloud_sync_busy">Уже идёт другая синхронизация. Попробуйте чуть позже.</string>
     <string name="cloud_sync_update_required">Обновите Emberr, чтобы продолжить синхронизацию с Emberr Cloud.</string>
     <string name="cloud_sync_other_method_on">Включён другой способ синхронизации. Отключите собственный сервер или синхронизацию по LAN, чтобы продолжить пользоваться Emberr Cloud.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud не синхронизирует данные на этом устройстве, только данные вашего аккаунта.</string>
     <string name="cloud_disconnect_self_host_first">Отключите собственный сервер, чтобы использовать Emberr Cloud.</string>
     <string name="cloud_unpair_lan_sync_first">Отключите синхронизацию по LAN, чтобы использовать Emberr Cloud.</string>
 </resources>

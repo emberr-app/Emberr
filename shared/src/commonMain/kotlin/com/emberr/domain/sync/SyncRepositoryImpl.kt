@@ -1,6 +1,7 @@
 // Collects this device's changes for LAN sync and applies the changes that arrive from the other device.
 package com.emberr.domain.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.BlockMergeBaseDao
@@ -35,8 +36,8 @@ import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.blockposition.SavedBlockPosition
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.CanvasRepository
-import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.credentials.CredentialVault
+import com.emberr.domain.dataside.SyncMethodRule
 import com.emberr.domain.canvas.liveImageFileNames
 import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
@@ -118,7 +119,8 @@ class SyncRepositoryImpl(
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
     private val pluginSettingsRepository: PluginSettingsRepository,
-    private val newItemDefaultsRepository: NewItemDefaultsRepository
+    private val newItemDefaultsRepository: NewItemDefaultsRepository,
+    private val syncMethodRule: SyncMethodRule
 ) : SyncRepository {
 
     private val database by lazyDatabase
@@ -194,7 +196,9 @@ class SyncRepositoryImpl(
     private suspend fun collectAllReferencedMediaFileNames(): Set<String> =
         mediaReferenceIndex.loadReferencedFileNames()
 
+    /** Sends the files the other device misses and fetches the ones this device misses. */
     override suspend fun reconcileMedia() = withContext(Dispatchers.IO) {
+        if (!syncMethodRule.lanAndSelfHostMaySync()) return@withContext
         try {
             val referencedFileNames = collectAllReferencedMediaFileNames()
             val remoteFileNames = syncClient.listRemoteMedia().map { it.fileName }.toSet()
@@ -222,13 +226,20 @@ class SyncRepositoryImpl(
         }
     }
 
+    /** Downloads one missing file from the other device right away. */
     override fun retryMediaDownload(fileName: String) {
+        if (!syncMethodRule.lanAndSelfHostMaySync()) return
         val file = File(mediaStorageHelper.getAbsoluteMediaPath(fileName))
         if (file.exists()) return
         file.parentFile?.mkdirs()
         launchMediaTransfer(fileName, MediaTransferPhase.DOWNLOADING) {
             syncClient.downloadMedia(fileName, file)
         }
+    }
+
+    /** Stops the running file transfers, waits until they have stopped, and lets no other one start. */
+    override suspend fun stopForGood() {
+        mediaTransferScope.stopAndWait()
     }
 
     private fun fileExistsLocally(fileName: String): Boolean {
@@ -287,8 +298,8 @@ class SyncRepositoryImpl(
     /** Decrypts and saves the changes the other device sent; says whether anything was saved. */
     override suspend fun applyRemoteChanges(changes: List<SyncEnvelope>): Boolean =
         withContext(Dispatchers.IO) {
-            if (CloudSignInSignal.isSignedIn.value) {
-                LanSyncLog.d("applyRemoteChanges: skipped, this device is signed in to Emberr Cloud")
+            if (!syncMethodRule.lanAndSelfHostMaySync()) {
+                LanSyncLog.d("applyRemoteChanges: skipped, Emberr Cloud syncs this data")
                 return@withContext false
             }
             repository.waitUntilDailyNotesAreInAccount()
@@ -884,9 +895,9 @@ class SyncRepositoryImpl(
     /** Every change on this device since the given time, encrypted and ready to send. */
     override suspend fun collectLocalChanges(since: Long, uploadMedia: Boolean): List<SyncEnvelope> =
         withContext(Dispatchers.IO) {
-            if (CloudSignInSignal.isSignedIn.value) {
-                LanSyncLog.d("collectLocalChanges: skipped, this device is signed in to Emberr Cloud")
-                throw IllegalStateException("LAN Sync is off while this device is signed in to Emberr Cloud")
+            if (!syncMethodRule.lanAndSelfHostMaySync()) {
+                LanSyncLog.d("collectLocalChanges: skipped, Emberr Cloud syncs this data")
+                throw IllegalStateException("LAN Sync is off for data that Emberr Cloud syncs")
             }
             repository.waitUntilDailyNotesAreInAccount()
             try {

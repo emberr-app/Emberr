@@ -1,3 +1,4 @@
+// Fills a fresh install with starter folders and notes.
 package com.emberr.domain.sample
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -11,6 +12,7 @@ import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.database.newDatabaseSettings
 import com.emberr.domain.database.withColumnAdded
 import com.emberr.domain.database.withSettingTimesStamped
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PropertyBlock
@@ -22,13 +24,15 @@ import com.emberr.domain.repository.PropertyRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
+/** Adds the starter folders and notes a first start shows. */
 class SampleNotesSeeder(
     private val repository: NoteRepository,
     private val propertyRepository: PropertyRepository,
     private val settingsManager: SettingsManager,
     private val canvasRepository: CanvasRepository,
     private val canvasViewPositionStore: CanvasViewPositionStore,
-    private val favoriteNoteOrderStore: FavoriteNoteOrderStore
+    private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
+    private val dataSide: DataSide
 ) {
 
     private val starterFolderNames = listOf("Fitness", "Finance", "Reading List", "Travel", "Recipes")
@@ -37,7 +41,9 @@ class SampleNotesSeeder(
 
     private fun folderIdFor(folderName: String): String = "sample_folder_${folderName.lowercase().replace(' ', '_')}"
 
+    /** Adds the starter content once when there are no notes yet; the account's data gets none, because its content comes from the cloud. */
     suspend fun seedIfNeeded() {
+        if (dataSide == DataSide.CLOUD_ACCOUNT) return
         if (settingsManager.isSampleNotesSeeded()) return
 
         try {

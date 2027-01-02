@@ -1,3 +1,4 @@
+// State and events that open editors share across the app.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.runtime.DisposableEffect
@@ -15,8 +16,10 @@ import com.emberr.domain.model.NoteBlock
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlin.time.TimeSource
 
+/** Hides the editor toolbar while this field has the focus. */
 fun Modifier.hidesEditorToolbarWhileFocused(): Modifier = composed {
     var isFocused by remember { mutableStateOf(false) }
+    // Gives the toolbar back when the field goes away while it has the focus.
     DisposableEffect(Unit) {
         onDispose { if (isFocused) GlobalEditorState.focusedFieldsHidingToolbar -= 1 }
     }
@@ -28,6 +31,7 @@ fun Modifier.hidesEditorToolbarWhileFocused(): Modifier = composed {
     }
 }
 
+/** What is focused, selected, pressed or copied in the editors right now. */
 object GlobalEditorState {
     var currentlyFocusedBlockId: String? = null
 
@@ -79,8 +83,24 @@ object GlobalEditorState {
             field = value
             hasTextSelection = !value.collapsed
         }
+
+    /** Forgets the focus, the selection and the copied blocks of editors whose data was closed. */
+    fun forgetClosedEditors() {
+        currentlyFocusedBlockId = null
+        currentlyFocusedTableCellKey = null
+        focusedCanvasBlockId = null
+        isNoteTitleFocused = false
+        currentSelection = TextRange.Zero
+        clearTextSelectionAcrossBlocks = null
+        undoOrRedoShortcutOfLastUsedEditor = null
+        lastBlockBoundaryEdit = null
+        lastCopiedMarkdown = null
+        lastCopiedBlocks = null
+        newCredentialsBlocksAwaitingForm.clear()
+    }
 }
 
+/** Passes toolbar and menu actions to the editor they belong to. */
 object EditorEventBus {
     val insertSlashEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val cleanupSlashEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -89,6 +109,7 @@ object EditorEventBus {
     var insertMentionSignal by mutableStateOf<Pair<String, Long>?>(null)
         private set
     private var insertMentionNonce = 0L
+    /** Asks the block to start a mention at the cursor. */
     fun requestInsertMention(blockId: String) {
         insertMentionNonce++
         insertMentionSignal = blockId to insertMentionNonce
@@ -97,6 +118,7 @@ object EditorEventBus {
     var insertTextSignal by mutableStateOf<InsertTextRequest?>(null)
         private set
     private var insertTextNonce = 0L
+    /** Asks the block to insert this text at the cursor. */
     fun requestInsertText(blockId: String, text: String) {
         insertTextNonce++
         insertTextSignal = InsertTextRequest(blockId, text, insertTextNonce)
@@ -107,6 +129,7 @@ object EditorEventBus {
     val cancelMentionEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 }
 
+/** Text to insert into a block; the nonce tells two equal requests apart. */
 data class InsertTextRequest(val blockId: String, val text: String, val nonce: Long)
 
 const val NOTE_TITLE_FIELD_ID = "note_title_field"

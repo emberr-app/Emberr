@@ -1,6 +1,7 @@
 // Shows reminder notifications on Linux, macOS and Windows, and handles clicks on the Linux ones.
 package com.emberr.domain.reminders
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.core.desktop.DesktopAppStorage
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.notifications_done
@@ -9,6 +10,8 @@ import emberr.shared.generated.resources.notifications_snooze
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import java.io.File
@@ -72,6 +75,9 @@ class DesktopReminderNotifications(
 
     private val reminderButtonActions by lazyReminderButtonActions
     private val buttonScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var isStoppedForGood = false
 
     private val operatingSystemName = System.getProperty("os.name").lowercase()
 
@@ -138,7 +144,7 @@ class DesktopReminderNotifications(
         val chosenAction = runCatching {
             notificationProcess.inputStream.bufferedReader().use { it.readLine() }
         }.getOrNull()
-        if (chosenAction.isNullOrBlank()) return
+        if (chosenAction.isNullOrBlank() || isStoppedForGood) return
 
         when (chosenAction) {
             DONE_ACTION -> runButtonAction { markTaskDone(notification) }
@@ -159,6 +165,14 @@ class DesktopReminderNotifications(
         val snoozeOption = listOf("-A", "$SNOOZE_ACTION=${getString(Res.string.notifications_snooze)}")
         if (!item.isTask) return snoozeOption
         return listOf("-A", "$DONE_ACTION=${getString(Res.string.notifications_done)}") + snoozeOption
+    }
+
+    /** Ignores clicks from here on and waits for button work that is running, because its data is being closed. */
+    suspend fun stopForGood() {
+        isStoppedForGood = true
+        clickWatchers.shutdown()
+        buttonScope.coroutineContext.job.children.toList().joinAll()
+        buttonScope.stopAndWait()
     }
 
     /** Runs a button's work in the background. */

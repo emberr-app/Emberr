@@ -25,6 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.dataside.DataSide
+import com.emberr.domain.dataside.DataSideSwitcher
+import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.settings.components.SettingsActionRow
 import com.emberr.presentation.settings.components.SettingsDivider
@@ -56,6 +59,7 @@ import emberr.shared.generated.resources.tablet
 import emberr.shared.generated.resources.transfer_h
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.mp.KoinPlatform
 
 private val PhoneAvatarSize = 88.dp
 private val DesktopAvatarSize = 80.dp
@@ -84,6 +88,7 @@ internal fun AccountOverviewPage(state: CloudAccountScreenState, viewModel: Clou
                 )
             }
         }
+        if (isDebugBuild) SwitchDataSideButton()
     }
 
     if (isConfirmingSignOut) {
@@ -94,6 +99,19 @@ internal fun AccountOverviewPage(state: CloudAccountScreenState, viewModel: Clou
                 viewModel.signOutThisDevice()
             }
         )
+    }
+}
+
+/** A plain test button for debug builds that opens the other set of data; missing where the app has only one. */
+@Composable
+private fun SwitchDataSideButton() {
+    val switcher = remember { KoinPlatform.getKoin().getOrNull<DataSideSwitcher>() } ?: return
+    val title = when (switcher.openSide) {
+        DataSide.ON_THIS_DEVICE -> "Debug: open the account's data"
+        DataSide.CLOUD_ACCOUNT -> "Debug: open the data on this device"
+    }
+    SettingsGroup(title = null) {
+        SettingsActionRow(title = title, onClick = switcher::requestSwitchToOtherSide)
     }
 }
 

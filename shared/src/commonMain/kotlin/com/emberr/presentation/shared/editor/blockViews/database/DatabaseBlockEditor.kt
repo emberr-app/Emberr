@@ -2,6 +2,7 @@
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.runtime.Stable
+import com.emberr.core.coroutines.forEndlessWork
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.domain.database.DatabaseBoardGroupValue
@@ -141,6 +142,7 @@ sealed interface DatabaseSettingsState {
     data class Found(val settings: DatabaseBlock) : DatabaseSettingsState
 }
 
+/** Loads the tables shown in an open page and writes their edits in order. */
 @Stable
 class DatabaseBlockEditor(
     private val repository: NoteRepository,
@@ -160,6 +162,7 @@ class DatabaseBlockEditor(
 
     private val writeOrder = Mutex()
     private var writesInFlight = 0
+    private var hasFailedWrite = false
     private val pendingTextEdits = LinkedHashMap<String, PendingTextEdit>()
     private var pendingTextEditsJob: Job? = null
     private val rowNoteIdsToIndex = mutableSetOf<String>()
@@ -176,10 +179,11 @@ class DatabaseBlockEditor(
     private val _historyStepsApplied = MutableStateFlow(0)
     val historyStepsApplied: StateFlow<Int> = _historyStepsApplied.asStateFlow()
 
+    /** The live rows of a table, which stay loaded for a short time after it leaves the screen. */
     fun rowsOf(databaseId: String): StateFlow<List<DatabaseRow>> =
         rowsByDatabaseId.getOrPut(databaseId) {
             repository.observeDatabaseRows(databaseId).stateIn(
-                scope = appScope,
+                scope = appScope.forEndlessWork(),
                 started = SharingStarted.WhileSubscribed(
                     stopTimeoutMillis = ROWS_KEPT_WHILE_OFF_SCREEN_MILLIS,
                     replayExpirationMillis = 0
@@ -825,10 +829,18 @@ class DatabaseBlockEditor(
     fun hasUnfinishedWrites(): Boolean =
         pendingTextEdits.isNotEmpty() || databaseIdsOfSettingsToWrite.isNotEmpty() || writesInFlight > 0
 
+    /** Writes everything still waiting and returns once it is in the database. */
     suspend fun finishWrites() {
         writeTextEditsNow()
         writeSettingsNow()
         writeOrder.withLock { }
+    }
+
+    /** Writes everything still waiting and says whether all of it was stored. */
+    suspend fun finishWritesAndReport(): Boolean {
+        hasFailedWrite = false
+        finishWrites()
+        return !hasFailedWrite
     }
 
     fun applyHistoryStep(rowChanges: List<DatabaseRowChange>, settingsChanges: List<DatabaseSettingsChange>, direction: HistoryDirection) {
@@ -930,9 +942,11 @@ class DatabaseBlockEditor(
         }
     }
 
+    /** Runs one write after the ones before it, and remembers when it fails. */
     private fun writeInOrder(write: suspend (historyGeneration: Int) -> Unit) {
         val historyGeneration = host.historyGeneration
         writesInFlight++
+        // Saves the open pages first, so the write builds on what they show.
         appScope.launch(Dispatchers.Main.immediate, start = CoroutineStart.UNDISPATCHED) {
             try {
                 writeOrder.withLock {
@@ -943,6 +957,7 @@ class DatabaseBlockEditor(
                 throw cause
             } catch (cause: Exception) {
                 cause.printStackTrace()
+                hasFailedWrite = true
             } finally {
                 writesInFlight--
             }

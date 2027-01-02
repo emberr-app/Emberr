@@ -37,17 +37,19 @@ import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import com.emberr.presentation.shared.components.text.loadShownSpaceName
+import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.presentation.shared.editor.FocusRequest
+import com.emberr.presentation.shared.editor.UnsavedWorkHolder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
@@ -74,8 +76,9 @@ class TasksViewModel(
     private val spaceRepository: SpaceRepository,
     private val activeSpaceStore: ActiveSpaceStore,
     private val settingsManager: SettingsManager,
-    private val newItemDefaultsRepository: NewItemDefaultsRepository
-) : ViewModel() {
+    private val newItemDefaultsRepository: NewItemDefaultsRepository,
+    private val appScope: CoroutineScope
+) : ViewModel(), UnsavedWorkHolder {
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -181,7 +184,9 @@ class TasksViewModel(
     suspend fun getNoteMetadata(noteId: String) = repository.getNoteById(noteId)
 
     init {
+        ActiveEditorRegistry.registerUnsavedWorkHolder(this)
         loadAllTasks()
+        // Drops the selection when another space opens.
         viewModelScope.launch {
             activeSpaceStore.activeSpaceId.drop(1).collect { clearSelectionAndFocus() }
         }
@@ -193,15 +198,23 @@ class TasksViewModel(
         focusedBlockId = null
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
+    /** Saves text that is still waiting when the screen closes for good. */
     override fun onCleared() {
         super.onCleared()
+        ActiveEditorRegistry.unregisterUnsavedWorkHolder(this)
         typingJob?.cancel()
         if (dirtyBlocks.isNotEmpty()) {
-            GlobalScope.launch(Dispatchers.IO + NonCancellable) {
-                flushDirtyBlocks()
+            // Saves on the app scope, because the screen's own scope is already closed.
+            appScope.launch(Dispatchers.IO) {
+                withContext(NonCancellable) { flushDirtyBlocks() }
             }
         }
+    }
+
+    /** Saves the typed text right away instead of after the typing pause. */
+    override suspend fun saveUnsavedWork(): Boolean {
+        typingJob?.cancelAndJoin()
+        return withContext(Dispatchers.IO) { flushDirtyBlocks() }
     }
 
     fun loadAllTasks() {
@@ -781,13 +794,14 @@ class TasksViewModel(
         }
     }
 
-    /** Saves the typed text of every edited to-do into its note, keeping the ones that couldn't be saved for the next try. */
-    private suspend fun flushDirtyBlocks() {
+    /** Saves the edited to-dos into their notes and says whether no save failed; one whose note is gone doesn't count as failed. */
+    private suspend fun flushDirtyBlocks(): Boolean {
         val blocksToSave = dirtyBlocks.toList()
-        if (blocksToSave.isEmpty()) return
+        if (blocksToSave.isEmpty()) return true
 
         val byNote = blocksToSave.groupBy { blockSourceMap[it] }
         val persisted = mutableSetOf<String>()
+        var isSavingDone = true
 
         try {
             SyncCoordinator.mutex.withLock {
@@ -824,9 +838,11 @@ class TasksViewModel(
             }
         } catch (e: Exception) {
             e.printStackTrace()
+            isSavingDone = false
         } finally {
             dirtyBlocks.removeAll(persisted)
         }
+        return isSavingDone
     }
 
     /** Changes one to-do in a note's blocks and stamps it as just updated. */

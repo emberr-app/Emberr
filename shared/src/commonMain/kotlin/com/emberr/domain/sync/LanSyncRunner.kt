@@ -1,5 +1,7 @@
+// Starts, repeats and stops LAN sync with the paired desktop, and reports how it went.
 package com.emberr.domain.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
 import kotlinx.coroutines.CancellationException
@@ -40,6 +42,7 @@ private data class DesktopCheck(val address: String, val outcome: DesktopCheckOu
 
 private class ChangeExchange(val wasClean: Boolean, val changesWaitingOnDesktop: Int)
 
+/** Runs LAN sync by hand and in the background, one pass at a time. */
 class LanSyncRunner(
     private val syncRepository: SyncRepository,
     private val settingsManager: SettingsManager,
@@ -47,7 +50,7 @@ class LanSyncRunner(
     private val discoveryManager: SyncDiscoveryManager,
     private val lastSyncState: LanLastSyncState
 ) {
-    private val appLifetimeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val lanSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private val _syncStatus = MutableStateFlow<LanSyncStatus>(LanSyncStatus.Idle)
     val syncStatus = _syncStatus.asStateFlow()
@@ -98,15 +101,19 @@ class LanSyncRunner(
         withTimeoutOrNull(UNPAIR_REQUEST_MAX_WAIT) { syncClient.requestUnpair() }
     }
 
+    /** Syncs everything with the desktop that was just paired. */
     fun syncRightAfterPairing(addressesToTry: List<String>) {
-        appLifetimeScope.launch {
+        // Syncs beside the screen, so closing it doesn't stop the sync.
+        lanSyncScope.launch {
             syncRepository.forgetChangesWaitingToRetry()
             syncWithDesktop(addressesToTry)
         }
     }
 
+    /** Syncs because the user asked for it. */
     fun triggerManualSync() {
-        appLifetimeScope.launch { syncWithDesktop(listOf(settingsManager.getSyncIpAddress())) }
+        // Syncs beside the screen, so closing it doesn't stop the sync.
+        lanSyncScope.launch { syncWithDesktop(listOf(settingsManager.getSyncIpAddress())) }
     }
 
     private fun finishManualSync(status: LanSyncStatus) {
@@ -274,8 +281,10 @@ class LanSyncRunner(
         return if (changesWaiting == 0) LanSyncStatus.Success else LanSyncStatus.SyncedWithUnsavedItems(changesWaiting)
     }
 
+    /** Looks for the paired desktop on this Wi-Fi and syncs without showing it. */
     fun triggerAutoSync() {
-        appLifetimeScope.launch {
+        // Finds the desktop's address first, because it can differ from the saved one.
+        lanSyncScope.launch {
             val currentAuth = withContext(Dispatchers.IO) { settingsManager.getSyncAuthToken() }
             if (currentAuth.isBlank()) return@launch
 
@@ -338,8 +347,10 @@ class LanSyncRunner(
         }
     }
 
+    /** Syncs with the saved address without showing it. */
     fun triggerFastSync() {
-        appLifetimeScope.launch {
+        // Syncs only when a desktop is paired.
+        lanSyncScope.launch {
             val currentAuth = settingsManager.getSyncAuthToken()
             if (currentAuth.isBlank()) return@launch
 
@@ -347,18 +358,22 @@ class LanSyncRunner(
         }
     }
 
+    /** Sends the last changes when the app leaves the screen. */
     fun syncBeforeLeaving() {
-        appLifetimeScope.launch {
+        // Waits for a running sync, so the newest changes are sent too.
+        lanSyncScope.launch {
             if (settingsManager.getSyncAuthToken().isBlank()) return@launch
 
             performSilentSync(waitForLock = true)
         }
     }
 
+    /** Starts syncing again and again while the app is on screen. */
     fun startForegroundWatchdog() {
         if (watchdogJob?.isActive == true) return
 
-        watchdogJob = appLifetimeScope.launch {
+        // Syncs after each pause, and pauses longer while the desktop doesn't answer.
+        watchdogJob = lanSyncScope.launch {
             var currentDelay = 1500L
             val maxDelay = 30000L // Cap at 30 seconds
 
@@ -383,8 +398,14 @@ class LanSyncRunner(
         }
     }
 
+    /** Stops the regular background syncs. */
     fun stopForegroundWatchdog() {
         watchdogJob?.cancel()
         watchdogJob = null
+    }
+
+    /** Stops every LAN sync, waits until it has stopped, and lets no other one start. */
+    suspend fun stopForGood() {
+        lanSyncScope.stopAndWait()
     }
 }

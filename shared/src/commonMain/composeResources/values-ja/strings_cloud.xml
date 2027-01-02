@@ -146,6 +146,7 @@
     <string name="cloud_sync_busy">別の同期を実行中です。しばらくしてからもう一度お試しください。</string>
     <string name="cloud_sync_update_required">Emberr Cloudとの同期を続けるにはEmberrをアップデートしてください。</string>
     <string name="cloud_sync_other_method_on">別の同期方法がオンになっています。Emberr Cloudを使い続けるには、セルフホストを切断するかLAN同期のペアリングを解除してください。</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloudが同期するのはアカウントのデータだけで、このデバイス上のデータは同期しません。</string>
     <string name="cloud_disconnect_self_host_first">Emberr Cloudを使うにはセルフホストを切断してください。</string>
     <string name="cloud_unpair_lan_sync_first">Emberr Cloudを使うにはLAN同期のペアリングを解除してください。</string>
 </resources>

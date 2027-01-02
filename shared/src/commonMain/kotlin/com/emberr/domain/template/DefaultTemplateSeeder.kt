@@ -1,7 +1,9 @@
+// The templates that come with the app, and adding them to a space.
 package com.emberr.domain.template
 
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.sample.STARTER_CONTENT_UPDATED_AT
 import com.emberr.domain.space.ActiveSpaceStore
@@ -20,13 +22,17 @@ fun templatesNeverSeededInSpace(
 ): List<PredefinedTemplate> =
     templates.filter { template -> template.noteIdInSpace(spaceId) !in seededTemplateNoteIds }
 
+/** Adds the templates that come with the app to the active space. */
 class DefaultTemplateSeeder(
     private val repository: NoteRepository,
     private val activeSpaceStore: ActiveSpaceStore,
-    private val settingsManager: SettingsManager
+    private val settingsManager: SettingsManager,
+    private val dataSide: DataSide
 ) {
 
+    /** Adds each template this space never had; the account's data gets none, because its content comes from the cloud. */
     suspend fun seedIfMissing() {
+        if (dataSide == DataSide.CLOUD_ACCOUNT) return
         val now = System.currentTimeMillis()
         val spaceId = activeSpaceStore.currentActiveSpaceId()
         val templates = if (isDebugBuild) PREDEFINED_TEMPLATES + DEBUG_ONLY_TEMPLATES else PREDEFINED_TEMPLATES

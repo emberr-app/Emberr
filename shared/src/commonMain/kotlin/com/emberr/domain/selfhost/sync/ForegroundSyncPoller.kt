@@ -1,5 +1,7 @@
+// Checks the self-hosted server for changes regularly while the app is open.
 package com.emberr.domain.selfhost.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.selfhost.webdav.WebDavSyncClient
 import com.emberr.domain.selfhost.webdav.WebDavSyncPaths
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.seconds
 
+/** Syncs with the user's server every few minutes when one side changed. */
 class ForegroundSyncPoller(
     private val webDavSyncClient: WebDavSyncClient,
     private val selfHostSyncEngine: SelfHostSyncEngine,
@@ -43,9 +46,15 @@ class ForegroundSyncPoller(
         }
     }
 
+    /** Stops checking without waiting for a check that runs. */
     fun stop() {
         pollingJob?.cancel()
         pollingJob = null
+    }
+
+    /** Stops checking, waits until a running check has stopped, and lets no other one start. */
+    suspend fun stopForGood() {
+        scope.stopAndWait()
     }
 
     private suspend fun pollOnce() {

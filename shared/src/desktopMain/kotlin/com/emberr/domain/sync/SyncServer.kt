@@ -1,3 +1,4 @@
+// The LAN sync server on desktop: signed requests for changes and media files.
 package com.emberr.domain.sync
 
 import com.emberr.core.desktop.DesktopAppStorage
@@ -16,6 +17,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.serialization.json.Json
+import java.io.File
 
 // Tracks active file uploads so GET requests return HTTP 425 (Too Early)
 // when a requested file is currently being uploaded by another device.
@@ -102,6 +104,7 @@ class RunningSyncServer internal constructor(private val stopServer: () -> Unit)
     }
 }
 
+/** Starts the server that the paired phone syncs with, or returns null when the port can't be opened. */
 fun startSyncServer(
     settingsManager: SettingsManager,
     syncRepository: SyncRepository,
@@ -109,7 +112,8 @@ fun startSyncServer(
     syncEncryptionManager: SyncEncryptionManager,
     pairingState: SyncPairingState,
     serverAvailability: SyncServerAvailability,
-    lastSyncState: LanLastSyncState
+    lastSyncState: LanLastSyncState,
+    mediaDirectory: File
 ): RunningSyncServer? {
     val port = settingsManager.getSyncPort().let { if (it <= 0) defaultSyncPortFor(DesktopAppStorage.isDebugBuild) else it }
 
@@ -183,8 +187,7 @@ fun startSyncServer(
                 }
                 val fileName = mediaRequest.fileName
 
-                val mediaDir = DesktopAppStorage.mediaDirectory
-                val file = java.io.File(mediaDir, fileName)
+                val file = File(mediaDirectory, fileName)
 
                 if (!file.exists()) {
                     if (InFlightUploadsTracker.isUploading(fileName)) {
@@ -242,12 +245,12 @@ fun startSyncServer(
                 }
                 val fileName = mediaRequest.fileName
 
-                val mediaDir = DesktopAppStorage.mediaDirectory.apply { mkdirs() }
-                val file = java.io.File(mediaDir, fileName)
+                mediaDirectory.mkdirs()
+                val file = File(mediaDirectory, fileName)
                 // Stable (not per-attempt-random) temp file path, so an interrupted upload's bytes
                 // are still here for a later attempt to resume - moved atomically to its final name
                 // only once fully received, to avoid ever exposing an incomplete file.
-                val tempFile = java.io.File(mediaDir, "$fileName.upload.tmp")
+                val tempFile = File(mediaDirectory, "$fileName.upload.tmp")
 
                 // A resuming client tells us how many plaintext bytes of a previous attempt we
                 // already confirmed receiving (via the /upload-status check below) and sends only
@@ -307,8 +310,7 @@ fun startSyncServer(
                     return@get
                 }
 
-                val mediaDir = DesktopAppStorage.mediaDirectory
-                val tempFile = java.io.File(mediaDir, "$fileName.upload.tmp")
+                val tempFile = File(mediaDirectory, "$fileName.upload.tmp")
                 val receivedBytes = if (tempFile.exists()) tempFile.length() else 0L
                 call.respondSealed(seal, seal.lockMessage(syncJson.encodeToString(MediaUploadStatus(receivedBytes))))
             }
@@ -316,8 +318,7 @@ fun startSyncServer(
             get("/sync/media/list") {
                 if (call.rejectedUnacceptableRequest(settingsManager, seal)) return@get
 
-                val mediaDir = DesktopAppStorage.mediaDirectory
-                val entries = (mediaDir.listFiles() ?: emptyArray())
+                val entries = (mediaDirectory.listFiles() ?: emptyArray())
                     .filter { it.isFile }
                     .map { RemoteMediaEntry(fileName = it.name, lastModified = it.lastModified()) }
                 call.respondSealed(seal, seal.lockMessage(syncJson.encodeToString(RemoteMediaList(entries))))

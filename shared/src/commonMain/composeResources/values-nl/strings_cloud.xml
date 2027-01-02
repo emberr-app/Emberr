@@ -149,6 +149,7 @@
     <string name="cloud_sync_busy">Er loopt al een andere synchronisatie. Probeer het zo opnieuw.</string>
     <string name="cloud_sync_update_required">Werk Emberr bij om te blijven synchroniseren met Emberr Cloud.</string>
     <string name="cloud_sync_other_method_on">Er staat een andere synchronisatiemethode aan. Verbreek de verbinding met je eigen server of ontkoppel LAN-synchronisatie om Emberr Cloud te blijven gebruiken.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud synchroniseert niet de gegevens op dit apparaat, alleen die van je account.</string>
     <string name="cloud_disconnect_self_host_first">Verbreek de verbinding met je eigen server om Emberr Cloud te gebruiken.</string>
     <string name="cloud_unpair_lan_sync_first">Ontkoppel LAN-synchronisatie om Emberr Cloud te gebruiken.</string>
 </resources>

@@ -344,9 +344,11 @@ class DailyEditorViewModel(
         }
     }
 
+    /** Saves the page shortly after the last edit. */
     override fun scheduleAutosave() {
-        isAiIndexDirty = true
+        hasEditsSinceLastIndexing = true
         autosaveJob?.cancel()
+        // Waits for a pause in typing, then saves.
         autosaveJob = viewModelScope.launch {
             currentDateString?.let { date ->
                 cachePreviewBlocks(date, _blocks.value)

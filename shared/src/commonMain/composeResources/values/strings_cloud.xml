@@ -149,6 +149,7 @@
     <string name="cloud_sync_busy">Another sync is running. Try again in a moment.</string>
     <string name="cloud_sync_update_required">Update Emberr to keep syncing with Emberr Cloud.</string>
     <string name="cloud_sync_other_method_on">Another sync method is on. Disconnect Self-Host or unpair LAN Sync to keep using Emberr Cloud.</string>
+    <string name="cloud_sync_not_for_this_device">Emberr Cloud doesn't sync the data on this device, only your account's data.</string>
     <string name="cloud_disconnect_self_host_first">Disconnect Self-Host to use Emberr Cloud.</string>
     <string name="cloud_unpair_lan_sync_first">Unpair LAN Sync to use Emberr Cloud.</string>
 </resources>

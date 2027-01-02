@@ -28,6 +28,7 @@ import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.move.NoteDestinationLister
 import com.emberr.domain.book.BookTitleSource
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.reminders.EventReminderScheduler
@@ -372,7 +373,8 @@ class NoteEditorViewModelTest {
             spaceDao = neverCalledStub<SpaceDao>(),
             activeSpaceStore = ActiveSpaceStore(settingsWithNoActiveSpace()),
             noteRepository = neverCalledStub<NoteRepository>(),
-            chatSessionRepository = neverCalledStub<ChatSessionRepository>()
+            chatSessionRepository = neverCalledStub<ChatSessionRepository>(),
+            dataSide = DataSide.ON_THIS_DEVICE
         ),
         noteRepository = neverCalledStub<NoteRepository>()
     )

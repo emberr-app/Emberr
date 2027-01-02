@@ -1,3 +1,4 @@
+// Opens and closes the LAN sync server on desktop.
 package com.emberr.domain.sync
 
 import com.emberr.core.desktop.DesktopAppStorage
@@ -5,7 +6,9 @@ import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.core.security.SyncHmacSigner
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
+import java.io.File
 
+/** Keeps the LAN sync server open while this desktop is paired or pairing. */
 class DesktopLanSyncServerController(
     private val settingsManager: SettingsManager,
     private val syncRepository: SyncRepository,
@@ -14,11 +17,13 @@ class DesktopLanSyncServerController(
     private val pairingState: SyncPairingState,
     private val serverAvailability: SyncServerAvailability,
     private val discoveryManager: SyncDiscoveryManager,
-    private val lastSyncState: LanLastSyncState
+    private val lastSyncState: LanLastSyncState,
+    private val mediaDirectory: File
 ) : LanSyncServerController {
 
     private val startStopLock = Any()
     private var runningServer: RunningSyncServer? = null
+    private var isStoppedForGood = false
 
     override fun startIfPaired() {
         if (!pairingState.isPaired.value) {
@@ -41,9 +46,16 @@ class DesktopLanSyncServerController(
         stopServer("this desktop was unpaired")
     }
 
+    /** Closes the server and lets no other one start, for when its data is being closed. */
+    fun stopForGood() {
+        synchronized(startStopLock) { isStoppedForGood = true }
+        stopServer("its data is being closed")
+    }
+
+    /** Opens the port and announces this desktop, unless that already happened. */
     private fun startServer(reason: String) {
         synchronized(startStopLock) {
-            if (runningServer != null) return
+            if (runningServer != null || isStoppedForGood) return
 
             val startedServer = startSyncServer(
                 settingsManager,
@@ -52,7 +64,8 @@ class DesktopLanSyncServerController(
                 syncEncryptionManager,
                 pairingState,
                 serverAvailability,
-                lastSyncState
+                lastSyncState,
+                mediaDirectory
             )
 
             if (startedServer == null) {

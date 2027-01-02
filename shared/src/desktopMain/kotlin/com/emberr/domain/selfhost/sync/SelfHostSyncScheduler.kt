@@ -1,5 +1,7 @@
+// Runs the self-hosted sync on desktop: at the start, after edits, regularly and by hand.
 package com.emberr.domain.selfhost.sync
 
+import com.emberr.core.coroutines.stopAndWait
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.system.timeStartupStep
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,7 @@ import emberr.shared.generated.resources.message_unexpected_sync_error
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
+/** Starts and stops the syncs with the user's own server. */
 actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncEngine) {
 
     private val _isSyncActive = MutableStateFlow(false)
@@ -35,6 +38,7 @@ actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncE
 
     private var textScope: CoroutineScope? = null
     private var mediaScope: CoroutineScope? = null
+    private val syncNowScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     actual fun scheduleBackgroundSync() {
         scheduleDailySync()
@@ -102,10 +106,12 @@ actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncE
         }
     }
 
+    /** Syncs text and then media right away, and keeps what went wrong for the screen. */
     actual fun syncNow() {
         SelfHostSyncLog.d("Scheduler: syncNow() running inline on desktop, text sync then media sync")
         selfHostSyncEngine.resumeAfterPause()
-        CoroutineScope(Dispatchers.Default).launch {
+        // Runs beside the screen that asked, so closing it doesn't stop the sync.
+        syncNowScope.launch {
             _isSyncActive.value = true
             _syncError.value = null
             try {
@@ -145,6 +151,13 @@ actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncE
         selfHostSyncEngine.stopRunningSync()
     }
 
+    /** Stops every sync, waits until it has stopped, and lets no other one start. */
+    suspend fun stopForGood() {
+        listOfNotNull(textScope, mediaScope, syncNowScope).forEach { scope -> scope.stopAndWait() }
+        selfHostSyncEngine.stopForGood()
+    }
+
+    /** Stops the regular syncs and the running one without waiting for them. */
     actual fun cancelAll() {
         SelfHostSyncLog.d("Scheduler: cancelAll() cancelling desktop sync loops")
         textScope?.cancel()

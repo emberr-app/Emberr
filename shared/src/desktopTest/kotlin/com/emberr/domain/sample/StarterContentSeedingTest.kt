@@ -1,3 +1,4 @@
+// Checks which starter notes and templates a first start creates.
 package com.emberr.domain.sample
 
 import androidx.room.Room
@@ -14,6 +15,7 @@ import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.canvas.CanvasViewPositionStore
 import com.emberr.domain.database.databaseNoteId
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.repository.NoteRepositoryImpl
@@ -35,6 +37,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/** Runs the seeders against an empty database. */
 class StarterContentSeedingTest {
 
     private val appDatabase = Room.inMemoryDatabaseBuilder<AppDatabase>()
@@ -99,15 +102,22 @@ class StarterContentSeedingTest {
     private val canvasRepository = CanvasRepository(appDatabase.canvasDao(), appDatabase.noteDao())
     private val favoriteNoteOrderStore = FavoriteNoteOrderStore(settings, activeSpaceStore)
 
-    private val sampleNotesSeeder = SampleNotesSeeder(
+    private val sampleNotesSeeder = sampleNotesSeederFor(DataSide.ON_THIS_DEVICE)
+    private val templateSeeder = templateSeederFor(DataSide.ON_THIS_DEVICE)
+
+    /** Builds the seeder of the sample notes for one set of data. */
+    private fun sampleNotesSeederFor(side: DataSide) = SampleNotesSeeder(
         repository = repository,
         propertyRepository = propertyRepository,
         settingsManager = settings,
         canvasRepository = canvasRepository,
         canvasViewPositionStore = CanvasViewPositionStore(settings),
-        favoriteNoteOrderStore = favoriteNoteOrderStore
+        favoriteNoteOrderStore = favoriteNoteOrderStore,
+        dataSide = side
     )
-    private val templateSeeder = DefaultTemplateSeeder(repository, activeSpaceStore, settings)
+
+    /** Builds the seeder of the templates for one set of data. */
+    private fun templateSeederFor(side: DataSide) = DefaultTemplateSeeder(repository, activeSpaceStore, settings, side)
 
     @AfterTest
     fun closeDatabases() {
@@ -211,6 +221,16 @@ class StarterContentSeedingTest {
         val projects = appDatabase.noteDao().getNoteById(projectsNoteId)
         assertEquals("Client projects", projects?.title)
         assertFalse(projects!!.isUntouchedStarterContent())
+    }
+
+    /** The account's data comes from the cloud, so nothing may be created beside it. */
+    @Test
+    fun theAccountSideGetsNoStarterContent() = runTest {
+        sampleNotesSeederFor(DataSide.CLOUD_ACCOUNT).seedIfNeeded()
+        templateSeederFor(DataSide.CLOUD_ACCOUNT).seedIfMissing()
+
+        assertTrue(appDatabase.noteDao().getAllNotesForBackup().isEmpty())
+        assertTrue(appDatabase.folderDao().getFoldersModifiedSince(-1L).isEmpty())
     }
 
     @Test

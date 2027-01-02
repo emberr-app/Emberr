@@ -19,6 +19,7 @@ import com.emberr.domain.cloud.api.configureForEmberrCloud
 import com.emberr.domain.cloud.crypto.CloudCrypto
 import com.emberr.domain.cloud.keys.CloudDailyNoteIds
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
+import com.emberr.domain.dataside.DataSide
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.repository.NoteRepository
@@ -83,7 +84,8 @@ internal class CloudSyncTestDevice(server: FakeCloudServer) {
                 if (methodName == "getActiveSpaceIdFlow") flowOf(DEFAULT_SPACE_ID) else error("Unexpected $methodName")
             }),
             noteRepository = noteRepository,
-            chatSessionRepository = stubOf<ChatSessionRepository> { methodName -> error("Unexpected $methodName") }
+            chatSessionRepository = stubOf<ChatSessionRepository> { methodName -> error("Unexpected $methodName") },
+            dataSide = DataSide.ON_THIS_DEVICE
         ),
         canvasRepository = CanvasRepository(appDatabase.canvasDao(), appDatabase.noteDao())
     )

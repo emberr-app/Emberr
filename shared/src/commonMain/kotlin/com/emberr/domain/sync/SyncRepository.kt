@@ -1,5 +1,7 @@
+// The data side of LAN sync: collecting changes, applying them and moving media files.
 package com.emberr.domain.sync
 
+/** What LAN sync sends and receives. */
 interface SyncRepository {
     // Collects all changes since the given `since` timestamp for a specific peer.
     // Set `uploadMedia` to true when pushing changes to upload referenced media files before returning envelopes.
@@ -19,5 +21,9 @@ interface SyncRepository {
     suspend fun reconcileMedia()
 
     // Triggers an immediate retry for a specific media file download.
+    /** Downloads one missing file right away. */
     fun retryMediaDownload(fileName: String)
+
+    /** Stops the running file transfers, waits until they have stopped, and lets no other one start. */
+    suspend fun stopForGood()
 }
